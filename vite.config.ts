@@ -92,6 +92,12 @@ export default defineConfig(({ mode }) => {
               url: '/journal',
               icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
             },
+            {
+              name: 'Ôn từ vựng',
+              short_name: 'Từ vựng',
+              url: '/english',
+              icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+            },
           ],
         },
         workbox: {

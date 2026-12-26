@@ -3,7 +3,7 @@ import { meaningsOverlap } from '@/modules/english/domain/answer'
 import { BANK } from '@/modules/english/domain/bank'
 import { pickOptions, quizKind } from '@/modules/english/domain/question'
 import type { Word } from '@/modules/english/domain/types'
-import { seededRandom } from '@/modules/english/domain/testing/seededRandom'
+import { seededRandom } from '@/modules/english/domain/random'
 
 const word = (id: string, vi: string, topicId = 't1'): Word => ({ id, en: id, vi, topicId })
 
@@ -26,9 +26,10 @@ describe('bốn lựa chọn', () => {
       expect(options).toHaveLength(4)
       expect(options.map((w) => w.id)).toContain('big')
       expect(new Set(options.map((w) => w.id)).size).toBe(4)
-      for (const a of options) {
-        for (const b of options) if (a !== b) expect(meaningsOverlap(a.vi, b.vi), `${a.id}/${b.id}`).toBe(false)
-      }
+      const clashes = options.flatMap((a) =>
+        options.filter((b) => a !== b && meaningsOverlap(a.vi, b.vi)).map((b) => `${a.id}/${b.id}`),
+      )
+      expect(clashes).toEqual([])
     }
   })
 

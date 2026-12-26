@@ -12,7 +12,7 @@ import {
   type Session,
   type Step,
 } from '@/modules/english/domain/session'
-import { seededRandom } from '@/modules/english/domain/testing/seededRandom'
+import { seededRandom } from '@/modules/english/domain/random'
 import { DEFAULT_SETTINGS, type ProgressMap, type Word } from '@/modules/english/domain/types'
 import { addDaysIso } from '@/shared/lib/date'
 

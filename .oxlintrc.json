@@ -138,6 +138,30 @@
           }
         ]
       }
+    },
+    {
+      "files": [
+        "src/modules/english/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/app",
+                  "@/app/**",
+                  "@/modules/**",
+                  "!@/modules/english",
+                  "!@/modules/english/**"
+                ],
+                "message": "Module chỉ được import từ shared/ và chính nó."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

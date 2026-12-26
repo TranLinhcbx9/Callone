@@ -1,0 +1,15 @@
+import type { RouteObject } from 'react-router'
+
+/** Route con của module, đường dẫn tương đối so với /english. Mọi trang lazy-load. */
+export const englishRoutes: RouteObject[] = [
+  {
+    index: true,
+    lazy: () => import('@/modules/english/pages/EnglishHomePage').then((m) => ({ Component: m.EnglishHomePage })),
+  },
+  { path: 'learn', lazy: () => import('@/modules/english/pages/LearnPage').then((m) => ({ Component: m.LearnPage })) },
+  { path: 'words', lazy: () => import('@/modules/english/pages/WordsPage').then((m) => ({ Component: m.WordsPage })) },
+  {
+    path: 'words/:list',
+    lazy: () => import('@/modules/english/pages/WordListPage').then((m) => ({ Component: m.WordListPage })),
+  },
+]

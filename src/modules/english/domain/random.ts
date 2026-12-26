@@ -1,4 +1,4 @@
-/** Số ngẫu nhiên lặp lại được cho test (mulberry32). */
+/** Số ngẫu nhiên lặp lại được (mulberry32): cùng hạt giống ra cùng dãy, nên lựa chọn của một câu hỏi không đổi khi vẽ lại. */
 export function seededRandom(seed: number): () => number {
   let state = seed >>> 0
   return () => {

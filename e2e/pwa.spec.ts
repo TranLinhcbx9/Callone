@@ -83,6 +83,7 @@ test('manifest hợp lệ và các icon tải được đúng kích thước', a
   expect(manifest.shortcuts).toEqual([
     expect.objectContaining({ name: 'Chia tiền', url: '/bill-split' }),
     expect.objectContaining({ name: 'Viết nhật ký', url: '/journal' }),
+    expect.objectContaining({ name: 'Ôn từ vựng', url: '/english' }),
   ])
 
   // Phải có đủ 192, 512 và 512 maskable.
@@ -179,7 +180,7 @@ test('header bảo mật đúng và không có vi phạm CSP ở trang chủ và
     if (/Content Security Policy|Refused to/i.test(message.text())) problems.push(`console: ${message.text()}`)
   })
 
-  for (const path of ['/', '/bill-split', '/journal']) {
+  for (const path of ['/', '/bill-split', '/journal', '/english']) {
     const response = await page.goto(path)
     const headers = response?.headers() ?? {}
 

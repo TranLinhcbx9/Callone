@@ -1,0 +1,159 @@
+import { BookOpenIcon, CheckIcon, PlayIcon, PlusIcon, SettingsIcon } from 'lucide-react'
+import { useState } from 'react'
+import { SettingsDialog } from '@/modules/english/components/SettingsDialog'
+import { BANK, TOPICS } from '@/modules/english/domain/bank'
+import { EXTRA_NEW } from '@/modules/english/domain/session'
+import { currentStreak, longestStreak } from '@/modules/english/domain/streak'
+import { freshWords, overview, type Overview } from '@/modules/english/domain/today'
+import { OWN_TOPIC_ID } from '@/modules/english/domain/types'
+import { useAllWords, useEnglishState } from '@/modules/english/hooks/useEnglishStore'
+import { useToday } from '@/modules/english/hooks/useToday'
+import { englishPaths } from '@/modules/english/paths'
+import { englishStore } from '@/modules/english/storage'
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle'
+import { AppLink } from '@/shared/ui/AppLink'
+import { Button } from '@/shared/ui/button'
+import { ListGroup, ListRow } from '@/shared/ui/ListRow'
+import { PageBody } from '@/shared/ui/PageBody'
+import { PageHeader } from '@/shared/ui/PageHeader'
+import { Section } from '@/shared/ui/Section'
+import { FloatingAction } from '@/shared/ui/StickyBar'
+
+export function EnglishHomePage() {
+  useDocumentTitle('Học tiếng Anh')
+  const today = useToday()
+  const { progress, words: own, settings, days } = useEnglishState()
+  const words = useAllWords(own)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+
+  const summary = overview(words, progress, settings, today)
+  const streak = currentStreak(days, today)
+  const hasNewLeft = freshWords(words, progress, settings).length > 0
+  const started = summary.learned > 0 || days.length > 0
+  const hasWork = summary.due + summary.fresh > 0
+
+  return (
+    <>
+      <PageHeader
+        title="Học tiếng Anh"
+        backHref="/"
+        actions={
+          <Button variant="ghost" size="icon-lg" aria-label="Cài đặt học" onClick={() => setSettingsOpen(true)}>
+            <SettingsIcon />
+          </Button>
+        }
+      />
+      <PageBody padBottom className="flex flex-col gap-6">
+        <section className="rounded-xl border border-border bg-card p-5 shadow-xs">
+          {hasWork ? (
+            <>
+              <h2 className="text-small font-medium text-muted-foreground">Hôm nay</h2>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <Stat value={summary.due} label="từ cần ôn" />
+                <Stat value={summary.fresh} label="từ mới" />
+              </div>
+              <p className="mt-4 text-small text-muted-foreground">
+                {streak > 0
+                  ? `${streak} ngày liền`
+                  : 'Mỗi ngày ôn những từ sắp quên và học vài từ mới, khoảng 5 đến 10 phút.'}
+              </p>
+            </>
+          ) : (
+            <Finished summary={summary} started={started} hasNewLeft={hasNewLeft} streak={streak} />
+          )}
+        </section>
+
+        <Section title="Tiến độ">
+          <ListGroup>
+            <ListRow title="Đã học" trailing={<span className="tnum">{summary.learned} từ</span>} />
+            <ListRow title="Đã thuộc" trailing={<span className="tnum">{summary.mastered} từ</span>} />
+            <ListRow title="Chuỗi dài nhất" trailing={<span className="tnum">{longestStreak(days)} ngày</span>} />
+          </ListGroup>
+        </Section>
+
+        <Section title="Kho từ">
+          <ListGroup>
+            <ListRow
+              href={englishPaths.words()}
+              leading={<BookOpenIcon className="size-5 text-muted-foreground" />}
+              title="Kho từ vựng"
+              subtitle={`${BANK.length} từ, ${TOPICS.length} chủ đề`}
+              chevron
+            />
+            <ListRow
+              href={englishPaths.list(OWN_TOPIC_ID)}
+              leading={<PlusIcon className="size-5 text-muted-foreground" />}
+              title="Từ bạn thêm"
+              subtitle={own.length > 0 ? `${own.length} từ` : 'Gặp từ mới thì thêm vào đây'}
+              chevron
+            />
+          </ListGroup>
+        </Section>
+      </PageBody>
+
+      {hasWork && (
+        <FloatingAction>
+          <Button size="lg" className="rounded-full px-5 shadow-md" asChild>
+            <AppLink href={englishPaths.learn()}>
+              <PlayIcon />
+              Bắt đầu học
+            </AppLink>
+          </Button>
+        </FloatingAction>
+      )}
+
+      <SettingsDialog
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        settings={settings}
+        onChange={englishStore.updateSettings}
+      />
+    </>
+  )
+}
+
+function Stat({ value, label }: { value: number; label: string }) {
+  return (
+    <div>
+      <p className="tnum text-display font-semibold">{value}</p>
+      <p className="text-small text-muted-foreground">{label}</p>
+    </div>
+  )
+}
+
+/** Thẻ hôm nay khi không còn việc: báo ngày mai, và cho học thêm nếu muốn. */
+function Finished({ summary, started, hasNewLeft, streak }: { summary: Overview; started: boolean; hasNewLeft: boolean; streak: number }) {
+  const tomorrow =
+    summary.dueTomorrow > 0
+      ? `Ngày mai ôn ${summary.dueTomorrow} từ.`
+      : hasNewLeft
+        ? 'Ngày mai lại có từ mới.'
+        : 'Bạn đã học hết kho từ. Thêm từ mới để học tiếp.'
+
+  return (
+    <div className="flex flex-col items-center gap-1.5 text-center">
+      {started && (
+        <div className="mb-2 flex size-11 items-center justify-center rounded-full bg-positive-soft text-positive">
+          <CheckIcon className="size-5" aria-hidden="true" />
+        </div>
+      )}
+      <h2 className="text-title font-semibold">{started ? 'Xong phần hôm nay' : 'Chưa có từ để học'}</h2>
+      <p className="text-small text-muted-foreground">
+        {started ? tomorrow : 'Bật lại một chủ đề trong kho từ, hoặc thêm từ của bạn.'}
+      </p>
+      {streak > 0 && <p className="text-small text-muted-foreground">{streak} ngày liền</p>}
+      <div className="mt-3 flex flex-col items-center gap-2">
+        {hasNewLeft && (
+          <Button variant="soft" asChild>
+            <AppLink href={englishPaths.learn('more')}>Học thêm {EXTRA_NEW} từ mới</AppLink>
+          </Button>
+        )}
+        {summary.learned > 0 && (
+          <Button variant="outline" asChild>
+            <AppLink href={englishPaths.learn('practice')}>Ôn lại từ đã học</AppLink>
+          </Button>
+        )}
+      </div>
+    </div>
+  )
+}
