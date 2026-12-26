@@ -1,6 +1,6 @@
 # Callone
 
-Super app cá nhân gồm nhiều module độc lập, dùng trên điện thoại và máy tính, cài ra màn hình chính như một ứng dụng (PWA). Module đầu tiên là Chia tiền: chia tiền đi chơi với hội bạn qua một link bí mật, không cần đăng nhập, trả nợ bằng mã VietQR. Module thứ hai là Nhật ký: viết mỗi ngày, lưu thành Google Docs trong Drive của chính bạn.
+Super app cá nhân gồm nhiều module độc lập, dùng trên điện thoại và máy tính, cài ra màn hình chính như một ứng dụng (PWA). Module đầu tiên là Chia tiền: chia tiền đi chơi với hội bạn qua một link bí mật, không cần đăng nhập, trả nợ bằng mã VietQR. Module thứ hai là Nhật ký: viết mỗi ngày, lưu thành Google Docs trong Drive của chính bạn. Module thứ ba là Học tiếng Anh: ôn từ vựng mỗi ngày vài phút, tiến độ lưu ngay trên máy.
 
 ## Công nghệ
 
@@ -60,7 +60,7 @@ Service worker chỉ có ở bản build, `npm run dev` không có. Muốn thử
 
 ```
 src/app/        khung app: danh sách module, router, PWA
-src/modules/    mỗi module một thư mục, hiện có bill-split
+src/modules/    mỗi module một thư mục: bill-split, journal, english
 src/shared/     dùng chung: ui, lib, hooks, types
 supabase/       migration, test pgTAP, seed
 e2e/            Playwright
@@ -159,6 +159,7 @@ Chia tiền không có đăng nhập. Ai có link nhóm đều xem và sửa đ�
 | File | Nội dung |
 |---|---|
 | [docs/journal.md](docs/journal.md) | Module Nhật ký: cài đặt Google, cách lưu, giới hạn |
+| [docs/english.md](docs/english.md) | Module Học tiếng Anh: lịch ôn, kho từ, giới hạn |
 | [docs/architecture.md](docs/architecture.md) | Cấu trúc, quy tắc phụ thuộc, hợp đồng module, thêm module mới, PWA |
 | [docs/supabase.md](docs/supabase.md) | Supabase local và cloud, migration, bảo mật, gỡ rối |
 | [docs/contracts/bill-split-api.md](docs/contracts/bill-split-api.md) | Hợp đồng API của module Chia tiền |

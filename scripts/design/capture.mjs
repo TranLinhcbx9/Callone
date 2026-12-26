@@ -1,5 +1,6 @@
 /**
- * Chụp ảnh các mockup trong /dev bằng Edge có sẵn (không tải trình duyệt).
+ * Chụp ảnh các mockup trong /dev bằng Edge có sẵn (không tải trình duyệt). Module Học tiếng Anh chụp thẳng trang thật
+ * với dữ liệu mẫu ghi sẵn vào localStorage (trường storage).
  * Cần dev server đang chạy: npx vite --port 5180 --strictPort
  *
  * Chạy:  npm run design:shots                 chụp tất cả
@@ -22,8 +23,62 @@ const DESKTOP = { width: 1280, height: 800 }
  * Mỗi mục: tên file (không đuôi), đường dẫn, kích thước, chế độ sáng/tối.
  * full: chụp cả trang dài thay vì chỉ phần nhìn thấy.
  * click: chuỗi CSS hoặc chữ trên nút cần bấm trước khi chụp (mở hộp thoại).
+ * prepare: hàm thao tác thêm trên trang trước khi chụp.
+ * storage: dữ liệu ghi vào localStorage của module Học tiếng Anh trước khi mở trang.
  */
 const LIGHT = { schemes: ['light'] }
+
+/** Ngày theo giờ Việt Nam, cách hôm nay delta ngày, để ảnh có từ "đến hạn hôm nay" dù chụp ngày nào. */
+const day = (delta) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(Date.now() + delta * 86_400_000))
+const learning = (box, due, since = -20) => ({ status: 'learning', box, due: day(due), since: day(since) })
+
+/** Người đã học một thời gian: có từ đến hạn, từ tự thêm, chuỗi 4 ngày. */
+const LEARNER = {
+  progress: {
+    rice: learning(4, 0),
+    water: learning(2, 0),
+    bread: learning(1, -1),
+    meat: learning(3, 0),
+    milk: learning(6, 9),
+    coffee: learning(5, 4),
+    hello: { status: 'known', since: day(-3) },
+  },
+  words: [{ id: 'mau-1', en: 'deploy', vi: 'đưa lên chạy thật', example: 'We deploy on Friday.', exampleVi: 'Thứ Sáu chúng mình đưa lên.', topicId: 'mine' }],
+  days: [day(-4), day(-3), day(-2), day(-1)],
+}
+
+/** Trả lời một câu chọn: bấm lựa chọn đầu tiên. */
+async function pickFirst(page) {
+  await page.getByRole('group', { name: 'Lựa chọn' }).getByRole('button').first().click()
+}
+
+/** Đi hết một bài của người mới: nhớ nghĩa ở thẻ giới thiệu, trả lời đúng cả, trừ câu đầu để có mục "Cần xem lại". */
+async function playLesson(page) {
+  const done = page.getByRole('heading', { name: 'Xong bài' })
+  const card = page.getByTestId('lesson-card')
+  const meanings = new Map()
+  let missed = false
+  for (let i = 0; i < 80 && !(await done.isVisible()); i++) {
+    const id = await card.getAttribute('data-word')
+    if ((await card.getAttribute('data-kind')) === 'intro') {
+      meanings.set(id, await card.locator('p.text-title').innerText())
+    } else {
+      const options = page.getByRole('group', { name: 'Lựa chọn' }).getByRole('button')
+      const labels = await options.allInnerTexts()
+      const right = labels.findIndex((label) => label.trim() === meanings.get(id))
+      await options.nth(missed ? right : (right + 1) % labels.length).click()
+      missed = true
+    }
+    await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click()
+  }
+}
+
+/** Mọi từ mới trong ngày đã học: trang chính báo xong. */
+const FINISHED = {
+  progress: Object.fromEntries(['hello', 'goodbye', 'please', 'thank you', 'sorry'].map((id) => [id, learning(1, 1, 0)])),
+  days: [day(-2), day(-1), day(0)],
+}
 const screens = [
   ['01-home', '/dev/mockups/home', { desktop: true }],
   ['02-bill-split-home', '/dev/mockups/bill-split-home', { ...LIGHT }],
@@ -50,6 +105,14 @@ const screens = [
   ['24-journal-save-error', '/dev/mockups/journal-save-error', { ...LIGHT }],
   ['25-journal-entries', '/dev/mockups/journal-entries', { ...LIGHT }],
   ['26-journal-account', '/dev/mockups/journal-write', { ...LIGHT, click: '[aria-label="Tài khoản Google"]' }],
+  ['27-english-home', '/english', { storage: LEARNER, desktop: true }],
+  ['28-english-new-word', '/english/learn', { ...LIGHT }],
+  ['29-english-question', '/english/learn', { storage: { progress: { water: learning(1, 0) } }, prepare: pickFirst }],
+  ['30-english-type', '/english/learn', { ...LIGHT, storage: { progress: { rice: learning(4, 0) } } }],
+  ['31-english-summary', '/english/learn', { ...LIGHT, prepare: playLesson }],
+  ['32-english-done', '/english', { ...LIGHT, storage: FINISHED }],
+  ['33-english-words', '/english/words', { ...LIGHT, storage: LEARNER }],
+  ['34-english-word', '/english/words/food', { ...LIGHT, storage: LEARNER, click: 'text=rice' }],
 ]
 
 /** Ảnh so sánh font: cả trang, khổ máy tính và điện thoại. */
@@ -93,6 +156,11 @@ try {
       timezoneId: 'Asia/Ho_Chi_Minh',
       reducedMotion: 'reduce',
     })
+    if (shot.storage) {
+      await context.addInitScript((entries) => {
+        for (const [key, value] of Object.entries(entries)) localStorage.setItem(`callone:english:${key}`, JSON.stringify(value))
+      }, shot.storage)
+    }
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))

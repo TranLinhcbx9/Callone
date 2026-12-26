@@ -10,6 +10,7 @@ Luật làm việc cho agent trong repo này. Callone là super app cá nhân: S
 | Database, migration, RPC | [docs/supabase.md](docs/supabase.md) và [docs/contracts/bill-split-api.md](docs/contracts/bill-split-api.md) |
 | Giao diện | [docs/design/ui-spec.md](docs/design/ui-spec.md) |
 | Nhật ký (`journal`) | [docs/journal.md](docs/journal.md) và [thiết kế](docs/superpowers/specs/2026-12-26-journal-design.md) |
+| Học tiếng Anh (`english`) | [docs/english.md](docs/english.md) và [thiết kế](docs/superpowers/specs/2026-12-27-english-design.md) |
 
 ## Lệnh
 
@@ -61,6 +62,7 @@ Test thuộc tính trong `domain/split.test.ts` có thể quá hạn 5 giây khi
 - Chia tiền: mutation mới đặt trong `hooks/mutationOptions.ts`, xếp vào hàng đợi của nhóm và đặt snapshot server trả về vào cache.
 
 - Nhật ký: chỉ nối thêm vào file Docs, không ghi đè. Đoạn đang gửi phải được nhớ trước khi gửi (`onSending`) để gửi lại không ghi trùng.
+- Học tiếng Anh: tiến độ chỉ nằm trên máy người dùng. Không đổi chữ tiếng Anh hay xóa từ đã có trong `domain/bank.ts` (chữ đó là id của tiến độ); đổi hình dạng dữ liệu thì vẫn đọc được dạng cũ.
 
 ### Bảo mật
 - Token nhóm là chìa khóa duy nhất vào nhóm. Không log, không gửi cho dịch vụ ngoài, không để nằm trong URL của request tới API (RPC luôn gọi bằng POST). Database chỉ lưu sha256.

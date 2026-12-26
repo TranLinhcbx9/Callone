@@ -8,6 +8,7 @@ Callone là super app cá nhân gồm nhiều module độc lập. Frontend là 
 |---|---|
 | `bill-split` (Chia tiền) | Đang chạy: `public`, `ready`, đã đăng ký trong `registry.ts` |
 | `journal` (Nhật ký) | `public`, `ready`, đã đăng ký. Không server, không database: ghi thẳng vào Google Drive của người đăng nhập. Xem [journal.md](journal.md) |
+| `english` (Học tiếng Anh) | `public`, `ready`, đã đăng ký. Không server, không database: kho từ nằm trong bản build, tiến độ nằm trong localStorage. Xem [english.md](english.md) |
 
 ## Cấu trúc thư mục
 
@@ -137,6 +138,16 @@ bấm Lưu → hooks/useEntries.ts → api/entries.ts (saveEntry)
 ```
 
 Phản hồi có thể mất sau khi Google đã ghi. Đoạn đang gửi được nhớ trên máy trước khi gửi; lần sau tìm đoạn đó trong file, có rồi thì không nối lại. App không bao giờ ghi đè nội dung file.
+
+## Luồng dữ liệu của Học tiếng Anh
+
+Không có server. Kho từ (`domain/bank.ts`) đi cùng bản build và được precache; tiến độ, từ tự thêm và cài đặt ở localStorage.
+
+```
+trang → hooks/useEnglishStore.ts → storage.ts (useSyncExternalStore)
+bài học: domain/session.ts dựng hàng thẻ một lần lúc vào trang
+trả lời → domain/session.applyAnswer → storage.setProgress (lưu ngay từng câu)
+```
 
 ## Ghi an toàn khi rớt mạng
 

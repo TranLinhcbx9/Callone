@@ -477,6 +477,31 @@ Nút "Chia sẻ" chỉ hiện khi trình duyệt có hộp chia sẻ (điện th
 
 Không tìm thấy nhóm (`BS_GROUP_NOT_FOUND`): `ErrorState` với icon liên kết, "Không tìm thấy nhóm", "Link này không đúng, đã được đổi hoặc nhóm đã bị xóa. Hãy nhờ bạn bè gửi lại link mới." và hai nút "Dán link khác", "Về trang Chia tiền". Lỗi mạng: "Không tải được nhóm" + "Kiểm tra kết nối mạng rồi thử lại." + nút "Thử lại". Đang tải: khung xương giống hình dạng trang thật.
 
+### 8.11 Học tiếng Anh (`27-english-home` đến `34-english-word`)
+
+Ảnh chụp thẳng trang thật với dữ liệu mẫu (xem `scripts/design/capture.mjs`), không qua mockup. Dữ liệu nằm trên máy nên không có khung xương hay lỗi tải.
+
+```
+  Trang chính /english          Bài học /english/learn
+┌───────────────────────────┐ ┌───────────────────────────┐
+│ ←  Học tiếng Anh        ⚙ │ │ ✕  Bài hôm nay            │
+│ ┌───────────────────────┐ │ │    3/17 từ                │
+│ │ Hôm nay               │ │ │ ▰▰▱▱▱▱▱▱▱▱               │
+│ │ 4            5        │ │ │        Nghĩa là gì?       │
+│ │ từ cần ôn    từ mới   │ │ │        water  (loa)       │
+│ │ 4 ngày liền           │ │ │ [ đường ăn              ] │
+│ └───────────────────────┘ │ │ [ nước                ✓ ] │
+│ Tiến độ                   │ │ [ cá                    ] │
+│ Kho từ vựng             › │ │ [ ngon                  ] │
+│ Từ bạn thêm             › │ ├───────────────────────────┤
+│          (▷ Bắt đầu học)  │ │ [        Tiếp tục       ] │
+└───────────────────────────┘ └───────────────────────────┘
+```
+
+- **Trang chính:** thẻ "Hôm nay" và nút nổi "Bắt đầu học". Xong phần hôm nay thì thẻ đổi thành báo ngày mai, kèm "Học thêm 5 từ mới" (soft) và "Ôn lại từ đã học" (outline), không còn nút nổi.
+- **Bài học:** toàn màn hình như form, nút đóng, vạch tiến độ dưới header, nút chính trong `BottomBar`. Thẻ từ mới có "Biết rồi" (outline) và "Tiếp tục". Câu chọn: đúng tô `positive-soft`, chọn sai tô `negative-soft`, kèm dải báo kết quả. Câu gõ có "Không nhớ" và "Kiểm tra" ngay dưới ô, để bàn phím không che.
+- **Kho từ:** ô tìm, "Từ bạn thêm", rồi 14 chủ đề. Trang chủ đề có ô bật tắt "Lấy từ mới từ chủ đề này"; mỗi từ mang nhãn Mới, Đang học, Đã thuộc hay Bỏ qua. Bấm một từ mở `ResponsiveDialog`.
+
 ## 9. Câu chữ (microcopy)
 
 Giọng: thân thiện, ngắn, xưng "bạn" khi cần, không cảm thán. Số tiền luôn `1.250.000 ₫`; ngày là "Hôm nay", "Hôm qua", thứ trong tuần, hoặc 26/10.
@@ -571,3 +596,17 @@ Bản cài đặt tham khảo chạy được nằm ở `src/app/dev/mockups/` (
 | Đang tải nhóm<br><sub>18-group-loading</sub> | <img src="screenshots/18-group-loading-mobile-light.png" width="170" alt="18-group-loading-mobile-light.png"> |  |  |
 | So sánh 3 font<br><sub>19-fonts</sub> |  |  | <img src="screenshots/19-fonts-desktop-light.png" width="260" alt="19-fonts-desktop-light.png"> |
 | UI kit<br><sub>20-ui-kit</sub> |  |  | <img src="screenshots/20-ui-kit-desktop-light.png" width="260" alt="20-ui-kit-desktop-light.png"> |
+| Nhật ký: viết<br><sub>21-journal-write</sub> | <img src="screenshots/21-journal-write-mobile-light.png" width="170" alt="21-journal-write-mobile-light.png"> | <img src="screenshots/21-journal-write-mobile-dark.png" width="170" alt="21-journal-write-mobile-dark.png"> |  |
+| Nhật ký: kiểu nhắn tin<br><sub>22-journal-chat</sub> | <img src="screenshots/22-journal-chat-mobile-light.png" width="170" alt="22-journal-chat-mobile-light.png"> | <img src="screenshots/22-journal-chat-mobile-dark.png" width="170" alt="22-journal-chat-mobile-dark.png"> |  |
+| Nhật ký: chưa kết nối<br><sub>23-journal-connect</sub> | <img src="screenshots/23-journal-connect-mobile-light.png" width="170" alt="23-journal-connect-mobile-light.png"> |  |  |
+| Nhật ký: lưu lỗi<br><sub>24-journal-save-error</sub> | <img src="screenshots/24-journal-save-error-mobile-light.png" width="170" alt="24-journal-save-error-mobile-light.png"> |  |  |
+| Nhật ký: đã viết<br><sub>25-journal-entries</sub> | <img src="screenshots/25-journal-entries-mobile-light.png" width="170" alt="25-journal-entries-mobile-light.png"> |  |  |
+| Nhật ký: tài khoản<br><sub>26-journal-account</sub> | <img src="screenshots/26-journal-account-mobile-light.png" width="170" alt="26-journal-account-mobile-light.png"> |  |  |
+| Tiếng Anh: hôm nay<br><sub>27-english-home</sub> | <img src="screenshots/27-english-home-mobile-light.png" width="170" alt="27-english-home-mobile-light.png"> | <img src="screenshots/27-english-home-mobile-dark.png" width="170" alt="27-english-home-mobile-dark.png"> | <img src="screenshots/27-english-home-desktop-light.png" width="260" alt="27-english-home-desktop-light.png"> |
+| Tiếng Anh: từ mới<br><sub>28-english-new-word</sub> | <img src="screenshots/28-english-new-word-mobile-light.png" width="170" alt="28-english-new-word-mobile-light.png"> |  |  |
+| Tiếng Anh: câu chọn nghĩa<br><sub>29-english-question</sub> | <img src="screenshots/29-english-question-mobile-light.png" width="170" alt="29-english-question-mobile-light.png"> | <img src="screenshots/29-english-question-mobile-dark.png" width="170" alt="29-english-question-mobile-dark.png"> |  |
+| Tiếng Anh: gõ từ<br><sub>30-english-type</sub> | <img src="screenshots/30-english-type-mobile-light.png" width="170" alt="30-english-type-mobile-light.png"> |  |  |
+| Tiếng Anh: xong bài<br><sub>31-english-summary</sub> | <img src="screenshots/31-english-summary-mobile-light.png" width="170" alt="31-english-summary-mobile-light.png"> |  |  |
+| Tiếng Anh: xong hôm nay<br><sub>32-english-done</sub> | <img src="screenshots/32-english-done-mobile-light.png" width="170" alt="32-english-done-mobile-light.png"> |  |  |
+| Tiếng Anh: kho từ<br><sub>33-english-words</sub> | <img src="screenshots/33-english-words-mobile-light.png" width="170" alt="33-english-words-mobile-light.png"> |  |  |
+| Tiếng Anh: chi tiết từ<br><sub>34-english-word</sub> | <img src="screenshots/34-english-word-mobile-light.png" width="170" alt="34-english-word-mobile-light.png"> |  |  |

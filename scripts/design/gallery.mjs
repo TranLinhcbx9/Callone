@@ -15,6 +15,11 @@ const titles = {
   '13-member-form': 'Sửa thành viên', '14-bank-picker': 'Chọn ngân hàng', '15-share-link': 'Chia sẻ link nhóm',
   '16-delete-group': 'Xóa nhóm', '17-group-not-found': 'Không tìm thấy nhóm', '18-group-loading': 'Đang tải nhóm',
   '19-fonts': 'So sánh 3 font', '20-ui-kit': 'UI kit',
+  '21-journal-write': 'Nhật ký: viết', '22-journal-chat': 'Nhật ký: kiểu nhắn tin', '23-journal-connect': 'Nhật ký: chưa kết nối',
+  '24-journal-save-error': 'Nhật ký: lưu lỗi', '25-journal-entries': 'Nhật ký: đã viết', '26-journal-account': 'Nhật ký: tài khoản',
+  '27-english-home': 'Tiếng Anh: hôm nay', '28-english-new-word': 'Tiếng Anh: từ mới', '29-english-question': 'Tiếng Anh: câu chọn nghĩa',
+  '30-english-type': 'Tiếng Anh: gõ từ', '31-english-summary': 'Tiếng Anh: xong bài', '32-english-done': 'Tiếng Anh: xong hôm nay',
+  '33-english-words': 'Tiếng Anh: kho từ', '34-english-word': 'Tiếng Anh: chi tiết từ',
 }
 export function updateGallery() {
 const files = readdirSync(dir).filter((f) => f.endsWith('.png')).sort()
