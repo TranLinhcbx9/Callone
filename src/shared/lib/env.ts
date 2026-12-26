@@ -5,6 +5,7 @@
 const raw = {
   VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
   VITE_SUPABASE_PUBLISHABLE_KEY: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+  VITE_GOOGLE_CLIENT_ID: import.meta.env.VITE_GOOGLE_CLIENT_ID,
 } as const
 
 type EnvName = keyof typeof raw
@@ -23,5 +24,9 @@ export const env = {
   },
   get supabasePublishableKey(): string {
     return read('VITE_SUPABASE_PUBLISHABLE_KEY')
+  },
+  /** Tùy chọn: chưa đặt thì module Nhật ký báo chưa cấu hình thay vì ném lỗi. */
+  get googleClientId(): string | null {
+    return raw.VITE_GOOGLE_CLIENT_ID?.trim() || null
   },
 }

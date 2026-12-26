@@ -29,6 +29,8 @@ export default defineConfig({
     // Không dùng lại server đang chạy, vì có thể đang phục vụ một bản build cũ.
     reuseExistingServer: false,
     timeout: 240_000,
+    // Client ID giả cho bản build e2e: Google được giả lập trong journal.spec.
+    env: { VITE_GOOGLE_CLIENT_ID: 'e2e-client-id.apps.googleusercontent.com' },
   },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'], channel: 'msedge' } },

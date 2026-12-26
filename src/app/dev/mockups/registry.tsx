@@ -6,6 +6,9 @@ import { GroupLoadingMockup } from '@/app/dev/mockups/GroupLoadingMockup'
 import { GroupNotFoundMockup } from '@/app/dev/mockups/GroupNotFoundMockup'
 import { GroupPageDemo } from '@/app/dev/mockups/GroupPageDemo'
 import { HomeMockup } from '@/app/dev/mockups/HomeMockup'
+import { JournalChatMockup } from '@/app/dev/mockups/JournalChatMockup'
+import { JournalEntriesMockup } from '@/app/dev/mockups/JournalEntriesMockup'
+import { JournalWriteMockup } from '@/app/dev/mockups/JournalWriteMockup'
 import { ShareLinkMockup } from '@/app/dev/mockups/ShareLinkMockup'
 
 export interface MockupEntry {
@@ -115,5 +118,35 @@ export const MOCKUPS: MockupEntry[] = [
     title: 'Đang tải nhóm',
     description: 'Khung xương khi chờ dữ liệu.',
     element: <GroupLoadingMockup />,
+  },
+  {
+    slug: 'journal-write',
+    title: 'Nhật ký: viết (phương án A, trang sổ)',
+    description: 'Phần đã lưu có ghi giờ, ô viết rộng, nút Lưu ở chân.',
+    element: <JournalWriteMockup key="connected" />,
+  },
+  {
+    slug: 'journal-chat',
+    title: 'Nhật ký: viết (phương án B, kiểu nhắn tin)',
+    description: 'Dòng thời gian, ô viết dính đáy như khung chat.',
+    element: <JournalChatMockup />,
+  },
+  {
+    slug: 'journal-connect',
+    title: 'Nhật ký: chưa kết nối Google',
+    description: 'Lần đầu dùng, vẫn viết được.',
+    element: <JournalWriteMockup key="connect" variant="connect" />,
+  },
+  {
+    slug: 'journal-save-error',
+    title: 'Nhật ký: lưu lỗi',
+    description: 'Mất mạng, chữ còn nguyên trong ô.',
+    element: <JournalWriteMockup key="error" variant="error" />,
+  },
+  {
+    slug: 'journal-entries',
+    title: 'Nhật ký: đã viết',
+    description: 'Các ngày đã viết theo tháng.',
+    element: <JournalEntriesMockup />,
   },
 ]

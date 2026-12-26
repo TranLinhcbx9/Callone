@@ -1,6 +1,6 @@
 # Callone
 
-Super app cá nhân gồm nhiều module độc lập, dùng trên điện thoại và máy tính, cài ra màn hình chính như một ứng dụng (PWA). Module đầu tiên là Chia tiền: chia tiền đi chơi với hội bạn qua một link bí mật, không cần đăng nhập, trả nợ bằng mã VietQR.
+Super app cá nhân gồm nhiều module độc lập, dùng trên điện thoại và máy tính, cài ra màn hình chính như một ứng dụng (PWA). Module đầu tiên là Chia tiền: chia tiền đi chơi với hội bạn qua một link bí mật, không cần đăng nhập, trả nợ bằng mã VietQR. Module thứ hai là Nhật ký: viết mỗi ngày, lưu thành Google Docs trong Drive của chính bạn.
 
 ## Công nghệ
 
@@ -122,7 +122,11 @@ Lưu ý:
 - Với bảo vệ mặc định của Vercel (Standard Protection), địa chỉ preview và địa chỉ riêng của từng lần deploy cần đăng nhập Vercel. Gửi cho bạn bè địa chỉ production, dạng `https://callone.vercel.app`. Nếu bạn bè thấy trang đăng nhập Vercel ở địa chỉ production thì vào Settings > Deployment Protection để kiểm tra.
 - Không qua GitHub cũng deploy được bằng CLI: `npm run deploy` (production) hoặc `npm run deploy:preview`. Khi đó `.vercelignore` giữ những thứ như `.cache`, `.env*`, `dist` không bị tải lên, vì Vercel CLI không đọc `.gitignore`.
 - Vercel đã tắt Node.js 20 từ 1/10/2026 nên bản build trên Vercel chạy Node mới hơn: `engines.node` là `>=20.19.0`, Vercel chọn bản mới nhất còn hỗ trợ (hiện là 24.x). Máy bạn vẫn dùng Node 20.19 bình thường.
-- Header bảo mật (CSP, Referrer-Policy...) nằm trong `vercel.json`. CSP chỉ cho kết nối tới chính app và project Supabase đang dùng (`https://alnlxjpjwksphndikymq.supabase.co`). Đổi sang project khác hay dùng tên miền riêng thì sửa origin trong `connect-src` của `vercel.json`.
+- Header bảo mật (CSP, Referrer-Policy...) nằm trong `vercel.json`. CSP chỉ cho kết nối tới chính app, project Supabase đang dùng (`https://alnlxjpjwksphndikymq.supabase.co`), Google Drive API và Google Docs API. Đổi sang project khác hay dùng tên miền riêng thì sửa origin trong `connect-src` của `vercel.json`.
+
+### 3. Google, cho module Nhật ký
+
+Cần một OAuth Client ID và biến `VITE_GOOGLE_CLIENT_ID` trên Vercel. Từng bước ở [docs/journal.md](docs/journal.md). Chưa làm thì Chia tiền vẫn chạy bình thường, Nhật ký chỉ viết nháp được.
 
 ## Cài như một ứng dụng
 
@@ -154,6 +158,7 @@ Chia tiền không có đăng nhập. Ai có link nhóm đều xem và sửa đ�
 
 | File | Nội dung |
 |---|---|
+| [docs/journal.md](docs/journal.md) | Module Nhật ký: cài đặt Google, cách lưu, giới hạn |
 | [docs/architecture.md](docs/architecture.md) | Cấu trúc, quy tắc phụ thuộc, hợp đồng module, thêm module mới, PWA |
 | [docs/supabase.md](docs/supabase.md) | Supabase local và cloud, migration, bảo mật, gỡ rối |
 | [docs/contracts/bill-split-api.md](docs/contracts/bill-split-api.md) | Hợp đồng API của module Chia tiền |

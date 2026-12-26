@@ -86,6 +86,12 @@ export default defineConfig(({ mode }) => {
               url: '/bill-split',
               icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
             },
+            {
+              name: 'Viết nhật ký',
+              short_name: 'Nhật ký',
+              url: '/journal',
+              icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+            },
           ],
         },
         workbox: {

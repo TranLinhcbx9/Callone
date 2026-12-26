@@ -43,6 +43,13 @@ const screens = [
   ['16-delete-group', '/dev/mockups/delete-group', { ...LIGHT }],
   ['17-group-not-found', '/dev/mockups/group-not-found', { ...LIGHT }],
   ['18-group-loading', '/dev/mockups/group-loading', { ...LIGHT }],
+  // 19 và 20 là ảnh font và UI kit ở __extraShots bên dưới.
+  ['21-journal-write', '/dev/mockups/journal-write', {}],
+  ['22-journal-chat', '/dev/mockups/journal-chat', {}],
+  ['23-journal-connect', '/dev/mockups/journal-connect', { ...LIGHT }],
+  ['24-journal-save-error', '/dev/mockups/journal-save-error', { ...LIGHT }],
+  ['25-journal-entries', '/dev/mockups/journal-entries', { ...LIGHT }],
+  ['26-journal-account', '/dev/mockups/journal-write', { ...LIGHT, click: '[aria-label="Tài khoản Google"]' }],
 ]
 
 /** Ảnh so sánh font: cả trang, khổ máy tính và điện thoại. */

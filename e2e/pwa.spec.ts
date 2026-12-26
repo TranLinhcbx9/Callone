@@ -80,7 +80,10 @@ test('manifest hợp lệ và các icon tải được đúng kích thước', a
     theme_color: '#f8f7f4',
   })
   expect(manifest.description).not.toBe('')
-  expect(manifest.shortcuts).toEqual([expect.objectContaining({ name: 'Chia tiền', url: '/bill-split' })])
+  expect(manifest.shortcuts).toEqual([
+    expect.objectContaining({ name: 'Chia tiền', url: '/bill-split' }),
+    expect.objectContaining({ name: 'Viết nhật ký', url: '/journal' }),
+  ])
 
   // Phải có đủ 192, 512 và 512 maskable.
   const declared = manifest.icons.map((icon) => `${icon.sizes}${icon.purpose ? ` ${icon.purpose}` : ''}`).sort()
@@ -176,7 +179,7 @@ test('header bảo mật đúng và không có vi phạm CSP ở trang chủ và
     if (/Content Security Policy|Refused to/i.test(message.text())) problems.push(`console: ${message.text()}`)
   })
 
-  for (const path of ['/', '/bill-split']) {
+  for (const path of ['/', '/bill-split', '/journal']) {
     const response = await page.goto(path)
     const headers = response?.headers() ?? {}
 
@@ -195,6 +198,8 @@ test('header bảo mật đúng và không có vi phạm CSP ở trang chủ và
     // Chỉ đúng project Supabase đang dùng, không mở cho mọi *.supabase.co.
     expect(connectSrc.some((source) => /^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(source))).toBe(true)
     expect(connectSrc.some((source) => source.includes('*'))).toBe(false)
+    // Nhật ký gọi thẳng Drive và Docs từ trình duyệt.
+    expect(connectSrc).toEqual(expect.arrayContaining(['https://www.googleapis.com', 'https://docs.googleapis.com']))
 
     // Service worker đăng ký và kích hoạt dưới đúng CSP này (worker-src 'self').
     await waitForActiveServiceWorker(page)

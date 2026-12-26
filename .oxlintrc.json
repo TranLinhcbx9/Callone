@@ -114,6 +114,30 @@
           }
         ]
       }
+    },
+    {
+      "files": [
+        "src/modules/journal/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/app",
+                  "@/app/**",
+                  "@/modules/**",
+                  "!@/modules/journal",
+                  "!@/modules/journal/**"
+                ],
+                "message": "Module chỉ được import từ shared/ và chính nó."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

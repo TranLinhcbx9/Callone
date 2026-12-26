@@ -30,7 +30,7 @@ function DevIndex() {
       <PageBody className="flex flex-col gap-3">
         <DevLink to="/dev/ui" title="UI kit" description="Màu, chữ, nút, ô nhập, thành phần dùng chung." />
         <DevLink to="/dev/fonts" title="So sánh font" description="3 font ứng viên với câu tiếng Việt mẫu." />
-        <DevLink to="/dev/mockups" title="Mockup màn hình" description="Mọi màn hình của module Chia tiền với dữ liệu giả." />
+        <DevLink to="/dev/mockups" title="Mockup màn hình" description="Mọi màn hình của các module với dữ liệu giả." />
       </PageBody>
     </>
   )
