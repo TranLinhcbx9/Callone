@@ -13,8 +13,8 @@ import { englishStore } from '@/modules/english/storage'
 import { formatIsoDate, todayIsoDate } from '@/shared/lib/date'
 import { newId } from '@/shared/lib/id'
 
-function statusText(progress: Progress | undefined, today: string): string {
-  if (!progress) return 'Chưa học'
+function statusText(progress: Progress | undefined, today: string, topicOff: boolean): string {
+  if (!progress) return topicOff ? 'Chưa học. Chủ đề này đang tắt nên bài học chưa lấy.' : 'Chưa học'
   if (progress.status === 'known') return 'Bạn đã biết từ này, bài học bỏ qua nó'
   const label = wordStatus(progress) === 'mastered' ? 'Đã thuộc' : 'Đang học'
   const when = progress.due <= today ? 'cần ôn hôm nay' : `ôn lại ngày ${formatIsoDate(progress.due, 'short')}`
@@ -35,7 +35,7 @@ export function useWordPanels(words: readonly Word[]): {
   openAdd: () => void
   panels: ReactNode
 } {
-  const { progress } = useEnglishState()
+  const { progress, settings } = useEnglishState()
   const today = useToday()
   const { supported, speak } = useSpeech()
   const [detail, setDetail] = useState<{ id: string; open: boolean } | null>(null)
@@ -75,6 +75,14 @@ export function useWordPanels(words: readonly Word[]): {
     toast.success(form.isNew ? 'Đã thêm từ' : 'Đã lưu từ')
   }
 
+  // Một lần chạm xóa sạch mức nhớ đã gây dựng nhiều ngày: cho lấy lại, như khi xóa từ.
+  const change = (id: string, next: Progress | null, message: string) => {
+    const before = englishStore.getState().progress[id] ?? null
+    englishStore.setProgress(id, next)
+    closeDetail()
+    toast(message, { action: { label: 'Hoàn tác', onClick: () => englishStore.setProgress(id, before) } })
+  }
+
   const remove = (id: string) => {
     const removed = englishStore.removeWord(id)
     setDetail(null)
@@ -90,14 +98,14 @@ export function useWordPanels(words: readonly Word[]): {
           open={detail.open}
           onOpenChange={(open) => !open && closeDetail()}
           word={word}
-          statusText={statusText(entry, today)}
+          statusText={statusText(entry, today, settings.disabledTopics.includes(word.topicId))}
           onSpeak={supported ? () => speak(word.en) : undefined}
           onSkip={
             entry?.status === 'known'
               ? undefined
-              : () => englishStore.setProgress(word.id, { status: 'known', since: todayIsoDate() })
+              : () => change(word.id, { status: 'known', since: todayIsoDate() }, 'Đã bỏ qua từ này')
           }
-          onRelearn={entry ? () => englishStore.setProgress(word.id, null) : undefined}
+          onRelearn={entry ? () => change(word.id, null, 'Đã đưa từ này về chưa học') : undefined}
           onEdit={own ? () => openForm(word) : undefined}
           onDelete={own ? () => remove(word.id) : undefined}
         />

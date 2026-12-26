@@ -29,6 +29,7 @@ import { useSpeech } from '@/modules/english/hooks/useSpeech'
 import { englishPaths, parseMode } from '@/modules/english/paths'
 import { englishStore } from '@/modules/english/storage'
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle'
+import { useGoBack } from '@/shared/hooks/useGoBack'
 import { todayIsoDate } from '@/shared/lib/date'
 import { AppLink } from '@/shared/ui/AppLink'
 import { Button } from '@/shared/ui/button'
@@ -38,6 +39,9 @@ import { PageHeader } from '@/shared/ui/PageHeader'
 import { BottomBar } from '@/shared/ui/StickyBar'
 
 const TITLES: Record<Mode, string> = { today: 'Bài hôm nay', more: 'Học thêm', practice: 'Ôn lại' }
+
+/** Cú chạm đến sớm hơn chừng này sau khi thẻ đổi là cú thứ hai của một lần bấm đúp. */
+const TAP_GUARD_MS = 350
 
 export function LearnPage() {
   const [params] = useSearchParams()
@@ -110,6 +114,18 @@ function Lesson({ mode, onAgain }: { mode: Mode; onAgain: () => void }) {
     if (answered) continueRef.current?.focus()
   }, [answered])
 
+  // Nhớ lúc thẻ vừa đổi (sang thẻ khác, hay vừa trả lời) để bỏ qua cú chạm thừa của một lần bấm đúp.
+  // Phải tính theo thời gian: iPhone báo detail = 1 cho cả hai cú, và cú thứ hai có thể rơi trúng nút khác.
+  // Theo session chứ không theo position: "Biết rồi" thế từ khác vào đúng chỗ cũ.
+  const changedAt = useRef(0)
+  useEffect(() => {
+    changedAt.current = performance.now()
+  }, [session, picked])
+  const doubleTap = (event: MouseEvent) => event.detail > 1 || performance.now() - changedAt.current < TAP_GUARD_MS
+
+  // Về bằng cách lùi lịch sử: đẩy thêm một mục thì Back lại mở bài, "học thêm" lại phát thêm từ.
+  const goHome = useGoBack(englishPaths.home())
+
   function grade(value: string, correct: boolean) {
     if (!word || step?.type !== 'quiz' || answered) return
     if (!step.retry) {
@@ -117,19 +133,20 @@ function Lesson({ mode, onAgain }: { mode: Mode; onAgain: () => void }) {
       englishStore.setProgress(word.id, applyAnswer(before, correct, mode, todayIsoDate()))
     }
     setPicked({ position, value, correct })
+    // Đúng câu cuối là xong bài, kể cả khi người học đóng app luôn mà không bấm "Tiếp tục".
+    if (correct && position === session.queue.length - 1) englishStore.recordDay(todayIsoDate())
     // Câu giấu từ tiếng Anh thì đọc lên sau khi trả lời, để nhớ cả cách phát âm.
     if (settings.autoSpeak && (kind === 'word' || kind === 'type')) speak(word.en)
   }
 
-  // detail > 1 là cú bấm thứ hai của một lần bấm đúp: không được nhảy thêm một thẻ.
   function next(event: MouseEvent) {
-    if (event.detail > 1) return
+    if (doubleTap(event)) return
     if (kind === 'intro') setSession(advance(session))
     else if (answered) setSession(answer(session, answered.correct))
   }
 
   function skip(event: MouseEvent) {
-    if (event.detail > 1 || !word) return
+    if (doubleTap(event) || !word) return
     englishStore.setProgress(word.id, { status: 'known', since: todayIsoDate() })
     setSession(skipKnown(session))
   }
@@ -251,7 +268,17 @@ function Lesson({ mode, onAgain }: { mode: Mode; onAgain: () => void }) {
           ) : (
             <>
               <Button variant={again ? 'outline' : 'default'} size="lg" className="flex-1" asChild>
-                <AppLink href={englishPaths.home()}>Về trang chính</AppLink>
+                <AppLink
+                  href={englishPaths.home()}
+                  onClick={(event) => {
+                    // Bấm kèm Ctrl, Cmd, Shift hay chuột giữa là mở tab mới: để trình duyệt tự xử lý.
+                    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                    event.preventDefault()
+                    goHome()
+                  }}
+                >
+                  Về trang chính
+                </AppLink>
               </Button>
               {again && (
                 <Button size="lg" className="flex-1" onClick={onAgain}>

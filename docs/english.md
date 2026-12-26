@@ -10,7 +10,7 @@ Thiết kế và lý do chọn: [spec](superpowers/specs/2026-12-27-english-desi
 2. Thẻ giới thiệu từng từ mới ("Biết rồi" thì bỏ hẳn từ đó và lấy từ khác thế vào).
 3. Câu hỏi cho các từ mới.
 
-Trả lời sai thì gặp lại câu đó ở cuối bài. Chỉ lần trả lời đầu tính vào lịch ôn, và được lưu ngay.
+Trả lời sai thì gặp lại câu đó ở cuối bài. Chỉ lần trả lời đầu tính vào lịch ôn, và được lưu ngay. Trả lời đúng câu cuối là tính ngày học. Cú chạm đến trong 0,35 giây sau khi thẻ đổi bị bỏ qua, để bấm đúp không nhảy hai thẻ.
 
 | Mức nhớ | Hỏi kiểu gì | Đúng thì hẹn |
 |---|---|---|

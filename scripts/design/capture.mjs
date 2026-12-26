@@ -70,6 +70,8 @@ async function playLesson(page) {
       await options.nth(missed ? right : (right + 1) % labels.length).click()
       missed = true
     }
+    // App bỏ qua cú chạm đến quá sát lần đổi thẻ (chống bấm đúp).
+    await page.waitForTimeout(400)
     await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click()
   }
 }

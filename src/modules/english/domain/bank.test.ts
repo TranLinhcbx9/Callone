@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { maskExample } from '@/modules/english/domain/answer'
+import { maskExample, meaningsOverlap } from '@/modules/english/domain/answer'
 import { BANK, TOPICS } from '@/modules/english/domain/bank'
 import { OWN_TOPIC_ID } from '@/modules/english/domain/types'
 
@@ -26,5 +26,29 @@ describe('kho từ soạn sẵn', () => {
       (word) => !word.vi.trim() || !word.exampleVi?.trim() || !word.example || !maskExample(word.example, word.en).includes('_____'),
     ).map((word) => word.en)
     expect(broken).toEqual([])
+  })
+})
+
+describe('câu hỏi không mập mờ', () => {
+  test('các cặp dễ lẫn không bao giờ đứng cạnh nhau làm lựa chọn', () => {
+    const meaning = (id: string) => BANK.find((word) => word.id === id)!.vi
+    const pairs: [string, string][] = [
+      ['excuse me', 'sorry'],
+      ['boy', 'son'],
+      ['girl', 'daughter'],
+      ['street', 'road'],
+      ['work', 'job'],
+      ['nervous', 'worried'],
+      ['soon', 'early'],
+      ['learn', 'study'],
+      ['rain', 'rainy'],
+      ['tell', 'say'],
+    ]
+    expect(pairs.filter(([a, b]) => !meaningsOverlap(meaning(a), meaning(b)))).toEqual([])
+  })
+
+  test('nghĩa và bản dịch không để lộ từ tiếng Anh ở câu gõ từ', () => {
+    const shows = (text: string, en: string) => maskExample(text, en) !== text
+    expect(BANK.filter((word) => shows(word.vi, word.en) || shows(word.exampleVi!, word.en)).map((word) => word.en)).toEqual([])
   })
 })

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { BANK } from '@/modules/english/domain/bank'
+import { BANK, TOPICS } from '@/modules/english/domain/bank'
 import { addDaysIso, todayIsoDate } from '@/shared/lib/date'
 
 // Module Học tiếng Anh qua giao diện thật, dưới đúng CSP sẽ deploy. Không cần mạng hay Supabase.
@@ -21,6 +21,14 @@ const card = (page: Page) => page.getByTestId('lesson-card')
 const done = (page: Page) => page.getByRole('heading', { name: 'Xong bài' })
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const link = (page: Page, name: string) => page.getByRole('link', { name, exact: true })
+
+// App bỏ qua cú chạm đến quá sát lần đổi thẻ (bấm đúp). Người thật không bấm nhanh hơn thế, test cũng nghỉ một nhịp.
+const PAUSE = 400
+
+async function move(page: Page, name: 'Tiếp tục' | 'Biết rồi') {
+  await page.waitForTimeout(PAUSE)
+  await button(page, name).click()
+}
 
 async function readCard(page: Page) {
   const current = card(page)
@@ -44,7 +52,7 @@ async function playCard(page: Page, { wrong = false } = {}) {
       await options.nth(index).click()
     }
   }
-  await button(page, 'Tiếp tục').click()
+  await move(page, 'Tiếp tục')
 }
 
 async function finishLesson(page: Page) {
@@ -109,9 +117,10 @@ test('"Biết rồi" thay bằng từ khác; bấm đúp "Tiếp tục" chỉ qu
   const [first, second, , , , sixth] = BANK
   await expect(card(page)).toHaveAttribute('data-word', first!.id)
 
-  await button(page, 'Biết rồi').click()
+  await move(page, 'Biết rồi')
   await expect(card(page)).toHaveAttribute('data-word', sixth!.id)
 
+  await page.waitForTimeout(PAUSE)
   await button(page, 'Tiếp tục').dblclick()
   await expect(card(page)).toHaveAttribute('data-word', second!.id)
 
@@ -165,4 +174,55 @@ test('tìm không dấu trong kho', async ({ page }) => {
   await page.goto('/english/words')
   await page.getByRole('searchbox', { name: 'Tìm từ hoặc nghĩa' }).fill('com')
   await expect(page.getByRole('button', { name: /rice/ })).toBeVisible()
+})
+
+test('chạm đúp kiểu iPhone (hai cú rời nhau) cũng chỉ tính một lần', async ({ page }) => {
+  await page.goto('/english')
+  await startLesson(page)
+  await page.waitForTimeout(PAUSE)
+  await button(page, 'Biết rồi').click()
+  await button(page, 'Biết rồi').click()
+  await expect(card(page)).toHaveAttribute('data-word', BANK[5]!.id)
+
+  await page.waitForTimeout(PAUSE)
+  await button(page, 'Tiếp tục').click()
+  await button(page, 'Tiếp tục').click()
+  await expect(card(page)).toHaveAttribute('data-word', BANK[1]!.id)
+})
+
+test('về trang chính rồi bấm Back không mở lại bài để phát thêm từ', async ({ page }) => {
+  await page.goto('/english')
+  await startLesson(page)
+  await finishLesson(page)
+  await link(page, 'Về trang chính').click()
+  await link(page, 'Học thêm 5 từ mới').click()
+  await finishLesson(page)
+  await link(page, 'Về trang chính').click()
+  await expect(page.getByRole('heading', { name: 'Xong phần hôm nay' })).toBeVisible()
+
+  await page.goBack()
+  await expect(page).not.toHaveURL(/english\/learn/)
+})
+
+test('trả lời xong câu cuối rồi thoát luôn vẫn tính ngày học', async ({ page }) => {
+  const today = todayIsoDate()
+  await seed(page, {
+    progress: { rice: { status: 'learning', box: 1, due: today, since: addDaysIso(today, -3) } },
+    settings: { newPerDay: 5, autoSpeak: false, disabledTopics: TOPICS.map((topic) => topic.id) },
+  })
+  await startLesson(page)
+  await page.getByRole('group', { name: 'Lựa chọn' }).getByRole('button', { name: byId.get('rice')!.vi }).click()
+
+  await page.goto('/english')
+  await expect(page.getByText('1 ngày liền')).toBeVisible()
+})
+
+test('bỏ qua một từ trong kho thì hoàn tác được', async ({ page }) => {
+  await page.goto('/english/words/food')
+  const rice = page.getByRole('listitem').filter({ hasText: byId.get('rice')!.vi })
+  await rice.getByRole('button').click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Biết rồi, bỏ qua' }).click()
+  await expect(rice).toContainText('Bỏ qua')
+  await page.getByRole('button', { name: 'Hoàn tác' }).click()
+  await expect(rice).toContainText('Mới')
 })

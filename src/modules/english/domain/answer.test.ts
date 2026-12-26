@@ -56,3 +56,22 @@ describe('so nghĩa', () => {
     expect(foldText('  Cơm Đường ')).toBe('com duong')
   })
 })
+
+describe('cách viết khác và chữ có dấu', () => {
+  test.each([
+    ['neighbour', 'neighbor'],
+    ['colour', 'color'],
+    ['color', 'colour'],
+    ['hard-working', 'hardworking'],
+    ['e-mail', 'email'],
+    ['good-bye', 'goodbye'],
+  ])('gõ %j khi đáp án là %j cũng đúng', (input, en) => {
+    expect(isCorrectAnswer(input, en)).toBe(true)
+  })
+
+  test('gợi ý đếm cả chữ có dấu, và đục lỗ không cắt giữa chữ có dấu', () => {
+    expect(letterHint('café')).toEqual({ first: 'c', letters: 4, words: 1 })
+    expect(maskExample('I love café au lait.', 'café')).toBe('I love _____ au lait.')
+    expect(maskExample('The café is open.', 'caf')).toBe('The café is open.')
+  })
+})

@@ -60,7 +60,7 @@ Chuỗi ngày tính những ngày làm xong ít nhất một bài.
 - Khoảng 330 từ soạn sẵn, 14 chủ đề đời thường và công việc, mỗi từ có nghĩa, câu ví dụ và bản dịch (tự quyết: chủ app chưa nói học để làm gì).
 - Tìm theo từ hoặc nghĩa, gõ không dấu cũng ra.
 - Trang chủ đề: trạng thái từng từ (Mới, Đang học, Đã thuộc, Bỏ qua), bật tắt việc lấy từ mới từ chủ đề này.
-- Bấm một từ: nghe, xem ví dụ, ngày ôn, "Biết rồi, bỏ qua" hoặc "Học lại từ đầu".
+- Bấm một từ: nghe, xem ví dụ, ngày ôn, "Biết rồi, bỏ qua" hoặc "Học lại từ đầu" (cả hai có "Hoàn tác").
 - **Từ bạn thêm:** bắt buộc từ và nghĩa, câu ví dụ tùy chọn. Sửa, xóa (có "Hoàn tác"). Chặn thêm trùng cả từ lẫn nghĩa. Từ tự thêm được học trước từ soạn sẵn.
 
 ## 4. Cách làm
