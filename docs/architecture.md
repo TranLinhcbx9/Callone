@@ -2,6 +2,13 @@
 
 Callone là super app cá nhân gồm nhiều module độc lập. Frontend là SPA Vite + React chạy được như PWA. Backend là Supabase, không có server riêng.
 
+## Module hiện có
+
+| Module | Trạng thái |
+|---|---|
+| `bill-split` (Chia tiền) | Đang chạy: `public`, `ready`, đã đăng ký trong `registry.ts` |
+| `journal` (Nhật ký) | `public`, `ready`, đã đăng ký. Không server, không database: ghi thẳng vào Google Drive của người đăng nhập. Xem [journal.md](journal.md) |
+
 ## Cấu trúc thư mục
 
 ```
@@ -21,6 +28,8 @@ src/
     <id>/
       index.ts              # manifest AppModule, cửa chính duy nhất của module
       routes.ts             # route con, mọi trang lazy-load
+      paths.ts              # nơi duy nhất dựng URL của module
+      storage.ts            # dữ liệu localStorage của module
       api/                  # hợp đồng API, gọi RPC, dịch lỗi
       domain/               # logic thuần có test, kiểu model
       hooks/                # React Query hooks
@@ -28,7 +37,7 @@ src/
       pages/                # trang: lấy dữ liệu qua hooks, ghép component
   shared/                   # dùng chung cho mọi module
     ui/                     # component shadcn/ui và UI kit
-    lib/                    # supabase client, env, errors, format, date, id, storage
+    lib/                    # supabase client, env, errors, format, date, id, storage, historyTrail
     hooks/
     types/                  # AppModule, database.types.ts
   styles/globals.css        # Tailwind và theme
@@ -41,6 +50,7 @@ public/                     # icon, favicon (được precache)
 docs/
   contracts/                # hợp đồng API từng module
   design/                   # design spec, ảnh chụp
+  superpowers/specs/        # thiết kế từng tính năng trước khi làm
 vite.config.ts              # Vite, PWA (manifest, precache), header cho `vite preview`
 vercel.json                 # rewrite SPA, header bảo mật, cache
 .vercelignore               # thứ không đưa lên Vercel khi `npm run deploy`
@@ -73,6 +83,76 @@ Mỗi module export một `AppModule` từ `index.ts`, kiểu ở `src/shared/ty
 
 Mỗi module có error boundary riêng trong router, lỗi một module không làm sập cả app.
 
+## Khởi động và điều hướng
+
+- `main.tsx` dựng `App` gồm `Providers` và `RouterProvider`. Service worker chỉ đăng ký ở bản build.
+- `app/router.tsx` sinh route từ `registry.ts`: mỗi module một nhánh ở `basePath`, bọc trong `ModuleGate`, có error boundary riêng. `/dev/*` chỉ có khi chạy dev. `installPreloadErrorHandler()` được gắn trước khi router tải trang đầu.
+- `app/providers.tsx` đặt mặc định cho React Query. `networkMode: 'always'` nên mất mạng là báo lỗi ngay, không tạm dừng rồi tự chạy lại sau. Truy vấn chỉ tự thử lại lỗi mạng (tối đa 3 lần), `staleTime` 15 giây, tải lại khi quay về app. Mutation không tự thử lại, module tự quyết (xem dưới).
+- Không có thanh trên chung: mỗi trang tự dựng `PageHeader` và `PageBody`. `AppShell` chỉ thêm thanh bên từ 1024px.
+- Nút quay lại trong app dùng `useGoBack(trang cha)`: mục lịch sử liền trước đúng là trang cha thì lùi, không thì thay mục hiện tại. Dấu vết lịch sử nằm ở `shared/lib/historyTrail.ts`, do `router.tsx` ghi.
+- `RootLayout` khôi phục vị trí cuộn và đưa focus về `#main` khi đổi trang.
+
+## Các tầng trong một module
+
+| Nơi | Làm gì | Ràng buộc |
+|---|---|---|
+| `api/` | Kiểu JSON trên dây (`contract.ts`), gọi RPC, kiểm và đổi JSON sang model camelCase, dịch lỗi, query key | Chỗ duy nhất biết JSON của server |
+| `domain/` | Logic thuần: đọc số tiền, chia tiền, số dư, kiểm form | Không React, không I/O, có unit test cạnh file |
+| `hooks/` | React Query, hàng đợi ghi, thử lại, cập nhật cache, đọc store | |
+| `components/` | Hiển thị | Chỉ nhận props: không gọi Supabase, React Query, localStorage hay hook của router. Đường dẫn truyền bằng `href`, hành động bằng callback |
+| `pages/` | Nối hooks với components, toast, điều hướng | |
+| `paths.ts` | Dựng và đọc URL của module | Không viết tay chuỗi đường dẫn ở nơi khác |
+| `storage.ts` | Dữ liệu localStorage của module, có `subscribe` cho `useSyncExternalStore` | Kiểm hình dạng dữ liệu đọc ra |
+
+## Luồng dữ liệu của Chia tiền
+
+Server trả **cả nhóm** (snapshot) khi đọc một nhóm và sau mỗi lần ghi vào nhóm (trừ xóa nhóm và đổi link); client tính phần còn lại.
+
+**Đọc:** `useGroup(token)` → `api/rpc.ts` → `bs_get_group` → `api/mappers.ts` kiểm JSON (sai hình dạng thì báo lỗi ngay tại đây, `v` lạ thành lỗi `outdated`) → `Group` trong cache `['bill-split', 'group', token]`. Số dư (`computeBalances`), gợi ý chuyển khoản (`suggestTransfers`) và mã VietQR đều tính ở client từ `Group`.
+
+**Ghi:**
+
+```
+trang → hook trong hooks/useMutations.ts
+      → createMutationOptions (hooks/mutationOptions.ts)
+      → hàng đợi theo nhóm (writeQueue.ts): cùng nhóm chạy lần lượt
+      → retryOnNetworkError (retry.ts), chỉ khi gửi lại an toàn
+      → api/rpc.ts → public.bs_*: khóa dòng nhóm, kiểm dữ liệu, ghi
+      ← snapshot mới nhất
+      → commitGroup (cache.ts): hủy lần tải đang chạy, không đè bản mới hơn
+```
+
+**Lỗi:** SQL raise `PTxyz` kèm mã `BS_*` → PostgREST trả HTTP `xyz` → `toAppError` → `getBillSplitErrorMessage`. Lỗi cho biết cache đã cũ (`BS_CONFLICT`, `BS_NOT_FOUND`, `BS_MEMBER_IN_USE`, `BS_GROUP_NOT_FOUND`) làm nhóm được tải lại.
+
+**Trên máy** (`storage.ts`): nhóm đã mở (tối đa 200, không tự bỏ nhóm cũ), "mình là ai", ngân hàng nhập lần trước (chỉ mã BIN, không lưu số tài khoản), lần đổi link đang chờ.
+
+## Luồng dữ liệu của Nhật ký
+
+Không qua Supabase. Trình duyệt đăng nhập Google kiểu chuyển trang (quyền `drive.file`), rồi gọi thẳng Drive API (tìm và tạo thư mục, file) và Docs API (đọc, nối vào cuối).
+
+```
+bấm Lưu → hooks/useEntries.ts → api/entries.ts (saveEntry)
+        → tìm hoặc tạo Nhật ký/<năm>/Tháng <mm>/<dd-mm-yyyy> theo nhãn ẩn (appProperties)
+        → đọc file, nối đoạn mới bằng documents.batchUpdate (domain/document.ts dựng lệnh)
+```
+
+Phản hồi có thể mất sau khi Google đã ghi. Đoạn đang gửi được nhớ trên máy trước khi gửi; lần sau tìm đoạn đó trong file, có rồi thì không nối lại. App không bao giờ ghi đè nội dung file.
+
+## Ghi an toàn khi rớt mạng
+
+Phản hồi có thể mất sau khi server đã ghi xong, nên phải biết thao tác nào gửi lại được mà không ghi trùng.
+
+| Thao tác | Khi gửi lại | Tự thử lại |
+|---|---|---|
+| Tạo nhóm | Token do client sinh (`p_token`) nên server trả đúng nhóm đã tạo; form giữ token khi bấm lại cùng nội dung | Có |
+| Đổi link | Token mới được ghi xuống máy trước khi gọi; gửi lại đúng cặp cũ và mới | Có |
+| Thêm khoản chi, hoàn tác xóa | Id do client sinh nên không tạo bản ghi thứ hai | Có |
+| Đổi tên nhóm, lưu thành viên, lưu trả nợ, xóa theo id | Ghi đè hoặc xóa theo id | Có |
+| Sửa khoản chi | Theo `version`: nếu lần đầu đã ghi thì lần sau báo `BS_CONFLICT` giả | Không |
+| Xóa nhóm | Lần sau báo không tìm thấy | Không |
+
+Nút "Đã trả" giữ một id cho cùng món nợ tới khi biết chắc kết quả (`pages/group/settlementIds.ts`). Đổi link mà mất phản hồi thì trang nhóm, form khoản chi và trang Chia tiền tự hỏi server (chỉ đọc) xem link mới đã dùng được chưa (`useRotationRecovery`, `useSavedGroupsRecovery`).
+
 ## Database theo module
 
 - Mỗi module có schema Postgres riêng chứa bảng, ví dụ `bill_split`. Schema này không lộ ra API.
@@ -91,6 +171,8 @@ Mỗi module có error boundary riêng trong router, lỗi một module không l
 ## Thêm module mới
 
 Ví dụ dưới đây thêm module Nhật ký với id `journal` và tiền tố hàm database `jn`. Mỗi bước có một chỗ tham chiếu thật trong module `bill-split`.
+
+Đây chỉ là ví dụ minh họa các bước. [Thiết kế thật của Nhật ký](superpowers/specs/2026-12-26-journal-design.md) khác ở hai điểm: `access: 'public'` và không dùng database, nên bước 6 không áp dụng cho nó.
 
 ### 1. Thư mục và cửa chính
 
@@ -237,7 +319,7 @@ Hai cơ chế bù nhau và không giẫm nhau. Do đó `vercel.json` phải tr�
 | `Referrer-Policy: no-referrer` | Link nhóm chứa token bí mật trong đường dẫn, không được lộ qua header Referer. Quan trọng nhất |
 | `X-Content-Type-Options: nosniff` | Không cho trình duyệt đoán kiểu file |
 | `Permissions-Policy` | Tắt camera, micro, vị trí, thanh toán, USB, Bluetooth, cảm biến... vì app không dùng. Giữ nguyên clipboard (nút Dán, Sao chép link) và Web Share |
-| `Content-Security-Policy` | Script chỉ từ chính app, không inline, không eval. Kết nối chỉ tới chính app và đúng project Supabase đang dùng. Không cho nhúng vào khung (`frame-ancestors 'none'`) |
+| `Content-Security-Policy` | Script chỉ từ chính app, không inline, không eval. Kết nối chỉ tới chính app, đúng project Supabase đang dùng, Google Drive và Docs API (module Nhật ký). Không cho nhúng vào khung (`frame-ancestors 'none'`) |
 
 `style-src` có `'unsafe-inline'` vì sonner và các thư viện Radix (Dialog, Select, ScrollArea) chèn thẻ `<style>` lúc chạy. Script thì không nới.
 
