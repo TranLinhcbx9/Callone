@@ -3,8 +3,9 @@ import type { TurnCases } from '@/modules/english/features/speak/content/types'
 export const cases: readonly TurnCases[] = [
   {
     match: ['Just looking.', "I'm only browsing, thank you.", 'No, not really, just looking.', "I'm not looking for anything in particular."],
-    unsure: ['No, thanks.', "I'm just look, thanks."],
+    unsure: ['No, thanks.'],
     no: ["I'm looking for a jacket, thanks.", "I'm looking for a shirt."],
+    allowedWrong: [{ en: "I'm just look, thanks.", reason: 'Thiếu đuôi -ing, ý vẫn là chỉ xem thôi.' }],
   },
   {
     match: ['Can I try it on?', 'Could I try that on, please?', 'I want to try this jacket on.', 'Can I use the fitting room?'],
@@ -27,7 +28,7 @@ export const cases: readonly TurnCases[] = [
   },
   {
     match: ['How much is it?', 'How much does this jacket cost?', 'Can you tell me the price?'],
-    unsure: ['I like this one.', 'Is it cheap?'],
+    unsure: ['I like this one.', 'Is it cheap?', 'How much are those shoes?'],
     no: ['I like this one. How many is it?', 'I like this one. How big is it?'],
   },
   {

@@ -26,6 +26,8 @@ export const answers: readonly TurnAnswers[] = [
       { pattern: 'from the airport', why: 'From the airport là "từ sân bay", còn bạn đang đi ra sân bay.' },
       { pattern: 'ticket', why: 'Ticket là vé. Bạn chỉ cần nói chỗ muốn xuống: terminal.' },
     ],
+    // Vừa bay về thì là đi hướng ngược lại.
+    doubt: ['arrived', 'home'],
   },
   {
     reply: 'Whichever is faster.',
@@ -100,10 +102,9 @@ export const answers: readonly TurnAnswers[] = [
       { pattern: 'turn off', why: 'Turn off là tắt đi. Bật lên là turn on.' },
       { pattern: 'switch off', why: 'Switch off là tắt đi. Bật lên là switch on.' },
       { pattern: 'ac off', why: 'Off là tắt. Bạn muốn bật: turn the AC on.' },
-      { pattern: 'open the ac', why: 'Bật máy thì dùng turn on; open là mở cửa, mở nắp.' },
-      { pattern: 'open the a c', why: 'Bật máy thì dùng turn on; open là mở cửa, mở nắp.' },
-      { pattern: 'open the air', why: 'Bật máy thì dùng turn on; open là mở cửa, mở nắp.' },
     ],
+    // "Open the AC" dùng sai từ nhưng người nghe vẫn đoán được: không nói là lệch ý.
+    doubt: ['open the ac|aircon|air', 'open the a c'],
     question: true,
   },
   {
@@ -116,8 +117,9 @@ export const answers: readonly TurnAnswers[] = [
     ],
     ideas: [
       ['open', 'opening', 'pop', 'popping', 'unlock', 'unlocking'],
-      ['trunk', 'boot'],
+      ['trunk', 'boot', 'open|opening|pop|popping the back'],
     ],
+    doubt: ['back door|window|seat'],
     wrong: [
       { pattern: 'truck', why: 'Truck là xe tải. Cốp xe là trunk.' },
       { pattern: 'leave my bag|bags', why: 'Leave my bag là để túi lại, trong khi bạn cần lấy hành lý ra.' },

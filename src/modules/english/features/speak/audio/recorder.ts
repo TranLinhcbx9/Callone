@@ -113,6 +113,8 @@ export function createRecorder(env: RecorderEnv = browserEnv()): Recorder {
   /** addModule chạy một lần cho mỗi context. */
   let worklet: Promise<boolean> | null = null
   let active: MicHandle | null = null
+  /** Luồng đã về nhưng đường thu chưa nối xong: micro đang sống nên phải tắt được ngay. */
+  let waiting: MediaStream | null = null
   let stopPlayback: (() => void) | null = null
 
   const setSession = (type: SessionType) => {
@@ -145,6 +147,11 @@ export function createRecorder(env: RecorderEnv = browserEnv()): Recorder {
   }
 
   const stale = (mine: number) => mine !== generation
+
+  const dropWaiting = () => {
+    if (waiting) stopTracks(waiting)
+    waiting = null
+  }
 
   const getStream = async (mine: number): Promise<MediaStream> => {
     if (!env.getUserMedia) throw namedError('NotSupportedError')
@@ -299,6 +306,7 @@ export function createRecorder(env: RecorderEnv = browserEnv()): Recorder {
 
     async ask() {
       const mine = ++generation
+      dropWaiting()
       setSession('play-and-record')
       const stream = await getStream(mine)
       stopTracks(stream)
@@ -307,6 +315,7 @@ export function createRecorder(env: RecorderEnv = browserEnv()): Recorder {
 
     async open(on) {
       const mine = ++generation
+      dropWaiting()
       active?.discard()
       stopPlayback?.()
       const target = ensureContext()
@@ -316,17 +325,18 @@ export function createRecorder(env: RecorderEnv = browserEnv()): Recorder {
         if (stale(mine)) throw namedError(CANCELLED)
       }
       const stream = await getStream(mine)
+      waiting = stream
       const useWorklet = await loadWorklet(target)
-      if (stale(mine)) {
-        stopTracks(stream)
-        throw namedError(CANCELLED)
-      }
+      // Bị hủy trong lúc chờ thì cancelOpen, dispose hay lần mở mới đã tắt luồng này rồi.
+      if (stale(mine)) throw namedError(CANCELLED)
+      waiting = null
       active = capture(target, stream, useWorklet, on)
       return active
     },
 
     cancelOpen() {
       generation++
+      dropWaiting()
       setSession('playback')
     },
 
@@ -377,6 +387,7 @@ export function createRecorder(env: RecorderEnv = browserEnv()): Recorder {
 
     dispose() {
       generation++
+      dropWaiting()
       active?.discard()
       active = null
       stopPlayback?.()

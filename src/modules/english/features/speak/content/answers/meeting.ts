@@ -40,7 +40,7 @@ export const answers: readonly TurnAnswers[] = [
         why: "I'm doing fine là đáp lời hỏi thăm sức khỏe. What do you do? là hỏi nghề.",
       },
     ],
-    doubt: ['want to be', 'used to be'],
+    doubt: ['want to be', 'used to be', 'looking for'],
   },
   {
     reply: 'Just two weeks.',
@@ -66,20 +66,22 @@ export const answers: readonly TurnAnswers[] = [
         'like it|this|here',
         'really like',
         'great',
+        'happy here',
         'amazing',
         'wonderful',
         'fantastic',
         'awesome',
         'it is nice|good',
         'very much',
+        'absolutely|definitely',
       ],
       [
         'friendly',
         'welcoming',
         'nice|lovely|kind people',
         'people are|is nice|kind|lovely|great',
-        "everyone|everyone's nice|kind|lovely|helpful",
-        'colleagues are nice|kind|lovely',
+        'everyone|everybody nice|kind|lovely|helpful',
+        'everyone|everybody|people|folks|colleagues is|are nice|kind|lovely|helpful|great',
       ],
     ],
     wrong: [
@@ -99,7 +101,7 @@ export const answers: readonly TurnAnswers[] = [
     ideas: [
       [
         'nice|great|good|lovely|fun talking|chatting|meeting|speaking',
-        'nice|great|good|lovely to talk|chat|meet|speak',
+        'nice|great|good|lovely|fun to talk|chat|meet|speak',
         'nice|great|good|lovely talk|chat',
         'enjoyed talking|chatting|meeting',
         'enjoyed our chat|talk|conversation',

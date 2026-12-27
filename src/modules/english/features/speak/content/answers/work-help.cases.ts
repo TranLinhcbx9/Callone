@@ -38,8 +38,9 @@ export const cases: readonly TurnCases[] = [
       'How can I install the newer version?',
       'Can you tell me how to upgrade it?',
       'Sorry, could you show me how to update this?',
+      'Would you mind walking me through the update?',
     ],
-    unsure: ['Can you update it for me?', 'I need a newer version.', "I don't know how to update it."],
+    unsure: ['Can you update it for me?', 'I need a newer version.', "I don't know how to update it.", 'I know how to update it.'],
     no: ['Can you show me how to upload it?', 'Can you tell me when you updated it?'],
   },
   {
@@ -49,7 +50,7 @@ export const cases: readonly TurnCases[] = [
       'Is this going to take long?',
       'How long does the install take?',
     ],
-    unsure: ['Is it free?', 'What time is it?', 'Do I need to restart?'],
+    unsure: ['Is it free?', 'What time is it?', 'Do I need to restart?', 'How long is the file?'],
     no: ['How much will it cost?', 'How often does it happen?', "What's the price?"],
   },
   {
@@ -59,7 +60,7 @@ export const cases: readonly TurnCases[] = [
       'I owe you a coffee.',
       "I couldn't have done it without you.",
     ],
-    unsure: ['Okay.', "Thanks, you're a lifeguard.", 'See you tomorrow.'],
+    unsure: ['Okay.', "Thanks, you're a lifeguard.", 'Thanks for nothing.', 'See you tomorrow.'],
     no: ["Sorry, you're too late."],
   },
 ]

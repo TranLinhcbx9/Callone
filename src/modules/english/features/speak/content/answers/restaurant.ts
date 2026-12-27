@@ -32,6 +32,7 @@ export const answers: readonly TurnAnswers[] = [
     ideas: [['water']],
     wrong: [
       { pattern: 'no water for me', why: 'No water for me là "mình không lấy nước", ngược ý bạn.' },
+      { pattern: 'no water thanks|thank', why: 'No water là không lấy nước, ngược ý bạn.' },
       { pattern: 'waiter', why: 'Waiter là người phục vụ, water mới là nước.' },
       { pattern: 'beer', why: 'Beer là bia. Nước lọc là water.' },
       { pattern: 'wine', why: 'Wine là rượu vang. Nước lọc là water.' },
@@ -54,7 +55,7 @@ export const answers: readonly TurnAnswers[] = [
     ideas: [
       [
         'more minute|minutes|time',
-        'few minute|minutes|moments',
+        'few|some minute|minutes|moments',
         'a minute|moment|second|sec',
         'one minute|moment|second|sec',
         'another minute|moment|few',
@@ -85,6 +86,8 @@ export const answers: readonly TurnAnswers[] = [
       'have not chosen yet',
       'have not chosen',
     ],
+    // "Đã chờ mấy phút rồi" là phàn nàn, không phải xin thêm thời gian.
+    doubt: ['waiting|waited'],
     question: true,
   },
   {
@@ -174,6 +177,7 @@ export const answers: readonly TurnAnswers[] = [
       { pattern: 'beer', why: 'Beer là bia. Hóa đơn là bill, hai từ nghe khá giống nhau.' },
       { pattern: 'can|could you pay', why: 'Câu này nhờ người phục vụ trả tiền. Hãy nói Could we have the bill.' },
     ],
+    doubt: ['no need'],
     ignore: ['do not need anything else', 'do not want anything else'],
     question: true,
   },

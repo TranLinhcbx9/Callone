@@ -44,7 +44,7 @@ export const answers: readonly TurnAnswers[] = [
       { pattern: 'days', why: 'Days là nhiều ngày, bạn mới đau từ sáng nay.' },
       { pattern: 'week|weeks', why: 'Week là tuần, bạn mới đau từ sáng nay.' },
     ],
-    doubt: ['for this morning'],
+    doubt: ['for this morning', 'will'],
   },
   {
     reply: 'No, just a sore throat.',
@@ -57,7 +57,7 @@ export const answers: readonly TurnAnswers[] = [
     ideas: [
       [
         'sore throat', 'throat hurts|hurt|hurting', 'throat is sore|hurting|painful', 'throat is a bit sore',
-        'throat is a little sore', 'throat feels sore', 'pain in my throat', 'throat ache', 'painful throat',
+        'just|only my|the throat', 'throat is a little sore', 'throat feels sore', 'pain in my throat', 'throat ache', 'painful throat',
       ],
     ],
     wrong: [
@@ -66,16 +66,20 @@ export const answers: readonly TurnAnswers[] = [
       { pattern: 'i have a fever', why: 'Câu này là có sốt, trong khi bạn không sốt.' },
       { pattern: 'yes i do', why: 'Yes, I do là có sốt, trong khi bạn không sốt.' },
     ],
-    doubt: ['yes', 'yeah', 'fever'],
-    ignore: ['no fever', 'do not have a fever', 'do not think so'],
+    doubt: ['yes', 'yeah', 'fever', 'temperature'],
+    ignore: [
+      'no fever|temperature', 'do not have a fever|temperature', 'do not think i have a fever|temperature',
+      'do not think so', 'do not just|only|but',
+    ],
   },
   {
     reply: 'No, not that I know of.',
     accept: ["I don't think so.", 'Not as far as I know.', "No, I'm not.", "No, I'm not allergic to anything."],
     ideas: [
       [
-        'no|nope|none|never', 'not that i know', 'not as far as i know', 'not that i am aware', 'not to my knowledge',
+        'no|nope|none|never', 'not that i know', 'not as far as i know', 'not as far as i am aware', 'not that i am aware', 'not to my knowledge',
         'do not think so', 'do not believe so', 'do not think i am', 'i am not', 'not allergic',
+        'no i do not', 'not have any|an allergy|allergies',
       ],
     ],
     wrong: [
@@ -83,7 +87,7 @@ export const answers: readonly TurnAnswers[] = [
       { pattern: 'yes|yeah i do', why: 'Yes, I do là có, trong khi bạn muốn nói là không.' },
       { pattern: 'yes|yeah i have', why: 'Yes, I have là có, trong khi bạn muốn nói là không.' },
     ],
-    doubt: ['yes', 'yeah'],
+    doubt: ['yes', 'yeah', 'do not want|need|like'],
   },
   {
     reply: 'So I take it after eating, right?',
@@ -116,6 +120,8 @@ export const answers: readonly TurnAnswers[] = [
     ],
     ideas: [['sleepy|drowsy|drowsiness|sleepiness|tired', 'fall asleep', 'make me sleep']],
     wrong: [{ pattern: 'hungry', why: 'Hungry là đói bụng. Buồn ngủ là sleepy.' }],
+    // Kể mình đang buồn ngủ thì chưa phải là hỏi về thuốc.
+    doubt: ['i am'],
     question: true,
   },
 ]

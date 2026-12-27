@@ -1,5 +1,5 @@
 import { MicOffIcon, PauseIcon } from 'lucide-react'
-import type { ReactNode, Ref } from 'react'
+import { useId, type ReactNode, type Ref } from 'react'
 import '@/modules/english/motion.css'
 import type { MicProblem } from '@/modules/english/features/speak/audio/recorder'
 import { Button } from '@/shared/ui/button'
@@ -21,6 +21,7 @@ export interface ProblemFooterProps {
 
 /** Lượt đang đứng lại: lỗi micro, chưa nghe thấy gì, hoặc bị ngắt giữa chừng. */
 export function ProblemFooter({ kind, primaryRef, onPrimary, children }: ProblemFooterProps) {
+  const messageId = useId()
   const paused = kind === 'paused'
   const Icon = paused ? PauseIcon : MicOffIcon
   const message = paused ? 'Đã tạm dừng' : kind === 'silent' ? 'Mình chưa thu được tiếng bạn.' : MESSAGES[kind]
@@ -31,8 +32,11 @@ export function ProblemFooter({ kind, primaryRef, onPrimary, children }: Problem
       <span aria-hidden="true" className="mx-auto flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
         <Icon className="size-5" />
       </span>
-      <p className="text-body font-medium">{message}</p>
-      <Button ref={primaryRef} type="button" size="lg" onClick={onPrimary}>
+      <p id={messageId} className="text-body font-medium">
+        {message}
+      </p>
+      {/* Focus nhảy thẳng vào nút: nối lời giải thích để trình đọc màn hình đọc cả lý do. */}
+      <Button ref={primaryRef} aria-describedby={messageId} type="button" size="lg" onClick={onPrimary}>
         {primary}
       </Button>
       {children}

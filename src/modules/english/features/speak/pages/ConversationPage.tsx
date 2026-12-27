@@ -65,7 +65,8 @@ function Conversation({ situation }: { situation: Situation }) {
   const [capped, setCapped] = useState<ReadonlySet<number>>(() => new Set())
   const [openVi, setOpenVi] = useState<ReadonlySet<string>>(() => new Set())
   const [modelTurn, setModelTurn] = useState<number | null>(null)
-  const [recorded, setRecorded] = useState(false)
+  /** `attempt` ngay sau khi một lượt ghi xong: chỉ báo "Đã ghi xong" đúng lúc đó. */
+  const [recordedAt, setRecordedAt] = useState(-1)
   const [celebrate, setCelebrate] = useState(true)
   const openedTurns = useRef(new Set<number>())
   const captureAttempt = useRef(0)
@@ -97,7 +98,7 @@ function Conversation({ situation }: { situation: Situation }) {
         else copy.delete(at)
         return copy
       })
-      setRecorded(true)
+      setRecordedAt(next.attempt)
     },
     onLost: (reason) => send({ type: 'lost', attempt: captureAttempt.current, reason }),
   })
@@ -241,7 +242,6 @@ function Conversation({ situation }: { situation: Situation }) {
     setCapped(new Set())
     setOpenVi(new Set())
     setModelTurn(null)
-    setRecorded(false)
     setCelebrate(true)
     openedTurns.current.clear()
   }
@@ -277,7 +277,7 @@ function Conversation({ situation }: { situation: Situation }) {
         ? ''
         : kind === 'partner' && !supported
           ? (current.partner?.en ?? '')
-          : recorded
+          : recordedAt === attempt
             ? 'Đã ghi xong'
             : ''
 
@@ -382,10 +382,7 @@ function Conversation({ situation }: { situation: Situation }) {
             model={modelTurn === turn ? current.reply.en : null}
             onDone={() => {
               if (withMic) capture.finish()
-              else {
-                send({ type: 'recorded', attempt })
-                setRecorded(false)
-              }
+              else send({ type: 'recorded', attempt })
             }}
             onReplay={!returnTo && current.partner ? () => act('replayPartner') : undefined}
             onRetake={() => act('retake')}

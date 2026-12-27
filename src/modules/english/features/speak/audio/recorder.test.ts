@@ -114,6 +114,18 @@ describe('createRecorder', () => {
     expect(tracks[0]!.stopped).toBe(true)
   })
 
+  it.each(['cancelOpen', 'dispose'] as const)('%s khi luồng đã về mà worklet còn đang tải: micro tắt ngay', async (method) => {
+    const { recorder, tracks, on } = setup({ addModule: () => new Promise<void>(() => {}) })
+    const opened = recorder.open(on).catch((error: unknown) => error)
+    await flush()
+    expect(tracks[0]!.stopped).toBe(false)
+    recorder[method]()
+    expect(tracks[0]!.stopped).toBe(true)
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(isCancelled(await opened)).toBe(true)
+    expect(on.lost).not.toHaveBeenCalled()
+  })
+
   it('dùng lại được sau dispose', async () => {
     const { recorder, on } = setup()
     recorder.dispose()

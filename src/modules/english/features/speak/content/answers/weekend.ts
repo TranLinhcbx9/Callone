@@ -57,12 +57,15 @@ export const answers: readonly TurnAnswers[] = [
       [
         'went hiking|climbing|trekking',
         'did hiking|climbing|trekking',
+        'did some hiking|climbing|trekking',
+        'i|we go hiking|climbing|trekking',
         'was|were hiking|climbing|trekking',
         'for a hike',
         'on a hike',
         'hiked',
         'climbed',
         'walk in the mountains',
+        'went to the|a mountain|mountains',
         'went walking',
       ],
       ['friend|friends', 'mates', 'buddies'],
@@ -72,6 +75,8 @@ export const answers: readonly TurnAnswers[] = [
       { pattern: 'going to go', why: 'Going to go là sắp đi, còn chuyến này đã đi rồi: went hiking.' },
       { pattern: 'will go', why: 'Will go là sẽ đi, còn chuyến này đã đi rồi: went hiking.' },
     ],
+    // Dùng nhầm thì hiện tại vẫn hiểu được, nhưng kể thói quen hay điều muốn làm thì chưa chắc.
+    doubt: ['usually|always|often|sometimes', 'want|like|love to go'],
   },
   {
     reply: 'A mountain just outside Hanoi.',
@@ -89,7 +94,8 @@ export const answers: readonly TurnAnswers[] = [
       { pattern: 'i am going', why: "I'm going là đang hoặc sắp đi, mà chuyến đi đã xong rồi: we went." },
       { pattern: 'beach|sea', why: 'Beach, sea là bãi biển. Bạn đi núi: a mountain.' },
     ],
-    ignore: ['not far', 'not too far'],
+    ignore: ['not far', 'not too|very|so|that far'],
+    doubt: ['far from'],
   },
   {
     reply: 'Tiring, but totally worth it.',
@@ -114,7 +120,7 @@ export const answers: readonly TurnAnswers[] = [
         'not easy',
         'wore me out',
       ],
-      ['worth', 'loved it', 'amazing', 'great', 'fantastic', 'wonderful', 'beautiful', 'fun'],
+      ['worth', 'loved it', 'amazing', 'great', 'fantastic', 'wonderful', 'beautiful', 'happy', 'fun', 'do it|that again', 'no regrets'],
     ],
     wrong: [
       { pattern: 'never again', why: 'Never again là "không bao giờ đi nữa", ngược với ý rất đáng.' },
@@ -130,11 +136,12 @@ export const answers: readonly TurnAnswers[] = [
       'That sounds lovely and peaceful.',
       'Sounds like a nice, chill weekend.',
     ],
-    ideas: [['relaxing', 'restful', 'chill|chilled', 'peaceful', 'cosy|cozy', 'nice and quiet', 'nice rest']],
+    ideas: [['relaxing', 'relax|relaxed', 'restful', 'chill|chilled', 'peaceful', 'cosy|cozy', 'nice and quiet', 'nice rest']],
     wrong: [
       { pattern: 'you sound', why: 'You sound... là nhận xét giọng của Ben. Nói về việc ở nhà thì dùng That sounds...' },
       { pattern: 'boring', why: 'Boring là chán. Thư giãn là relaxing.' },
     ],
+    doubt: ['you should|need|must', 'i want|need', 'relax me'],
   },
   {
     reply: 'Sure. Have a good one!',
@@ -148,6 +155,7 @@ export const answers: readonly TurnAnswers[] = [
     ideas: [
       [
         'have a good|nice|great|lovely one|day|week',
+        'have good|nice|great one|day|week',
         'have a wonderful|productive|fun one|day|week',
         'enjoy your day|week',
         'enjoy the rest',

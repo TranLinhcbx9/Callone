@@ -1,8 +1,11 @@
 import type { TurnAnswers } from '@/modules/english/features/speak/content/types'
 
-/** Chuỗi hai chữ cái liền nhau: nhận mọi cách đánh vần, không buộc đúng một cái tên. */
-const SPELLING =
-  'b|c|d|e|f|g|h|j|k|l|m|n|o|p|q|r|s|t|u|v|w|x|y|z a|b|c|d|e|f|g|h|i|j|k|l|m|n|o|p|q|r|s|t|u|v|w|x|y|z'
+/** Mọi chữ cái trừ a và i, vì hai chữ đó cũng là từ thường. */
+const LETTER = 'b|c|d|e|f|g|h|j|k|l|m|n|o|p|q|r|s|t|u|v|w|x|y|z'
+/** Hai chữ cái liền nhau: nhận mọi cách đánh vần, không buộc đúng một cái tên. */
+const SPELLING = `${LETTER} a|i|${LETTER}`
+/** Đánh vần kèm từ gợi: "L for London". */
+const SPELLING_BY_WORD = `${LETTER} for|as|like`
 
 export const answers: readonly TurnAnswers[] = [
   {
@@ -14,7 +17,7 @@ export const answers: readonly TurnAnswers[] = [
       'Could I make an appointment for a check-up?',
     ],
     ideas: [
-      ['appointment|appointments|booking|checkup', 'a check up', 'see a|the dentist'],
+      ['appointment|appointments|booking|checkup', 'a check up', 'see a|the dentist', 'a visit'],
       [
         'make|book|schedule|arrange|get', 'set up', 'need a|an', 'like a|an', 'want a|an', 'can|could i have a|an',
         'like|want|need to see',
@@ -72,7 +75,7 @@ export const answers: readonly TurnAnswers[] = [
       "Lan. That's spelled L, A, N.",
       "I'm Lan, spelled L, A, N.",
     ],
-    ideas: [[SPELLING]],
+    ideas: [[SPELLING, SPELLING_BY_WORD]],
     wrong: [{ pattern: 'her|his name', why: 'Her name và his name là tên người khác. Tên mình thì nói My name is...' }],
   },
   {

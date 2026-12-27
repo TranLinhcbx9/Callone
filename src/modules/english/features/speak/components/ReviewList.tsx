@@ -135,9 +135,16 @@ export function ReviewList(props: ReviewListProps) {
                 </div>
               )}
               <div className="flex justify-end gap-2">
-                <Button type="button" variant="ghost" size="sm" className="h-10" onClick={() => onPlayFrom(index)}>
-                  <PlayIcon />
-                  Nghe từ lượt này
+                {/* Đang phát thì trang tự cuộn theo, nút dừng ở đầu trang đã khuất: cho dừng ngay tại lượt đó. */}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-10"
+                  onClick={playingTurn === index ? onStop : () => onPlayFrom(index)}
+                >
+                  {playingTurn === index ? <SquareIcon /> : <PlayIcon />}
+                  {playingTurn === index ? 'Dừng nghe' : 'Nghe từ lượt này'}
                 </Button>
                 {withMic && (
                   <Button type="button" variant="outline" size="sm" className="h-10" onClick={() => onRecord(index)}>

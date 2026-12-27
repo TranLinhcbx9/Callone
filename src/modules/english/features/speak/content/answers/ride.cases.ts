@@ -7,7 +7,7 @@ export const cases: readonly TurnCases[] = [
   },
   {
     match: ['International, please.', 'The international terminal, thanks.', 'Yes, I need the international departures.'],
-    unsure: ['Yes, please.', 'Yes, an international ticket, please.'],
+    unsure: ['Yes, please.', 'Yes, an international ticket, please.', 'I just arrived from an international flight.'],
     no: ["Yes, I'm coming from the airport.", 'The domestic terminal, please.'],
   },
   {
@@ -22,12 +22,12 @@ export const cases: readonly TurnCases[] = [
   },
   {
     match: ['Can you turn on the air conditioner?', 'Could you turn the air con on?', 'Can we get some AC, please?'],
-    unsure: ["It's really hot in here.", 'Can you open the window?'],
-    no: ['Could you turn off the AC, please?', 'Can you open the AC, please?'],
+    unsure: ["It's really hot in here.", 'Can you open the window?', 'Can you open the AC, please?', 'Can you open the air conditioning?'],
+    no: ['Could you turn off the AC, please?'],
   },
   {
-    match: ['Can you open the trunk?', 'Could you pop the boot, please?', 'Open the trunk, please.'],
-    unsure: ['My bags, please.', 'The trunk, please.'],
+    match: ['Can you open the trunk?', 'Could you pop the boot, please?', 'Open the trunk, please.', 'Would you mind opening the back?'],
+    unsure: ['Can you open the back door?', 'My bags, please.', 'The trunk, please.'],
     no: ['Could you open the truck, please?', 'Could I leave my bag in the trunk?'],
   },
 ]

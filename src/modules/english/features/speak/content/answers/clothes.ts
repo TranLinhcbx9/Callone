@@ -14,7 +14,9 @@ export const answers: readonly TurnAnswers[] = [
         'just|only looking',
         'just|only browsing',
         'browsing',
-        'looking around',
+        'looking|look around',
+        'just|only look',
+        'just|only want to look',
         'having|taking a look',
         'just|only a look',
         'have|take a look around',
@@ -40,6 +42,7 @@ export const answers: readonly TurnAnswers[] = [
         'can|could|may i try',
         'like to try',
         'want to try',
+        'want|like try',
         'try on',
         'try it|this|that on',
         'mind if i try',
@@ -77,7 +80,7 @@ export const answers: readonly TurnAnswers[] = [
     ],
     ideas: [
       ['tight', 'small', 'snug', 'not big enough', 'not fit'],
-      ['bigger', 'larger', 'large', 'size up', 'next size'],
+      ['bigger', 'larger', 'large', 'size up', 'next size', 'size l|xl'],
     ],
     wrong: [
       { pattern: 'loose', why: 'Loose là rộng. Áo đang chật thì nói tight.' },
@@ -102,6 +105,8 @@ export const answers: readonly TurnAnswers[] = [
       { pattern: 'how long', why: 'How long hỏi độ dài hay thời gian. Hỏi giá thì dùng how much.' },
       { pattern: 'how old', why: 'How old là hỏi tuổi. Hỏi giá thì dùng how much.' },
     ],
+    // Bạn đang hỏi một chiếc: "are" thường là hỏi món khác.
+    doubt: ['how much are'],
     question: true,
   },
   {

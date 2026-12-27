@@ -26,7 +26,10 @@ describe('reduceLines', () => {
     expect(state.phase.kind).toBe('summary')
     expect(markedIds(state)).toEqual(['b'])
     const again = send(state, { type: 'again' })
-    expect(again).toMatchObject({ queue: ['b'], index: 0, repeat: true, phase: { kind: 'ready' } })
+    expect(again).toMatchObject({ queue: ['b'], index: 0, round: 1, phase: { kind: 'ready' } })
+    // Mỗi vòng một số riêng, để câu mẫu được đọc lại ở mọi vòng.
+    const third = play(again, [...LINE, { type: 'rate', good: false }, { type: 'again' }])
+    expect(third).toMatchObject({ queue: ['b'], round: 2 })
   })
 
   it('im lặng, lỗi, bị ngắt, ẩn trang', () => {

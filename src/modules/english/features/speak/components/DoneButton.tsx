@@ -19,7 +19,7 @@ export function DoneButton({ label = 'Xong', onClick, ref }: { label?: string; o
           strokeWidth="2"
           className="stroke-primary"
           strokeDasharray="1 1"
-          style={{ width: 'calc(100% - 2px)', height: 'calc(100% - 2px)', strokeDashoffset: 'calc(1 - var(--quiet, 0))' }}
+          style={{ width: 'calc(100% - 2px)', height: 'calc(100% - 2px)', strokeDashoffset: 'calc((1 - var(--quiet, 0)) * 1px)' }}
         />
       </svg>
     </div>

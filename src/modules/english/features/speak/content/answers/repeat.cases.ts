@@ -13,7 +13,7 @@ export const cases: readonly TurnCases[] = [
   },
   {
     match: ['Slower, please.', 'Can you slow down?', 'Not so fast, please.', 'Would you mind speaking a bit more slowly?'],
-    unsure: ['Can you say that again?', 'Sorry, what?', "Please don't slow down."],
+    unsure: ['Can you say that again?', 'Sorry, what?', "Please don't slow down.", "You're speaking too slowly."],
     no: ['Could you speak louder, please?', 'Can you talk faster?'],
     allowedWrong: [
       { en: 'Could you speak a bit slow down, please?', reason: 'Ghép thừa từ, ý vẫn là nhờ nói chậm.' },

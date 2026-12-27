@@ -13,14 +13,14 @@ export const cases: readonly TurnCases[] = [
     no: ['It was terrible. How about yours?'],
   },
   {
-    match: ['We hiked with a couple of friends.', 'I was hiking with my mates.', 'Yes, I went on a hike with friends.'],
-    unsure: ['I went hiking.', 'I met some friends.', 'I stayed home.'],
-    no: ['I go hiking with friends every week.', "I'm going to go hiking with friends."],
+    match: ['We hiked with a couple of friends.', 'I was hiking with my mates.', 'Yes, I went on a hike with friends.', 'We did some climbing, me and my buddies.'],
+    unsure: ['I go hiking with friends every week.', 'I went hiking.', 'I met some friends.', 'I stayed home.'],
+    no: ["I'm going to go hiking with friends."],
     allowedWrong: [{ en: 'Yeah, I was go hiking with some friends.', reason: 'Thừa was, ý vẫn là đã đi leo núi với bạn.' }],
   },
   {
     match: ['A hill near Ha Noi.', 'We climbed a mountain outside the city.', "There's a mountain just outside Hanoi."],
-    unsure: ['I went there last Saturday.', 'A mountain.', 'In Hanoi.', "I'm going to a mountain near Hanoi."],
+    unsure: ['I went there last Saturday.', 'A mountain.', 'In Hanoi.', 'A mountain in Sapa, very far from Hanoi.', "I'm going to a mountain near Hanoi."],
     no: ['A beach near Hanoi.'],
   },
   {
@@ -28,13 +28,14 @@ export const cases: readonly TurnCases[] = [
       'Really tiring but so much fun.',
       'It was a hard climb, but the view was amazing.',
       'I was exhausted, but it was totally worth it.',
+      "Hard work, but I'd do it again.",
     ],
     unsure: ['It was tiring.', 'It was great.', 'Fine.'],
-    no: ['It was tiring. Never again!', 'It was boring.', 'Tiring and not worth it.'],
+    no: ['It was tiring. Never again!', "It was tiring. I'd never do it again.", 'It was boring.', 'Tiring and not worth it.'],
   },
   {
     match: ['How relaxing!', 'Sounds restful.', "That's a relaxing way to spend it."],
-    unsure: ['That sounds nice.', 'Me too.', 'That sounds relax me.'],
+    unsure: ['That sounds nice.', 'Me too.', 'That sounds relax me.', 'You should relax.'],
     no: ['You sound really tired.', 'That sounds boring.', "That doesn't sound relaxing."],
   },
   {

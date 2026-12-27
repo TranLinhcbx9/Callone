@@ -8,12 +8,12 @@ export const cases: readonly TurnCases[] = [
   },
   {
     match: ['Water, please.', 'Just a glass of water, thanks.', 'No, just water for now.', 'Tap water is fine.'],
-    unsure: ['Nothing for now, thanks.', 'Water and a beer, please.'],
+    unsure: ['Nothing for now, thanks.', 'No water, thank you.', 'Water and a beer, please.'],
     no: ['Just a waiter, please.', 'A beer, please.', "I don't want water."],
   },
   {
     match: ['Can we have a few more minutes?', 'Just a minute, please.', "We're not ready yet, we need more time.", "We're still looking."],
-    unsure: ['Not yet.', 'Sorry?', "We don't need more time."],
+    unsure: ['Not yet.', 'Sorry?', "We don't need more time.", "We've been waiting for a few minutes!"],
     no: ["Yes, we're ready to order."],
     allowedWrong: [{ en: 'Not yet. Can we have more few minutes?', reason: 'Chỉ sai trật tự từ, vẫn rõ là xin thêm vài phút.' }],
   },
@@ -30,7 +30,7 @@ export const cases: readonly TurnCases[] = [
   },
   {
     match: ['Check, please.', 'No, thank you. The bill, please.', 'Can I pay now?', "We'd like to pay, please."],
-    unsure: ['No, thanks.', 'Could you pay the bill, please?'],
+    unsure: ['No, thanks.', 'No need to bring the bill yet.', 'Could you pay the bill, please?'],
     no: ['Could we have the bell, please?', 'One more beer, please.'],
   },
 ]

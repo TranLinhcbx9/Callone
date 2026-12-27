@@ -70,6 +70,7 @@ function Lines({ situation }: { situation: Situation }) {
   const { play, stop: stopPlayer } = player
 
   const [take, setTake] = useState<Take | null>(null)
+  /** Đã ghi được lần nào chưa: để thôi nhắc chuyện quyền micro. */
   const [recorded, setRecorded] = useState(false)
   const delay = useRef(0)
   const captureAttempt = useRef(0)
@@ -77,6 +78,7 @@ function Lines({ situation }: { situation: Situation }) {
   const primaryRef = useRef<HTMLButtonElement>(null)
   const doneRef = useRef<HTMLButtonElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const footerRef = useRef<HTMLDivElement>(null)
 
   const capture = useCapture({
     recorder,
@@ -108,12 +110,14 @@ function Lines({ situation }: { situation: Situation }) {
   // Câu mới thì đọc mẫu nếu người học để đọc tự động.
   const autoText = kind === 'ready' && settings.autoSpeak && supported ? phrase.en : null
   const spoken = useRef('')
+  // StrictMode gỡ rồi gắn lại ngay: câu đầu đã bị cắt nên phải đọc lại.
+  useEffect(() => () => void (spoken.current = ''), [])
   useEffect(() => {
-    const key = `${state.repeat}:${index}`
+    const key = `${state.round}:${index}`
     if (autoText === null || spoken.current === key) return
     spoken.current = key
     play([{ key: 'model', text: autoText }])
-  }, [autoText, index, state.repeat, play])
+  }, [autoText, index, state.round, play])
 
   usePageHidden(() => {
     abortCapture()
@@ -131,7 +135,9 @@ function Lines({ situation }: { situation: Situation }) {
           ? headingRef
           : kind === 'compare' || kind === 'silent' || kind === 'problem' || kind === 'paused'
             ? primaryRef
-            : null
+            : kind === 'ready' && attempt > 0
+              ? footerRef
+              : null
     target?.current?.focus({ preventScroll: true })
   }, [kind, index, attempt])
 
@@ -162,8 +168,7 @@ function Lines({ situation }: { situation: Situation }) {
     if (next === prev) return
     setAgain(phrase.id, !good)
     setTake(null)
-    setRecorded(false)
-    if (next.phase.kind === 'summary' && !next.repeat) englishStore.recordDay(todayIsoDate())
+    if (next.phase.kind === 'summary' && next.round === 0) englishStore.recordDay(todayIsoDate())
   }
 
   const model = supported ? () => play([{ key: 'model', text: phrase.en }]) : undefined
@@ -295,7 +300,7 @@ function Lines({ situation }: { situation: Situation }) {
   return (
     <>
       <p role="status" className="sr-only">
-        {kind === 'opening' ? `Tới lượt bạn, câu cần nói: ${phrase.vi}` : kind !== 'recording' && recorded ? 'Đã ghi xong' : ''}
+        {kind === 'opening' ? `Tới lượt bạn, câu cần nói: ${phrase.vi}` : kind === 'compare' && take ? 'Đã ghi xong' : ''}
       </p>
       <LessonShell
         title={situation.title}
@@ -304,7 +309,14 @@ function Lines({ situation }: { situation: Situation }) {
           ? undefined
           : { done: index, total: queue.length, subtitle: `${index + 1}/${queue.length}` })}
         footer={
-          <div onClickCapture={dropEarlyTap} role="group" aria-label="Khu trả lời">
+          <div
+            ref={footerRef}
+            onClickCapture={dropEarlyTap}
+            role="group"
+            aria-label="Khu trả lời"
+            tabIndex={-1}
+            className="outline-none"
+          >
             {footer()}
           </div>
         }
@@ -313,7 +325,7 @@ function Lines({ situation }: { situation: Situation }) {
           <LinesSummary
             phrases={queue.map(phraseOf)}
             ratings={ratings}
-            celebrate={!state.repeat}
+            celebrate={state.round === 0}
             headingRef={headingRef}
             playingKey={player.playingKey}
             onSpeak={supported ? speakPhrase : undefined}

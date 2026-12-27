@@ -13,8 +13,8 @@ export interface LinesState {
   index: number
   ratings: readonly (boolean | null)[]
   attempt: number
-  /** Vòng luyện lại các câu đã đánh dấu: không ghi ngày học lần nữa. */
-  repeat: boolean
+  /** 0 là vòng đủ 5 câu. Từ 1 là luyện lại các câu đã đánh dấu: không ghi ngày học lần nữa. */
+  round: number
 }
 
 export type LinesEvent =
@@ -31,7 +31,7 @@ export function initialLines(ids: readonly string[]): LinesState {
     index: 0,
     ratings: ids.map(() => null),
     attempt: 0,
-    repeat: false,
+    round: 0,
   }
 }
 
@@ -83,7 +83,7 @@ export function reduceLines(state: LinesState, event: LinesEvent): LinesState {
         ...initialLines(queue),
         withMic: state.withMic,
         attempt: state.attempt + 1,
-        repeat: true,
+        round: state.round + 1,
       }
     }
   }

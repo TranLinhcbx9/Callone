@@ -78,10 +78,11 @@ export const answers: readonly TurnAnswers[] = [
       ['update|upgrade|updating|upgrading|install', 'new|newer|latest version', 'new|newer|latest one'],
       [
         'show me', 'help me', 'teach me', 'tell me how', 'how do i', 'how to', 'how can i', 'how should i',
-        'walk me through',
+        'walk|walking me through', 'showing|helping|teaching me',
       ],
     ],
     wrong: [
+      { pattern: 'i know how', why: 'I know how là bạn tự biết làm rồi. Nhờ chỉ thì nói Can you show me how...?' },
       { pattern: 'upload', why: 'Upload là tải lên. Cập nhật là update.' },
       { pattern: 'when you updated', why: 'Câu này hỏi Ben cập nhật lúc nào, chưa nhờ chỉ cách làm.' },
       { pattern: 'when did you update', why: 'Câu này hỏi Ben cập nhật lúc nào, chưa nhờ chỉ cách làm.' },
@@ -96,6 +97,7 @@ export const answers: readonly TurnAnswers[] = [
       { pattern: 'cost|price', why: 'Cost và price là giá tiền. Hỏi thời gian thì dùng How long.' },
       { pattern: 'how often', why: 'How often hỏi bao lâu một lần. Hỏi mất bao lâu thì dùng How long.' },
     ],
+    doubt: ['how long is the|this|your file|document|password'],
     question: true,
   },
   {
@@ -115,6 +117,7 @@ export const answers: readonly TurnAnswers[] = [
     ],
     wrong: [
       { pattern: 'lifeguard', why: 'Lifeguard là nhân viên cứu hộ ở bể bơi. "Cứu tinh" là lifesaver.' },
+      { pattern: 'for nothing', why: 'Thanks for nothing là câu mỉa, ý là chẳng giúp được gì.' },
       { pattern: 'too late', why: 'Too late là muộn quá rồi, không phải lời cảm ơn.' },
     ],
     doubt: ['no thanks', 'no thank you'],

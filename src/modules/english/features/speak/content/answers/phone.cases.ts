@@ -36,6 +36,7 @@ export const cases: readonly TurnCases[] = [
       "It's Lan, spelled L, A, N.",
       'Sure. L, A, N. Lan.',
       "I'm Minh, M, I, N, H.",
+      "It's Lan: L for London, A for apple, N for nine.",
     ],
     unsure: ['My name is Lan.', "It's Lan.", 'How do you spell it?'],
     no: ["Her name is Lan. She's my friend."],

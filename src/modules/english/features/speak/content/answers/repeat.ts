@@ -58,10 +58,12 @@ export const answers: readonly TurnAnswers[] = [
         'very fast|quickly',
       ],
     ],
-    ignore: ['not very good', 'not so good'],
+    // Kể tiếng Anh mình chưa tốt là lời xin lỗi, không phải ý phủ định.
+    ignore: ['not very good', 'not so good', 'english is not good|great'],
     wrong: [
       { pattern: 'louder', why: 'Louder là to hơn. Chậm hơn là slower.' },
       { pattern: 'faster', why: 'Faster là nhanh hơn, ngược với điều bạn cần: slower.' },
+      { pattern: 'too slow|slowly', why: 'Too slowly là chậm quá, ngược với điều bạn cần: too fast.' },
       { pattern: 'speak up', why: 'Speak up là nói to lên. Nói chậm lại là slow down.' },
     ],
     question: true,
@@ -173,6 +175,7 @@ export const answers: readonly TurnAnswers[] = [
         'would help',
         'big|great|huge help',
         'sounds good|great',
+        'great|perfect|lovely thanks|thank',
         'can|could you send|email',
         'please send|email',
       ],
