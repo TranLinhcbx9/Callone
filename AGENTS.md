@@ -11,6 +11,7 @@ Luật làm việc cho agent trong repo này. Callone là super app cá nhân: S
 | Giao diện | [docs/design/ui-spec.md](docs/design/ui-spec.md) |
 | Nhật ký (`journal`) | [docs/journal.md](docs/journal.md) và [thiết kế](docs/superpowers/specs/2026-12-26-journal-design.md) |
 | Học tiếng Anh (`english`) | [docs/english.md](docs/english.md) và [thiết kế](docs/superpowers/specs/2026-12-27-english-design.md) |
+| Quán ăn (`places`) | [docs/contracts/places-api.md](docs/contracts/places-api.md) và [thiết kế](docs/superpowers/specs/2026-12-27-places-design.md) |
 
 ## Lệnh
 
@@ -62,19 +63,22 @@ Test thuộc tính trong `domain/split.test.ts` có thể quá hạn 5 giây khi
 - Chia tiền: mutation mới đặt trong `hooks/mutationOptions.ts`, xếp vào hàng đợi của nhóm và đặt snapshot server trả về vào cache.
 
 - Nhật ký: chỉ nối thêm vào file Docs, không ghi đè. Đoạn đang gửi phải được nhớ trước khi gửi (`onSending`) để gửi lại không ghi trùng.
+- Quán ăn: trang của chủ (`/places/m/<id>`) không mang token trên URL, token chỉ nằm trong `storage.ts`. Link sửa và link xem cũng là chìa khóa như token nhóm.
 - Học tiếng Anh: tiến độ chỉ nằm trên máy người dùng. Không đổi chữ tiếng Anh hay xóa từ đã có trong `domain/bank.ts` (chữ đó là id của tiến độ); đổi hình dạng dữ liệu thì vẫn đọc được dạng cũ.
 
 ### Bảo mật
 - Token nhóm là chìa khóa duy nhất vào nhóm. Không log, không gửi cho dịch vụ ngoài, không để nằm trong URL của request tới API (RPC luôn gọi bằng POST). Database chỉ lưu sha256.
 - Không nới `Referrer-Policy` và CSP trong `vercel.json`. Cần dịch vụ ngoài thì chỉ thêm đúng origin vào `connect-src`.
+- Đúng hai ngoại lệ đã được duyệt, cho Quán ăn: `frame-src https://www.google.com/maps/embed` (thẻ Google Maps, iframe không đặt `referrerpolicy`) và `geolocation=(self)` trong `Permissions-Policy` (nút "Mình đang ở đây").
 - Frontend chỉ dùng publishable key, không bao giờ secret key hay `service_role`.
 
 ### Database
-- Bảng nằm trong schema riêng của module (`bill_split`), client chỉ gọi `public.bs_*`.
+- Bảng nằm trong schema riêng của module (`bill_split`), client chỉ gọi `public.bs_*` (Chia tiền) và `public.pl_*` (Quán ăn).
 - Hàm mới: `security definer`, `set search_path = ''`, gọi tên đầy đủ schema, `revoke all` rồi mới `grant execute`, không overload.
 - Mọi truy vấn dữ liệu của nhóm lọc theo `group_id` của token.
 - Migration thêm đối tượng vào schema riêng thì lặp lại khối `revoke all on all tables/sequences/functions` ở cuối.
 - Không sửa migration đã đẩy lên cloud, thêm migration mới. Đổi chữ ký hàm thì chạy `db:types` và commit cùng.
+- `normalize` của Postgres chạy rất lâu và không ngắt được với chuỗi dấu tổ hợp dài, nên hàm `clean` bỏ qua chuỗi quá 2000 ký tự (Chia tiền) hoặc 4000 ký tự (Quán ăn). Thêm trường dài hơn 500 (Chia tiền) hoặc 1000 ký tự (Quán ăn) thì phải nâng ngưỡng đó.
 - Đổi hợp đồng API phải hỏi chủ repo trước, rồi sửa SQL, `api/contract.ts`, tài liệu và test cùng lúc.
 
 ### PWA và deploy

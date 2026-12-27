@@ -9,6 +9,7 @@ Callone là super app cá nhân gồm nhiều module độc lập. Frontend là 
 | `bill-split` (Chia tiền) | Đang chạy: `public`, `ready`, đã đăng ký trong `registry.ts` |
 | `journal` (Nhật ký) | `public`, `ready`, đã đăng ký. Không server, không database: ghi thẳng vào Google Drive của người đăng nhập. Xem [journal.md](journal.md) |
 | `english` (Học tiếng Anh) | `public`, `ready`, đã đăng ký. Không server, không database: kho từ nằm trong bản build, tiến độ nằm trong localStorage. Xem [english.md](english.md) |
+| `places` (Quán ăn) | `public`, `ready`, đã đăng ký. Danh sách quán của chủ, có link sửa và link xem bí mật, dữ liệu ở Supabase. Xem [places-api.md](contracts/places-api.md) |
 
 ## Cấu trúc thư mục
 
@@ -38,7 +39,7 @@ src/
       pages/                # trang: lấy dữ liệu qua hooks, ghép component
   shared/                   # dùng chung cho mọi module
     ui/                     # component shadcn/ui và UI kit
-    lib/                    # supabase client, env, errors, format, date, id, storage, historyTrail
+    lib/                    # supabase client, env, errors, format, date, id, storage, historyTrail, text, token, retry
     hooks/
     types/                  # AppModule, database.types.ts
   styles/globals.css        # Tailwind và theme
@@ -148,6 +149,15 @@ trang → hooks/useEnglishStore.ts → storage.ts (useSyncExternalStore)
 bài học: domain/session.ts dựng hàng thẻ một lần lúc vào trang
 trả lời → domain/session.applyAnswer → storage.setProgress (lưu ngay từng câu)
 ```
+
+## Luồng dữ liệu của Quán ăn
+
+Cùng cách làm với Chia tiền: `pages/` → `hooks/useMutations.ts` → `api/rpc.ts` → `public.pl_*`, snapshot trả về được đặt vào cache `['places', 'list', token]`. Khác ở mấy điểm:
+
+- **Hai link.** Token sửa do client sinh, token xem do server tính từ token sửa. Người xem chỉ nhận quán đã ăn và không ẩn.
+- **Trang của chủ** (`/places/m/<id>`) không có token trên URL: token lấy từ `storage.ts`. Mở link sửa `/places/l/<token>` thì app lưu token rồi thay URL.
+- **Rớt mạng không tạo trùng.** Form giữ bản nháp cùng id quán, token mới và mã lần đổi link được ghi xuống máy trước khi gọi, gửi lại đúng tham số thì server nhận ra. Nội dung đã đổi giữa hai lần thì server báo `PL_CONFLICT` và form gộp với bản mới nhất, không đè (`pages/form/formState.ts`).
+- **Google Maps** không dùng API hay key: link ngoài và một thẻ nhúng theo tên, địa chỉ (`domain/mapsLinks.ts`). Người xem chỉ thấy thẻ chủ đã xác nhận đúng quán.
 
 ## Ghi an toàn khi rớt mạng
 
@@ -327,10 +337,12 @@ Hai cơ chế bù nhau và không giẫm nhau. Do đó `vercel.json` phải tr�
 
 | Header | Vì sao |
 |---|---|
-| `Referrer-Policy: no-referrer` | Link nhóm chứa token bí mật trong đường dẫn, không được lộ qua header Referer. Quan trọng nhất |
+| `Referrer-Policy: no-referrer` | Link nhóm và link danh sách quán chứa token bí mật trong đường dẫn, không được lộ qua header Referer. Quan trọng nhất |
 | `X-Content-Type-Options: nosniff` | Không cho trình duyệt đoán kiểu file |
-| `Permissions-Policy` | Tắt camera, micro, vị trí, thanh toán, USB, Bluetooth, cảm biến... vì app không dùng. Giữ nguyên clipboard (nút Dán, Sao chép link) và Web Share |
-| `Content-Security-Policy` | Script chỉ từ chính app, không inline, không eval. Kết nối chỉ tới chính app, đúng project Supabase đang dùng, Google Drive và Docs API (module Nhật ký). Không cho nhúng vào khung (`frame-ancestors 'none'`) |
+| `Permissions-Policy` | Tắt camera, micro, thanh toán, USB, Bluetooth, cảm biến... vì app không dùng. Vị trí chỉ mở cho chính app (`geolocation=(self)`, nút "Mình đang ở đây" của Quán ăn). Giữ nguyên clipboard (nút Dán, Sao chép link) và Web Share |
+| `Content-Security-Policy` | Script chỉ từ chính app, không inline, không eval. Kết nối chỉ tới chính app, đúng project Supabase đang dùng, Google Drive và Docs API (module Nhật ký). Khung nhúng chỉ nhận `frame-src https://www.google.com/maps/embed` (thẻ Google Maps của Quán ăn). Không cho trang khác nhúng app (`frame-ancestors 'none'`) |
+
+`geolocation=(self)` và `frame-src` cho Google Maps là hai ngoại lệ chủ repo đã duyệt cho Quán ăn. Khung đó không đặt `referrerpolicy` riêng, để `no-referrer` chung được áp.
 
 `style-src` có `'unsafe-inline'` vì sonner và các thư viện Radix (Dialog, Select, ScrollArea) chèn thẻ `<style>` lúc chạy. Script thì không nới.
 

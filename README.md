@@ -1,6 +1,6 @@
 # Callone
 
-Super app cá nhân gồm nhiều module độc lập, dùng trên điện thoại và máy tính, cài ra màn hình chính như một ứng dụng (PWA). Module đầu tiên là Chia tiền: chia tiền đi chơi với hội bạn qua một link bí mật, không cần đăng nhập, trả nợ bằng mã VietQR. Module thứ hai là Nhật ký: viết mỗi ngày, lưu thành Google Docs trong Drive của chính bạn. Module thứ ba là Học tiếng Anh: ôn từ vựng mỗi ngày vài phút, tiến độ lưu ngay trên máy.
+Super app cá nhân gồm nhiều module độc lập, dùng trên điện thoại và máy tính, cài ra màn hình chính như một ứng dụng (PWA). Module đầu tiên là Chia tiền: chia tiền đi chơi với hội bạn qua một link bí mật, không cần đăng nhập, trả nợ bằng mã VietQR. Module thứ hai là Nhật ký: viết mỗi ngày, lưu thành Google Docs trong Drive của chính bạn. Module thứ ba là Học tiếng Anh: ôn từ vựng mỗi ngày vài phút, tiến độ lưu ngay trên máy. Module thứ tư là Quán ăn: lưu quán đã ăn và muốn thử, gửi bạn bè một link chỉ xem.
 
 ## Công nghệ
 
@@ -60,7 +60,7 @@ Service worker chỉ có ở bản build, `npm run dev` không có. Muốn thử
 
 ```
 src/app/        khung app: danh sách module, router, PWA
-src/modules/    mỗi module một thư mục: bill-split, journal, english
+src/modules/    mỗi module một thư mục: bill-split, journal, english, places
 src/shared/     dùng chung: ui, lib, hooks, types
 supabase/       migration, test pgTAP, seed
 e2e/            Playwright
