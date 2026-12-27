@@ -54,7 +54,7 @@ Khóa `callone:english:talk`:
 ## Giới hạn
 
 - Chưa có người bản ngữ soát tiếng Anh.
-- Soát chéo giấu đáp án ngày 27/12/2026: 65/65 lượt của 11 bài mới khớp đáp án. Sau đó 17 câu sai quá dễ loại được viết lại và chưa soát giấu đáp án lại. Bài `coffee` chưa qua bước này.
+- Soát chéo giấu đáp án ngày 27/12/2026 trên bản cuối: 71/71 lượt của 12 bài khớp đáp án, không lượt nào có hai câu cùng đúng. Người soát là AI.
 - Không ghi âm, không chấm phát âm.
 - Giọng đọc là giọng của máy; máy không có thì ẩn nút loa, mọi bước vẫn đi được.
 

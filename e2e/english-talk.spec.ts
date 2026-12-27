@@ -344,6 +344,8 @@ test('màn 390x844: cả ba lựa chọn nằm trọn trong màn hình ở lư�
   for (const choice of await choices.all()) await expect(choice).toBeInViewport({ ratio: 1 })
 
   // Mở nghĩa ở câu sát khu chân: cả câu vẫn nằm trong khung chat.
+  // Chờ hết ba chấm, nếu không nút "Nghĩa" cuối cùng là của câu trước.
+  await expect(bubble(page, coffee.turns[5]!.partner!.en)).toBeVisible()
   await chat(page).getByRole('button', { name: 'Nghĩa' }).last().click()
   await expect(bubble(page, coffee.turns[5]!.partner!.vi)).toBeInViewport({ ratio: 1 })
   await expect(chat(page).getByRole('button', { name: 'Nghĩa' }).last()).toBeInViewport({ ratio: 1 })
