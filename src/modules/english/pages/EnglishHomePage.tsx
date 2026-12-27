@@ -9,6 +9,7 @@ import { currentStreak, longestStreak } from '@/modules/english/domain/streak'
 import { freshWords, overview, type Overview } from '@/modules/english/domain/today'
 import { OWN_TOPIC_ID } from '@/modules/english/domain/types'
 import { weekOf } from '@/modules/english/domain/week'
+import { ListenHomeRow } from '@/modules/english/features/listen/HomeEntry'
 import { PhrasesHomeRow } from '@/modules/english/features/phrases/HomeEntry'
 import { TalkHomeCard } from '@/modules/english/features/talk/HomeEntry'
 import { useAllWords, useEnglishState } from '@/modules/english/hooks/useEnglishStore'
@@ -58,6 +59,7 @@ export function EnglishHomePage() {
         <TalkHomeCard>
           <ListGroup>
             <PhrasesHomeRow />
+            <ListenHomeRow />
           </ListGroup>
         </TalkHomeCard>
 

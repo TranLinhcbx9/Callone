@@ -128,6 +128,7 @@ const screens = [
   ['36-english-talk-lesson', '/english/talk/coffee', { prepare: openTalk }],
   ['37-english-phrases', '/english/phrases', { storage: LEARNER }],
   ['38-english-phrase-tiles', '/english/phrases/review', { ...LIGHT, storage: { phrases: { 'coffee/can-i-have': learning(1, 0) } } }],
+  ['39-english-listen', '/english/listen', { ...LIGHT }],
 ]
 
 /** Ảnh so sánh font: cả trang, khổ máy tính và điện thoại. */

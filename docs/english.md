@@ -10,6 +10,7 @@ Thiết kế và lý do chọn: [bản 1, từ vựng](superpowers/specs/2026-12
 |---|---|---|
 | Hội thoại | `/english/talk` | [talk.md](english/talk.md) |
 | Mẫu câu | `/english/phrases` | [phrases.md](english/phrases.md) |
+| Luyện nghe | `/english/listen` | [listen.md](english/listen.md) |
 
 Mỗi phần nằm trong `features/<tên>/`, không import chéo nhau. Phần dùng chung ở `content/`, `data/`, `components/`, `hooks/`. Các phần này không đụng mức nhớ của từ vựng. **Ngày học** là ngày làm xong một bài bất kỳ, kể cả hội thoại.
 
@@ -43,6 +44,7 @@ localStorage, tiền tố `callone:english:`, đọc ghi qua `storage.ts`.
 | `days` | Những ngày đã làm xong một bài bất kỳ |
 | `talk` | `{ [id bài]: { done, best, total } }`: ngày xong gần nhất, số lượt đúng ngay cao nhất |
 | `phrases` | `{ [id câu]: { status: 'learning', box, due, since } }`, cùng lịch với từ vựng |
+| `listen` | `{ missed: [id] }`: tối đa 60 câu nghe chưa ra, để hỏi lại ở lượt sau |
 
 Đổi hình dạng một khóa thì `storage.ts` phải đọc được cả dạng cũ: dữ liệu đang nằm trên máy người dùng, không có migration nào chạy giúp.
 
@@ -67,6 +69,7 @@ Phần này chưa thử được trên máy thật.
 2. Nút loa có ra tiếng Anh không, nhất là trên iPhone.
 3. Câu gõ từ: bàn phím bật lên có che mất nút "Kiểm tra" không.
 4. Hội thoại: câu của người kia có tự đọc không, khu trả lời có bị thanh dưới của iPhone che không.
+5. Luyện nghe: giọng máy đọc các cặp dễ nhầm (nhất là can và can't) có phân biệt được không.
 
 ## Giới hạn
 

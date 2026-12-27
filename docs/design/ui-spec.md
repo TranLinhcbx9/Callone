@@ -543,6 +543,24 @@ Không tìm thấy nhóm (`BS_GROUP_NOT_FOUND`): `ErrorState` với icon liên k
 - **Danh sách:** thẻ hôm nay, rồi mỗi nhóm một dòng có icon của bài hội thoại và vạch tiến độ. Bấm một nhóm mở `ResponsiveDialog` liệt kê câu.
 - **Câu hỏi:** hoàn cảnh là nhãn nhỏ phía trên, câu cần nói bằng tiếng Việt là chữ lớn. Hai mức đầu ghép câu, từ mức 3 lật thẻ rồi tự chấm.
 
+#### Luyện nghe (`39-english-listen`)
+
+```
+Nghe câu nào?                  Nghe rồi ghép
+┌──────────────────────┐ ┌──────────────────────┐
+│ ✕  Luyện nghe  3/10  │ │ ✕  Luyện nghe  4/10  │
+│      ||( loa )||     │ │      ||( loa )||     │
+│       Nghe chậm      │ │       Nghe chậm      │
+│ [ I can do it.     ] │ │ [for][here] ______ ? │
+│ [ I can't do it.   ] │ │ (or) (to) (go) (gone)│
+├──────────────────────┤ ├──────────────────────┤
+│ [ Chịu, xem đáp án ] │ │ [Chịu…] [ Kiểm tra ] │
+└──────────────────────┘ └──────────────────────┘
+```
+
+- Nút loa lớn có sóng âm hai bên, chạy khi máy đang đọc. Chấm xong thì thẻ của từng câu hiện nghĩa, chỗ khác nhau được tô, và nút nghe để so.
+- Kết quả có dải 10 dấu đúng sai. Máy không có giọng đọc thì trang chính ẩn dòng này.
+
 **Bổ sung chỉ cho module này**
 
 - **Màn bài học mới** dùng `LessonShell` thay cho `PageHeader` và `BottomBar`: cột cao đúng `100dvh`, vùng nội dung tự cuộn, khu trả lời nằm trong dòng chảy ở chân, cao tối đa 65dvh rồi tự cuộn. Khu chân vì thế không bao giờ che nội dung.
