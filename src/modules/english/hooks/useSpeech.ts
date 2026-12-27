@@ -1,13 +1,15 @@
 /** Đọc câu bằng giọng có sẵn của máy (speechSynthesis): không tải gì từ ngoài, không tốn tiền. */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createSpeechRunner, type SpeechPort } from '@/modules/english/domain/speechRun'
-import { pickVoice } from '@/modules/english/domain/voice'
+import { pickCast, pickVoice, type CastRole } from '@/modules/english/domain/voice'
 
 export interface SpeakOptions {
   /** Để biết nút nào đang đọc. Bỏ trống thì dùng chính câu đọc. */
   id?: string
   rate?: number
   pitch?: number
+  /** Nhân vật của cảnh: giọng và cao độ theo vai, bỏ qua `pitch`. */
+  cast?: CastRole
   /** Chỉ chạy khi lượt đọc kết thúc tự nhiên (hoặc hết giờ chờ), không chạy khi bị dừng hay bị thay. */
   onEnd?: () => void
 }
@@ -27,12 +29,15 @@ function browserPort(): SpeechPort | null {
   const speech = engine()
   if (!speech) return null
   return {
-    speak({ text, rate, pitch }, done) {
+    speak({ text, rate, pitch, cast }, done) {
       const utterance = new SpeechSynthesisUtterance(text)
-      utterance.lang = 'en-US'
+      const voices = speech.getVoices()
+      const role = cast && pickCast(voices)[cast]
+      const voice = role ? role.voice : pickVoice(voices)
+      // Android ghi "en_US", còn utterance.lang chỉ nhận dạng gạch nối.
+      utterance.lang = (role && voice?.lang.replace('_', '-')) || 'en-US'
       utterance.rate = rate
-      utterance.pitch = pitch
-      const voice = pickVoice(speech.getVoices())
+      utterance.pitch = role ? role.pitch : pitch
       if (voice) utterance.voice = voice
       utterance.onend = done
       utterance.onerror = done
@@ -79,7 +84,7 @@ export function useSpeech(): {
     (text: string, options: SpeakOptions = {}) => {
       const mine = ++turn.current
       setSpeakingId(options.id ?? text)
-      const request = { text, rate: options.rate ?? NORMAL_RATE, pitch: options.pitch ?? 1 }
+      const request = { text, rate: options.rate ?? NORMAL_RATE, pitch: options.pitch ?? 1, cast: options.cast }
       runner.start(owner, request, (outcome) => {
         // Câu mới của chính nơi này đã đặt speakingId của nó rồi.
         if (turn.current === mine) setSpeakingId(null)

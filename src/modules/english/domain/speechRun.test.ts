@@ -48,6 +48,14 @@ const me = {}
 const other = {}
 
 describe('createSpeechRunner', () => {
+  it('chuyển nguyên yêu cầu cho máy đọc, kể cả vai', () => {
+    const f = fakes()
+    const seen: unknown[] = []
+    const runner = createSpeechRunner({ ...f.port, speak: (next) => void seen.push(next) }, f.clock)
+    runner.start(me, { ...request, cast: 'm' }, f.onSettled)
+    expect(seen).toEqual([{ ...request, cast: 'm' }])
+  })
+
   it('đọc xong hoặc máy báo lỗi: end, đúng một lần, bỏ hẹn giờ', () => {
     const f = fakes()
     const runner = createSpeechRunner(f.port, f.clock)

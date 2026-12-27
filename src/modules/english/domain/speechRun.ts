@@ -2,12 +2,14 @@
  * Điều phối các lượt đọc: cả module chỉ có một lượt chạy tại một thời điểm, và mỗi lượt kết thúc đúng một lần.
  * Thuần: máy đọc và đồng hồ đưa từ ngoài vào.
  */
-import { speechMs } from '@/modules/english/domain/voice'
+import { speechMs, type CastRole } from '@/modules/english/domain/voice'
 
 export interface SpeechRequest {
   text: string
   rate: number
   pitch: number
+  /** Nhân vật của cảnh. Có thì giọng và cao độ lấy theo vai, bỏ qua `pitch`. */
+  cast?: CastRole
 }
 
 export interface SpeechPort {
