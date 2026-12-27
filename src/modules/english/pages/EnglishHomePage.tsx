@@ -9,6 +9,7 @@ import { currentStreak, longestStreak } from '@/modules/english/domain/streak'
 import { freshWords, overview, type Overview } from '@/modules/english/domain/today'
 import { OWN_TOPIC_ID } from '@/modules/english/domain/types'
 import { weekOf } from '@/modules/english/domain/week'
+import { TalkHomeCard } from '@/modules/english/features/talk/HomeEntry'
 import { useAllWords, useEnglishState } from '@/modules/english/hooks/useEnglishStore'
 import { useToday } from '@/modules/english/hooks/useToday'
 import { englishPaths } from '@/modules/english/paths'
@@ -53,7 +54,9 @@ export function EnglishHomePage() {
         {/* Ngoài thẻ từ vựng, vì dải tuần tính mọi loại bài. */}
         <WeekStrip week={weekOf(today, days)} />
 
-        <section className="en-rise rounded-xl border border-border bg-card p-5 shadow-xs" style={order(1)}>
+        <TalkHomeCard />
+
+        <section className="en-rise rounded-xl border border-border bg-card p-5 shadow-xs" style={order(2)}>
           {hasWork ? (
             <>
               <h2 className="text-small font-medium text-muted-foreground">Từ vựng hôm nay</h2>
@@ -78,7 +81,7 @@ export function EnglishHomePage() {
           )}
         </section>
 
-        <div className="en-rise" style={order(2)}>
+        <div className="en-rise" style={order(3)}>
           <Section title="Tiến độ">
             <ListGroup>
               <ListRow title="Đã học" trailing={<span className="tnum">{summary.learned} từ</span>} />
@@ -88,7 +91,7 @@ export function EnglishHomePage() {
           </Section>
         </div>
 
-        <div className="en-rise" style={order(3)}>
+        <div className="en-rise" style={order(4)}>
           <Section title="Kho từ">
             <ListGroup>
               <ListRow

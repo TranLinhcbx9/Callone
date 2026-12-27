@@ -9,7 +9,7 @@ import type { AppModule } from '@/shared/types/module'
 export const englishModule: AppModule = {
   id: 'english',
   title: 'Học tiếng Anh',
-  description: 'Ôn từ vựng mỗi ngày vài phút.',
+  description: 'Luyện hội thoại và ôn từ mỗi ngày.',
   icon: LanguagesIcon,
   basePath: '/english',
   access: 'public',

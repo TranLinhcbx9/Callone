@@ -1,10 +1,18 @@
 # Module Học tiếng Anh
 
-Ôn luyện từ vựng ở `/english`. Mỗi ngày một bài khoảng 5 đến 10 phút: ôn từ sắp quên rồi học vài từ mới. Không đăng nhập, không server, không database: mọi thứ nằm trên máy.
+Luyện tiếng Anh giao tiếp và ôn từ vựng ở `/english`. Phần từ vựng mỗi ngày một bài khoảng 5 đến 10 phút: ôn từ sắp quên rồi học vài từ mới. Không đăng nhập, không server, không database: mọi thứ nằm trên máy.
 
-Thiết kế và lý do chọn: [spec](superpowers/specs/2026-12-27-english-design.md).
+Thiết kế và lý do chọn: [bản 1, từ vựng](superpowers/specs/2026-12-27-english-design.md), [bản 2, giao tiếp](superpowers/specs/2026-12-27-english-conversation-design.md).
 
-## Một bài học
+## Các phần giao tiếp
+
+| Phần | Đường dẫn | Tài liệu |
+|---|---|---|
+| Hội thoại | `/english/talk` | [talk.md](english/talk.md) |
+
+Mỗi phần nằm trong `features/<tên>/`, không import chéo nhau. Phần dùng chung ở `content/`, `data/`, `components/`, `hooks/`. Các phần này không đụng mức nhớ của từ vựng. **Ngày học** là ngày làm xong một bài bất kỳ, kể cả hội thoại.
+
+## Một bài từ vựng
 
 1. Từ đến hạn ôn, tối đa 30 từ, trễ nhất trước.
 2. Thẻ giới thiệu từng từ mới ("Biết rồi" thì bỏ hẳn từ đó và lấy từ khác thế vào).
@@ -31,7 +39,8 @@ localStorage, tiền tố `callone:english:`, đọc ghi qua `storage.ts`.
 | `progress` | `{ [id từ]: { status: 'learning', box, due, since } | { status: 'known', since } }` |
 | `words` | Từ người dùng tự thêm |
 | `settings` | `newPerDay` (5, 10, 15, 20), `autoSpeak`, `disabledTopics` |
-| `days` | Những ngày đã làm xong một bài |
+| `days` | Những ngày đã làm xong một bài bất kỳ |
+| `talk` | `{ [id bài]: { done, best, total } }`: ngày xong gần nhất, số lượt đúng ngay cao nhất |
 
 Đổi hình dạng một khóa thì `storage.ts` phải đọc được cả dạng cũ: dữ liệu đang nằm trên máy người dùng, không có migration nào chạy giúp.
 
@@ -55,15 +64,17 @@ Phần này chưa thử được trên máy thật.
 1. Mở app đã cài, vào Học tiếng Anh, bắt đầu một bài.
 2. Nút loa có ra tiếng Anh không, nhất là trên iPhone.
 3. Câu gõ từ: bàn phím bật lên có che mất nút "Kiểm tra" không.
+4. Hội thoại: câu của người kia có tự đọc không, khu trả lời có bị thanh dưới của iPhone che không.
 
 ## Giới hạn
 
 - Tiến độ chỉ ở một máy. Xóa dữ liệu trình duyệt là mất, chưa có sao lưu.
 - Safari trên iPhone (chưa cài ra màn hình chính) xóa dữ liệu sau 7 ngày không mở trang.
 - Trình duyệt từ chối ghi localStorage thì tiến độ mất khi tải lại, app không báo.
-- Kho từ do người làm soạn, chưa có người bản ngữ soát. Chưa có phiên âm.
+- Kho từ và hội thoại do người làm soạn, chưa có người bản ngữ soát. Chưa có phiên âm.
+- App không ghi âm và không chấm phát âm: micro bị chặn trong `vercel.json`.
 
 ## Test
 
 - Unit: `src/modules/english/**/*.test.ts`.
-- E2E: `e2e/english.spec.ts`, không cần mạng hay Supabase. Chạy riêng: `npx playwright test english`.
+- E2E: `e2e/english.spec.ts` (từ vựng) và `e2e/english-<phần>.spec.ts`, không cần mạng hay Supabase. Chạy riêng: `npx playwright test e2e/english`.

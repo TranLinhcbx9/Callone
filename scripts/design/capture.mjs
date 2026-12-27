@@ -46,6 +46,15 @@ const LEARNER = {
   },
   words: [{ id: 'mau-1', en: 'deploy', vi: 'đưa lên chạy thật', example: 'We deploy on Friday.', exampleVi: 'Thứ Sáu chúng mình đưa lên.', topicId: 'mine' }],
   days: [day(-4), day(-3), day(-2), day(-1)],
+  talk: { meeting: { done: day(-2), best: 5, total: 6 }, repeat: { done: day(-1), best: 6, total: 6 } },
+}
+
+/** Vào khung chat và chọn sai một câu, để thấy lý do. */
+async function openTalk(page) {
+  await page.waitForTimeout(400)
+  await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click()
+  await page.waitForTimeout(400)
+  await page.getByRole('button', { name: 'I like iced coffee very much.' }).click()
 }
 
 /** Trả lời một câu chọn: bấm lựa chọn đầu tiên. */
@@ -115,6 +124,8 @@ const screens = [
   ['32-english-done', '/english', { ...LIGHT, storage: FINISHED }],
   ['33-english-words', '/english/words', { ...LIGHT, storage: LEARNER }],
   ['34-english-word', '/english/words/food', { ...LIGHT, storage: LEARNER, click: 'text=rice' }],
+  ['35-english-talk', '/english/talk', { storage: LEARNER }],
+  ['36-english-talk-lesson', '/english/talk/coffee', { prepare: openTalk }],
 ]
 
 /** Ảnh so sánh font: cả trang, khổ máy tính và điện thoại. */

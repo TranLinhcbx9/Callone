@@ -1,3 +1,4 @@
+import { talkRoutes } from '@/modules/english/features/talk/routes'
 import type { RouteObject } from 'react-router'
 
 /** Route con của module, đường dẫn tương đối so với /english. Mọi trang lazy-load. */
@@ -12,4 +13,5 @@ export const englishRoutes: RouteObject[] = [
     path: 'words/:list',
     lazy: () => import('@/modules/english/pages/WordListPage').then((m) => ({ Component: m.WordListPage })),
   },
+  ...talkRoutes,
 ]

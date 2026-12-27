@@ -499,11 +499,31 @@ Không tìm thấy nhóm (`BS_GROUP_NOT_FOUND`): `ErrorState` với icon liên k
 └───────────────────────────┘ └───────────────────────────┘
 ```
 
-- **Trang chính** theo thứ tự: dải tuần, "Giao tiếp" (vào trang cùng bản hội thoại), "Từ vựng hôm nay", "Tiến độ", "Kho từ". Không có nút nổi. "Bắt đầu học" là nút `soft` trọn bề ngang trong thẻ từ vựng; nút màu nhấn dành cho hội thoại. Xong phần hôm nay thì thẻ từ vựng đổi thành báo ngày mai, kèm "Học thêm 5 từ mới" (soft) và "Ôn lại từ đã học" (outline).
+- **Trang chính** theo thứ tự: dải tuần, "Giao tiếp", "Từ vựng hôm nay", "Tiến độ", "Kho từ". Không có nút nổi. "Bắt đầu học" là nút `soft` trọn bề ngang trong thẻ từ vựng; nút màu nhấn dành cho hội thoại. Xong phần hôm nay thì thẻ từ vựng đổi thành báo ngày mai, kèm "Học thêm 5 từ mới" (soft) và "Ôn lại từ đã học" (outline).
 - **Dải tuần** (`WeekStrip`): thứ Hai đến Chủ nhật, tính mọi loại bài nên nằm ngoài thẻ từ vựng. Đã học: nền `positive-soft` và dấu kiểm. Hôm nay: vòng màu nhấn. Bỏ lỡ: vòng trống viền mảnh. Chưa tới: một chấm.
 - **Bài học:** toàn màn hình như form, nút đóng, vạch tiến độ dưới header, nút chính trong `BottomBar`. Thẻ từ mới có "Biết rồi" (outline) và "Tiếp tục". Câu chọn: đúng tô `positive-soft`, chọn sai tô `negative-soft`, kèm dải báo kết quả. Câu gõ có "Không nhớ" và "Kiểm tra" ngay dưới ô, để bàn phím không che.
 - **Kho từ:** ô tìm, "Từ bạn thêm", rồi 14 chủ đề. Trang chủ đề có ô bật tắt "Lấy từ mới từ chủ đề này"; mỗi từ mang nhãn Mới, Đang học, Đã thuộc hay Bỏ qua. Bấm một từ mở `ResponsiveDialog`.
 - **Tổng kết:** vòng kết quả thay cho dấu kiểm, đúng từ 80% thì tung giấy vụn một lần.
+
+#### Hội thoại (`35-english-talk`, `36-english-talk-lesson`)
+
+```
+  /english/talk                 Đáp lời
+┌───────────────────────────┐ ┌───────────────────────────┐
+│ ←  Hội thoại         3/12 │ │ ✕  Gọi đồ uống       2/6  │
+│ Bắt chuyện                │ │ ▰▰▰▱▱▱▱▱▱▱                │
+│  (✓)  Làm quen            │ │ ( What can I get you?   ) │
+│   ┊                       │ │    ( Can I have an iced ) │
+│  (◎)  Chuyện cuối tuần    │ │    ( coffee, please?    ) │
+│       Nên học tiếp        │ ├───────────────────────────┤
+│ Ăn uống, mua sắm          │ │ Bạn muốn: cỡ nhỏ          │
+│  ( )  Gọi đồ uống         │ │ [ ba câu đáp            ] │
+└───────────────────────────┘ └───────────────────────────┘
+```
+
+- **Thẻ ở trang chính** (`TalkHomeCard`): minh họa mang icon của bài kế tiếp, "{n}/{tổng} bài", nút màu nhấn "Vào bài" duy nhất của trang.
+- **Danh sách:** đường bài theo nhóm. Đoạn đã qua nét liền màu `positive`, chưa qua nét chấm. Không khóa bài.
+- **Một bài:** mở đầu, đáp lời, tổng kết, rồi "Đóng vai" tùy chọn. Chọn đúng thì khu chân đổi thành dấu kiểm và "Tiếp tục".
 
 **Bổ sung chỉ cho module này**
 

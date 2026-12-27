@@ -10,7 +10,7 @@ Luật làm việc cho agent trong repo này. Callone là super app cá nhân: S
 | Database, migration, RPC | [docs/supabase.md](docs/supabase.md) và [docs/contracts/bill-split-api.md](docs/contracts/bill-split-api.md) |
 | Giao diện | [docs/design/ui-spec.md](docs/design/ui-spec.md) |
 | Nhật ký (`journal`) | [docs/journal.md](docs/journal.md) và [thiết kế](docs/superpowers/specs/2026-12-26-journal-design.md) |
-| Học tiếng Anh (`english`) | [docs/english.md](docs/english.md) và [thiết kế](docs/superpowers/specs/2026-12-27-english-design.md) |
+| Học tiếng Anh (`english`) | [docs/english.md](docs/english.md), thiết kế [từ vựng](docs/superpowers/specs/2026-12-27-english-design.md) và [giao tiếp](docs/superpowers/specs/2026-12-27-english-conversation-design.md) |
 | Quán ăn (`places`) | [docs/contracts/places-api.md](docs/contracts/places-api.md) và [thiết kế](docs/superpowers/specs/2026-12-27-places-design.md) |
 
 ## Lệnh
@@ -64,7 +64,7 @@ Test thuộc tính trong `domain/split.test.ts` có thể quá hạn 5 giây khi
 
 - Nhật ký: chỉ nối thêm vào file Docs, không ghi đè. Đoạn đang gửi phải được nhớ trước khi gửi (`onSending`) để gửi lại không ghi trùng.
 - Quán ăn: trang của chủ (`/places/m/<id>`) không mang token trên URL, token chỉ nằm trong `storage.ts`. Link sửa và link xem cũng là chìa khóa như token nhóm.
-- Học tiếng Anh: tiến độ chỉ nằm trên máy người dùng. Không đổi chữ tiếng Anh hay xóa từ đã có trong `domain/bank.ts` (chữ đó là id của tiến độ); đổi hình dạng dữ liệu thì vẫn đọc được dạng cũ.
+- Học tiếng Anh: tiến độ chỉ nằm trên máy người dùng. Không đổi chữ tiếng Anh hay xóa từ đã có trong `domain/bank.ts` (chữ đó là id của tiến độ). Id nội dung giao tiếp đã ghi trong các file `released.ts` cũng vậy: chỉ thêm, không đổi, không xóa. Dữ liệu mới nằm ở khóa riêng qua `createSlice`, không thêm trường vào khóa cũ; đổi hình dạng dữ liệu thì vẫn đọc được dạng cũ.
 
 ### Bảo mật
 - Token nhóm là chìa khóa duy nhất vào nhóm. Không log, không gửi cho dịch vụ ngoài, không để nằm trong URL của request tới API (RPC luôn gọi bằng POST). Database chỉ lưu sha256.

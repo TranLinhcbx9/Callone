@@ -10,6 +10,7 @@ import {
 } from '@/modules/english/content/check'
 import { findSituation, SITUATION_GROUPS, SITUATIONS } from '@/modules/english/content/situations'
 import { RELEASED_SITUATION_IDS, RELEASED_SITUATION_PHRASE_IDS } from '@/modules/english/content/situations/released'
+import { normalizeSentence } from '@/modules/english/domain/tiles'
 
 const HUES = [18, 62, 112, 168, 215, 262, 305, 350]
 const phrases = SITUATIONS.flatMap((situation) => situation.phrases)
@@ -23,6 +24,32 @@ describe('gói tình huống', () => {
     expect(missingIds(RELEASED_SITUATION_IDS, ids)).toEqual([])
     expect(missingIds(RELEASED_SITUATION_PHRASE_IDS, phraseIds)).toEqual([])
     expect(duplicatePrompts(phrases)).toEqual([])
+  })
+
+  it('đủ 12 bài theo đúng thứ tự học, 60 mẫu câu không trùng chữ tiếng Anh', () => {
+    expect(SITUATIONS.map((situation) => situation.id)).toEqual([
+      'meeting',
+      'repeat',
+      'weekend',
+      'coffee',
+      'restaurant',
+      'clothes',
+      'directions',
+      'ride',
+      'hotel',
+      'work-help',
+      'phone',
+      'pharmacy',
+    ])
+    expect(phrases).toHaveLength(60)
+    expect(new Set(phrases.map((phrase) => normalizeSentence(phrase.en))).size).toBe(phrases.length)
+  })
+
+  it('id đang có đều đã ghi vào danh sách phát hành', () => {
+    const ids = SITUATIONS.map((situation) => situation.id)
+    const phraseIds = phrases.map((phrase) => phrase.id)
+    expect(missingIds(ids, RELEASED_SITUATION_IDS)).toEqual([])
+    expect(missingIds(phraseIds, RELEASED_SITUATION_PHRASE_IDS)).toEqual([])
   })
 
   it('các bài đứng theo thứ tự nhóm và tìm được theo id', () => {

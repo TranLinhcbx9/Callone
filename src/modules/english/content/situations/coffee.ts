@@ -76,6 +76,7 @@ export const coffee: Situation = {
       cue: 'Bạn đang gọi món ở quầy',
       note: 'Can I have... dùng để gọi gần như mọi thứ.',
       alt: ['Could I get an iced coffee, please?'],
+      orders: ['Can I please have an iced coffee?', 'Please can I have an iced coffee?'],
     },
     {
       id: 'coffee/small-one',
@@ -99,6 +100,7 @@ export const coffee: Situation = {
       vi: 'Không, vậy thôi, cảm ơn.',
       cue: 'Người ta hỏi còn gọi gì nữa không',
       alt: ["That's all, thank you."],
+      orders: ["No, thanks, that's it."],
     },
     {
       id: 'coffee/pay-by-card',
