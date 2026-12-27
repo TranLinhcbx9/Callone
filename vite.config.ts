@@ -98,6 +98,12 @@ export default defineConfig(({ mode }) => {
               url: '/english',
               icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
             },
+            {
+              name: 'Quán ăn',
+              short_name: 'Quán ăn',
+              url: '/places',
+              icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+            },
           ],
         },
         workbox: {

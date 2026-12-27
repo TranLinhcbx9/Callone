@@ -84,6 +84,7 @@ test('manifest hợp lệ và các icon tải được đúng kích thước', a
     expect.objectContaining({ name: 'Chia tiền', url: '/bill-split' }),
     expect.objectContaining({ name: 'Viết nhật ký', url: '/journal' }),
     expect.objectContaining({ name: 'Ôn từ vựng', url: '/english' }),
+    expect.objectContaining({ name: 'Quán ăn', url: '/places' }),
   ])
 
   // Phải có đủ 192, 512 và 512 maskable.
@@ -138,7 +139,8 @@ test('service worker kích hoạt, điều khiển trang và precache đủ khun
   // không có chiến lược cache lúc chạy nào. Có runtimeCaching mới thì cân nhắc kỹ trước khi sửa dòng này.
   const sw = await (await request.get('/sw.js')).text()
   expect(sw).not.toMatch(/NetworkFirst|CacheFirst|StaleWhileRevalidate|NetworkOnly|CacheOnly/)
-  expect(sw).not.toContain('supabase')
+  // Chỉ tìm địa chỉ của Supabase: sw.js có tên file mã dùng chung assets/supabase-*.js trong danh sách precache.
+  expect(sw).not.toMatch(/supabase\.co|\/rest\/v1/)
 })
 
 test('khung app mở được khi mất mạng, trang lazy-load lấy từ precache', async ({ page, context }) => {
@@ -180,7 +182,7 @@ test('header bảo mật đúng và không có vi phạm CSP ở trang chủ và
     if (/Content Security Policy|Refused to/i.test(message.text())) problems.push(`console: ${message.text()}`)
   })
 
-  for (const path of ['/', '/bill-split', '/journal', '/english']) {
+  for (const path of ['/', '/bill-split', '/journal', '/english', '/places']) {
     const response = await page.goto(path)
     const headers = response?.headers() ?? {}
 

@@ -162,6 +162,30 @@
           }
         ]
       }
+    },
+    {
+      "files": [
+        "src/modules/places/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/app",
+                  "@/app/**",
+                  "@/modules/**",
+                  "!@/modules/places",
+                  "!@/modules/places/**"
+                ],
+                "message": "Module chỉ được import từ shared/ và chính nó."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
