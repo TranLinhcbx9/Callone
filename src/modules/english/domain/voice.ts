@@ -19,3 +19,8 @@ export function pickVoice<T extends VoiceLike>(voices: readonly T[]): T | undefi
     voices.find((voice) => voice.default && language(voice).startsWith('en-'))
   )
 }
+
+/** Thời gian chờ tối đa cho một lượt đọc, phòng khi trình duyệt không báo đọc xong. */
+export function speechMs(text: string, rate: number): number {
+  return 1500 + (90 * text.length) / rate
+}

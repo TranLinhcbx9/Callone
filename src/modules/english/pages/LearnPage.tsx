@@ -1,6 +1,7 @@
 import { CheckIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { useSearchParams } from 'react-router'
+import '@/modules/english/motion.css'
 import { ChoiceQuiz } from '@/modules/english/components/ChoiceQuiz'
 import { Feedback } from '@/modules/english/components/Feedback'
 import { IntroCard } from '@/modules/english/components/IntroCard'
@@ -69,7 +70,7 @@ interface Picked {
 
 function Lesson({ mode, onAgain }: { mode: Mode; onAgain: () => void }) {
   useDocumentTitle(TITLES[mode])
-  const { supported, speak } = useSpeech()
+  const { supported, speakingId, speak } = useSpeech()
   const { progress, settings, days } = useEnglishState()
   const [start] = useState(() => startLesson(mode, supported))
   const [session, setSession] = useState(start.session)
@@ -156,6 +157,7 @@ function Lesson({ mode, onAgain }: { mode: Mode; onAgain: () => void }) {
   const remaining = finished ? overview(start.words, progress, settings, todayIsoDate()).due : 0
   const again = mode === 'today' && remaining > 0
   const say = word && supported ? () => speak(word.en) : undefined
+  const speaking = word !== undefined && speakingId === word.en
   const typedText = typed.position === position ? typed.text : ''
 
   return (
@@ -175,7 +177,14 @@ function Lesson({ mode, onAgain }: { mode: Mode; onAgain: () => void }) {
 
       <PageBody padBottom>
         {word && kind ? (
-          <div key={position} data-testid="lesson-card" data-word={word.id} data-kind={kind} className="flex flex-col gap-4">
+          <div
+            // Kèm id của từ: "Biết rồi" thế từ khác vào đúng vị trí cũ, thẻ vẫn phải là thẻ mới.
+            key={`${position}-${word.id}`}
+            data-testid="lesson-card"
+            data-word={word.id}
+            data-kind={kind}
+            className="en-card-in flex flex-col gap-4"
+          >
             {kind === 'intro' && <IntroCard word={word} onSpeak={say} />}
             {kind === 'meaning' && (
               <ChoiceQuiz
@@ -183,6 +192,7 @@ function Lesson({ mode, onAgain }: { mode: Mode; onAgain: () => void }) {
                 prompt={word.en}
                 promptLang="en"
                 onSpeak={say}
+                speaking={speaking}
                 options={options.map((option) => ({ id: option.id, label: option.vi }))}
                 answerId={word.id}
                 pickedId={answered?.value ?? null}
@@ -194,6 +204,7 @@ function Lesson({ mode, onAgain }: { mode: Mode; onAgain: () => void }) {
                 instruction="Bạn nghe được từ có nghĩa gì?"
                 listening
                 onSpeak={say}
+                speaking={speaking}
                 onReveal={() => setRevealed(position)}
                 options={options.map((option) => ({ id: option.id, label: option.vi }))}
                 answerId={word.id}

@@ -1,4 +1,5 @@
 import { CheckIcon, XIcon } from 'lucide-react'
+import '@/modules/english/motion.css'
 import { SpeakButton } from '@/modules/english/components/SpeakButton'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -15,6 +16,7 @@ export interface ChoiceQuizProps {
   prompt?: string
   promptLang?: string
   onSpeak?: () => void
+  speaking?: boolean
   /** Câu nghe: nút phát âm to thay cho chữ. */
   listening?: boolean
   /** "Không nghe được": hiện chữ thay cho âm. */
@@ -38,6 +40,7 @@ export function ChoiceQuiz({
   prompt,
   promptLang,
   onSpeak,
+  speaking,
   listening,
   onReveal,
   options,
@@ -51,7 +54,7 @@ export function ChoiceQuiz({
         <p className="text-small font-medium text-muted-foreground">{instruction}</p>
         {listening ? (
           <>
-            {onSpeak && <SpeakButton large onClick={onSpeak} />}
+            {onSpeak && <SpeakButton large speaking={speaking} onClick={onSpeak} />}
             {pickedId === null && onReveal && (
               <Button type="button" variant="link" size="sm" onClick={onReveal}>
                 Không nghe được
@@ -63,7 +66,7 @@ export function ChoiceQuiz({
             <p lang={promptLang} className="text-headline font-semibold break-words">
               {prompt}
             </p>
-            {onSpeak && <SpeakButton onClick={onSpeak} />}
+            {onSpeak && <SpeakButton speaking={speaking} onClick={onSpeak} />}
           </div>
         )}
       </div>
@@ -83,6 +86,9 @@ export function ChoiceQuiz({
               className={cn(
                 'flex min-h-12 w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left text-body font-medium transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
                 STYLES[state],
+                // Chọn sai thì đáp án đúng cũng tô xanh, nhưng chỉ chọn đúng mới nảy.
+                state === 'right' && pickedId === answerId && 'en-pop',
+                state === 'wrong' && 'en-shake',
               )}
             >
               <span className="min-w-0 break-words">{option.label}</span>

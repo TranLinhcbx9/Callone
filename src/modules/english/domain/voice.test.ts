@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { pickVoice } from '@/modules/english/domain/voice'
+import { pickVoice, speechMs } from '@/modules/english/domain/voice'
 
 const voice = (name: string, lang: string, isDefault = false) => ({ name, lang, default: isDefault })
 
@@ -16,5 +16,13 @@ describe('chọn giọng đọc', () => {
   test('còn lại để trống cho máy tự chọn theo ngôn ngữ', () => {
     expect(pickVoice([voice('Albert', 'en-US'), voice('Linh', 'vi-VN', true)])).toBeUndefined()
     expect(pickVoice([])).toBeUndefined()
+  })
+})
+
+describe('thời gian chờ đọc', () => {
+  test('dài hơn khi câu dài hơn hoặc đọc chậm hơn', () => {
+    expect(speechMs('', 0.9)).toBe(1500)
+    expect(speechMs('abcdefghij', 1)).toBe(2400)
+    expect(speechMs('abcdefghij', 0.5)).toBe(3300)
   })
 })

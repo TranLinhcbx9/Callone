@@ -1,11 +1,14 @@
 import { BookOpenIcon, CheckIcon, PlayIcon, PlusIcon, SettingsIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
+import '@/modules/english/motion.css'
 import { SettingsDialog } from '@/modules/english/components/SettingsDialog'
+import { WeekStrip } from '@/modules/english/components/WeekStrip'
 import { BANK, TOPICS } from '@/modules/english/domain/bank'
 import { EXTRA_NEW } from '@/modules/english/domain/session'
 import { currentStreak, longestStreak } from '@/modules/english/domain/streak'
 import { freshWords, overview, type Overview } from '@/modules/english/domain/today'
 import { OWN_TOPIC_ID } from '@/modules/english/domain/types'
+import { weekOf } from '@/modules/english/domain/week'
 import { useAllWords, useEnglishState } from '@/modules/english/hooks/useEnglishStore'
 import { useToday } from '@/modules/english/hooks/useToday'
 import { englishPaths } from '@/modules/english/paths'
@@ -17,7 +20,9 @@ import { ListGroup, ListRow } from '@/shared/ui/ListRow'
 import { PageBody } from '@/shared/ui/PageBody'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { Section } from '@/shared/ui/Section'
-import { FloatingAction } from '@/shared/ui/StickyBar'
+
+/** Thứ tự vào trang của một khối, xem en-rise trong motion.css. */
+const order = (index: number) => ({ '--i': index }) as CSSProperties
 
 export function EnglishHomePage() {
   useDocumentTitle('Học tiếng Anh')
@@ -29,7 +34,8 @@ export function EnglishHomePage() {
   const summary = overview(words, progress, settings, today)
   const streak = currentStreak(days, today)
   const hasNewLeft = freshWords(words, progress, settings).length > 0
-  const started = summary.learned > 0 || days.length > 0
+  // Không nhìn vào days: ngày học tính mọi loại bài, có ngày học chưa chắc đã học từ nào.
+  const started = Object.keys(progress).length > 0
   const hasWork = summary.due + summary.fresh > 0
 
   return (
@@ -43,11 +49,14 @@ export function EnglishHomePage() {
           </Button>
         }
       />
-      <PageBody padBottom className="flex flex-col gap-6">
-        <section className="rounded-xl border border-border bg-card p-5 shadow-xs">
+      <PageBody className="flex flex-col gap-6">
+        {/* Ngoài thẻ từ vựng, vì dải tuần tính mọi loại bài. */}
+        <WeekStrip week={weekOf(today, days)} />
+
+        <section className="en-rise rounded-xl border border-border bg-card p-5 shadow-xs" style={order(1)}>
           {hasWork ? (
             <>
-              <h2 className="text-small font-medium text-muted-foreground">Hôm nay</h2>
+              <h2 className="text-small font-medium text-muted-foreground">Từ vựng hôm nay</h2>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <Stat value={summary.due} label="từ cần ôn" />
                 <Stat value={summary.fresh} label="từ mới" />
@@ -57,50 +66,49 @@ export function EnglishHomePage() {
                   ? `${streak} ngày liền`
                   : 'Mỗi ngày ôn những từ sắp quên và học vài từ mới, khoảng 5 đến 10 phút.'}
               </p>
+              <Button variant="soft" size="lg" className="mt-4 w-full" asChild>
+                <AppLink href={englishPaths.learn()}>
+                  <PlayIcon />
+                  Bắt đầu học
+                </AppLink>
+              </Button>
             </>
           ) : (
             <Finished summary={summary} started={started} hasNewLeft={hasNewLeft} streak={streak} />
           )}
         </section>
 
-        <Section title="Tiến độ">
-          <ListGroup>
-            <ListRow title="Đã học" trailing={<span className="tnum">{summary.learned} từ</span>} />
-            <ListRow title="Đã thuộc" trailing={<span className="tnum">{summary.mastered} từ</span>} />
-            <ListRow title="Chuỗi dài nhất" trailing={<span className="tnum">{longestStreak(days)} ngày</span>} />
-          </ListGroup>
-        </Section>
+        <div className="en-rise" style={order(2)}>
+          <Section title="Tiến độ">
+            <ListGroup>
+              <ListRow title="Đã học" trailing={<span className="tnum">{summary.learned} từ</span>} />
+              <ListRow title="Đã thuộc" trailing={<span className="tnum">{summary.mastered} từ</span>} />
+              <ListRow title="Chuỗi dài nhất" trailing={<span className="tnum">{longestStreak(days)} ngày</span>} />
+            </ListGroup>
+          </Section>
+        </div>
 
-        <Section title="Kho từ">
-          <ListGroup>
-            <ListRow
-              href={englishPaths.words()}
-              leading={<BookOpenIcon className="size-5 text-muted-foreground" />}
-              title="Kho từ vựng"
-              subtitle={`${BANK.length} từ, ${TOPICS.length} chủ đề`}
-              chevron
-            />
-            <ListRow
-              href={englishPaths.list(OWN_TOPIC_ID)}
-              leading={<PlusIcon className="size-5 text-muted-foreground" />}
-              title="Từ bạn thêm"
-              subtitle={own.length > 0 ? `${own.length} từ` : 'Gặp từ mới thì thêm vào đây'}
-              chevron
-            />
-          </ListGroup>
-        </Section>
+        <div className="en-rise" style={order(3)}>
+          <Section title="Kho từ">
+            <ListGroup>
+              <ListRow
+                href={englishPaths.words()}
+                leading={<BookOpenIcon className="size-5 text-muted-foreground" />}
+                title="Kho từ vựng"
+                subtitle={`${BANK.length} từ, ${TOPICS.length} chủ đề`}
+                chevron
+              />
+              <ListRow
+                href={englishPaths.list(OWN_TOPIC_ID)}
+                leading={<PlusIcon className="size-5 text-muted-foreground" />}
+                title="Từ bạn thêm"
+                subtitle={own.length > 0 ? `${own.length} từ` : 'Gặp từ mới thì thêm vào đây'}
+                chevron
+              />
+            </ListGroup>
+          </Section>
+        </div>
       </PageBody>
-
-      {hasWork && (
-        <FloatingAction>
-          <Button size="lg" className="rounded-full px-5 shadow-md" asChild>
-            <AppLink href={englishPaths.learn()}>
-              <PlayIcon />
-              Bắt đầu học
-            </AppLink>
-          </Button>
-        </FloatingAction>
-      )}
 
       <SettingsDialog
         open={settingsOpen}

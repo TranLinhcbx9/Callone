@@ -485,22 +485,49 @@ Không tìm thấy nhóm (`BS_GROUP_NOT_FOUND`): `ErrorState` với icon liên k
   Trang chính /english          Bài học /english/learn
 ┌───────────────────────────┐ ┌───────────────────────────┐
 │ ←  Học tiếng Anh        ⚙ │ │ ✕  Bài hôm nay            │
-│ ┌───────────────────────┐ │ │    3/17 từ                │
-│ │ Hôm nay               │ │ │ ▰▰▱▱▱▱▱▱▱▱               │
-│ │ 4            5        │ │ │        Nghĩa là gì?       │
-│ │ từ cần ôn    từ mới   │ │ │        water  (loa)       │
-│ │ 4 ngày liền           │ │ │ [ đường ăn              ] │
-│ └───────────────────────┘ │ │ [ nước                ✓ ] │
-│ Tiến độ                   │ │ [ cá                    ] │
-│ Kho từ vựng             › │ │ [ ngon                  ] │
-│ Từ bạn thêm             › │ ├───────────────────────────┤
-│          (▷ Bắt đầu học)  │ │ [        Tiếp tục       ] │
+│ T2  T3  T4  T5  T6  T7 CN │ │    3/17 từ                │
+│ (✓) (✓) ( ) (◎)  ·   ·  · │ │ ▰▰▱▱▱▱▱▱▱▱                │
+│ ┌ Từ vựng hôm nay ──────┐ │ │        Nghĩa là gì?       │
+│ │ 4            5        │ │ │        water  (loa)       │
+│ │ từ cần ôn    từ mới   │ │ │ [ đường ăn              ] │
+│ │ 4 ngày liền           │ │ │ [ nước                ✓ ] │
+│ │ [ ▷  Bắt đầu học    ] │ │ │ [ cá                    ] │
+│ └───────────────────────┘ │ │ [ ngon                  ] │
+│ Tiến độ                   │ │                           │
+│ Kho từ vựng             › │ ├───────────────────────────┤
+│ Từ bạn thêm             › │ │ [        Tiếp tục       ] │
 └───────────────────────────┘ └───────────────────────────┘
 ```
 
-- **Trang chính:** thẻ "Hôm nay" và nút nổi "Bắt đầu học". Xong phần hôm nay thì thẻ đổi thành báo ngày mai, kèm "Học thêm 5 từ mới" (soft) và "Ôn lại từ đã học" (outline), không còn nút nổi.
+- **Trang chính** theo thứ tự: dải tuần, "Giao tiếp" (vào trang cùng bản hội thoại), "Từ vựng hôm nay", "Tiến độ", "Kho từ". Không có nút nổi. "Bắt đầu học" là nút `soft` trọn bề ngang trong thẻ từ vựng; nút màu nhấn dành cho hội thoại. Xong phần hôm nay thì thẻ từ vựng đổi thành báo ngày mai, kèm "Học thêm 5 từ mới" (soft) và "Ôn lại từ đã học" (outline).
+- **Dải tuần** (`WeekStrip`): thứ Hai đến Chủ nhật, tính mọi loại bài nên nằm ngoài thẻ từ vựng. Đã học: nền `positive-soft` và dấu kiểm. Hôm nay: vòng màu nhấn. Bỏ lỡ: vòng trống viền mảnh. Chưa tới: một chấm.
 - **Bài học:** toàn màn hình như form, nút đóng, vạch tiến độ dưới header, nút chính trong `BottomBar`. Thẻ từ mới có "Biết rồi" (outline) và "Tiếp tục". Câu chọn: đúng tô `positive-soft`, chọn sai tô `negative-soft`, kèm dải báo kết quả. Câu gõ có "Không nhớ" và "Kiểm tra" ngay dưới ô, để bàn phím không che.
 - **Kho từ:** ô tìm, "Từ bạn thêm", rồi 14 chủ đề. Trang chủ đề có ô bật tắt "Lấy từ mới từ chủ đề này"; mỗi từ mang nhãn Mới, Đang học, Đã thuộc hay Bỏ qua. Bấm một từ mở `ResponsiveDialog`.
+- **Tổng kết:** vòng kết quả thay cho dấu kiểm, đúng từ 80% thì tung giấy vụn một lần.
+
+**Bổ sung chỉ cho module này**
+
+- **Màn bài học mới** dùng `LessonShell` thay cho `PageHeader` và `BottomBar`: cột cao đúng `100dvh`, vùng nội dung tự cuộn, khu trả lời nằm trong dòng chảy ở chân, cao tối đa 65dvh rồi tự cuộn. Khu chân vì thế không bao giờ che nội dung.
+- **Màu nhấn** được dùng thêm cho nét vòng tiến độ, vòng nhịp, vòng hôm nay và viền bong bóng đang đọc. Vẫn không tô khối lớn, và mỗi màn tối đa một nút màu nhấn.
+- **Bong bóng chat:** của người kia nền `bg-card` viền mảnh, bên trái; của bạn nền `primary-soft`, bên phải. Hàng nút "Nghĩa" và loa cao 40px nằm trong bong bóng.
+- **Câu đáp:** câu sai đã chọn tô `negative-soft` và hiện lý do ngay trong khung của nó, dưới câu.
+- **Ghép câu:** câu nằm trên dòng kẻ vở. Mảnh đã dùng để lại ô trống viền đứt đúng cỡ, khay không dồn lại. Mảnh cao từ 44px.
+- **Icon tình huống** (`IconTile`) dùng `avatar-tone` với 8 góc màu ở mục 2.3. **Minh họa** là SVG trong code, dùng biến màu của theme, `aria-hidden`.
+- **Chuyển động** phản hồi và ăn mừng được dài tới 900ms, theo bảng dưới (`src/modules/english/motion.css`). Đổi thẻ không quá 320ms; lật thẻ 420ms là ngoại lệ. Không hiệu ứng nào bắt người học chờ.
+
+| Lớp | Khi nào | Thời lượng | Giảm chuyển động |
+|---|---|---|---|
+| `en-card-in` | Thẻ mới | 260ms | hiện ngay |
+| `en-rise` | Khối vào trang, so le 40ms, tối đa 6 khối | 240ms | hiện ngay, không chờ |
+| `en-bubble` | Bong bóng chat mới | 220ms | hiện ngay |
+| `en-typing` | Ba chấm trước câu của người kia | JS giữ 400ms, chạm để bỏ qua | không hiện ba chấm |
+| `en-pop`, `en-shake` | Chọn đúng, chọn sai | 280ms, 300ms | chỉ đổi màu và icon |
+| `en-ripple` | Đang đọc | 900ms, lặp khi còn đọc | ẩn, còn viền màu nhấn |
+| `en-tile` | Mảnh vào câu | 180ms | hiện ngay |
+| `en-flip` | Lật thẻ | 420ms | đổi mặt ngay |
+| `en-ring` | Vòng kết quả | 700ms | hiện sẵn |
+| `en-bit` | Giấy vụn, 18 mảnh, một lần | 900ms | ẩn |
+| `en-pulse` | Bài nên học tiếp | 1,4s, đúng 3 lần | ẩn |
 
 ## 9. Câu chữ (microcopy)
 

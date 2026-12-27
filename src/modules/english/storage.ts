@@ -55,7 +55,7 @@ function readEntry(raw: unknown): Progress | null {
   return { status: 'learning', box, due, since: raw.since }
 }
 
-function readProgress(raw: unknown): ProgressMap {
+export function readProgress(raw: unknown): ProgressMap {
   if (!isRecord(raw)) return {}
   return Object.fromEntries(
     Object.entries(raw).flatMap(([id, value]) => {

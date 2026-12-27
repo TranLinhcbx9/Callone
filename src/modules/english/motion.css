@@ -1,0 +1,223 @@
+/*
+ * Chuyển động của module Học tiếng Anh. Bảng thời lượng: docs/design/ui-spec.md mục 8.11.
+ *
+ * - Mọi hoạt ảnh nằm trong khối no-preference. globals.css chỉ rút thời lượng chứ không xóa animation-delay,
+ *   nên để ngoài thì người bật "giảm chuyển động" vẫn phải chờ khối hiện ra.
+ * - Chỉ đổi transform và opacity (trừ nét vòng tròn). Chỉ dùng fill "backwards": hết hoạt ảnh thì phần tử về đúng
+ *   kiểu thường, không giữ transform lại.
+ * - Không JS nào được chờ animationend. Độ trễ do JS giữ thì hỏi useReducedMotion().
+ * - Nằm trong layer components để lớp Tailwind đặt cạnh luôn thắng.
+ */
+@layer components {
+  /* Vòng nhịp quanh nút: lúc nghỉ trong suốt. Phần tử mang lớp phải có position (relative là đủ) và bo góc của nó. */
+  .en-ripple::before,
+  .en-ripple::after,
+  .en-pulse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--primary);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .en-bit {
+    opacity: 0;
+  }
+
+  /*
+   * Thẻ lật: .en-flip-scene > .en-flip[data-flipped] > .en-flip-front + .en-flip-back.
+   * Hai mặt chồng trong cùng một ô lưới nên thẻ cao theo mặt dài hơn. Không đặt overflow: hidden lên .en-flip:
+   * Safari vẽ sai phần tử preserve-3d bị cắt. Mặt khuất do nơi dùng tự gắn inert và aria-hidden.
+   */
+  .en-flip-scene {
+    perspective: 75rem;
+  }
+
+  .en-flip {
+    display: grid;
+    transform-style: preserve-3d;
+  }
+
+  .en-flip[data-flipped='true'] {
+    transform: rotateY(180deg);
+  }
+
+  .en-flip-front,
+  .en-flip-back {
+    grid-area: 1 / 1;
+    min-width: 0;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
+  .en-flip-back {
+    transform: rotateY(180deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .en-card-in {
+      animation: en-card-in 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    /* So le theo --i, dừng ở khối thứ 6 để trang dài không vào chậm dần. */
+    .en-rise {
+      animation: en-rise 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(min(var(--i, 0), 5) * 40ms);
+    }
+
+    .en-bubble {
+      animation: en-bubble 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    /* Đặt lên khung, mỗi con trực tiếp là một chấm. */
+    .en-typing > * {
+      animation: en-typing 800ms ease-in-out infinite;
+    }
+
+    .en-typing > :nth-child(2) {
+      animation-delay: 120ms;
+    }
+
+    .en-typing > :nth-child(3) {
+      animation-delay: 240ms;
+    }
+
+    .en-tile {
+      animation: en-tile 180ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    .en-pop {
+      animation: en-pop 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .en-shake {
+      animation: en-shake 300ms ease-in-out;
+    }
+
+    .en-ripple::before,
+    .en-ripple::after {
+      animation: en-ripple 900ms ease-out infinite;
+    }
+
+    .en-ripple::after {
+      animation-delay: 300ms;
+    }
+
+    .en-pulse::after {
+      animation: en-pulse 1400ms ease-out 3;
+    }
+
+    .en-flip {
+      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* --en-ring-length: chu vi vòng tròn. */
+    .en-ring {
+      animation: en-ring 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      transition: stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* --x, --y: nơi mảnh bay tới. --r: góc xoay. */
+    .en-bit {
+      animation: en-bit 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+}
+
+@keyframes en-card-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes en-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes en-bubble {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+@keyframes en-typing {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes en-tile {
+  from {
+    transform: scale(0.9);
+  }
+}
+
+@keyframes en-pop {
+  40% {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes en-shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes en-ripple {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+@keyframes en-pulse {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes en-ring {
+  from {
+    stroke-dashoffset: var(--en-ring-length);
+  }
+}
+
+@keyframes en-bit {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(0.6);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1);
+  }
+}
