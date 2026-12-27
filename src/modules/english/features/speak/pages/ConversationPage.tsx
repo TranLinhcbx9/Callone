@@ -14,7 +14,7 @@ import { ProblemFooter } from '@/modules/english/features/speak/components/Probl
 import { ReviewList } from '@/modules/english/features/speak/components/ReviewList'
 import { TurnHistory } from '@/modules/english/features/speak/components/TurnHistory'
 import { ANSWERS } from '@/modules/english/features/speak/content'
-import { setAutoEnd, setStepwise, speakSlice } from '@/modules/english/features/speak/data/speak'
+import { setAutoEnd, setHearing, setStepwise, speakSlice } from '@/modules/english/features/speak/data/speak'
 import { durationMs, playlistOf, type PlayItem } from '@/modules/english/features/speak/domain/playlist'
 import { normalizePeak, trimSilence, type Take } from '@/modules/english/features/speak/domain/samples'
 import { useCapture } from '@/modules/english/features/speak/hooks/useCapture'
@@ -22,6 +22,8 @@ import { useConversation } from '@/modules/english/features/speak/hooks/useConve
 import { usePageHidden } from '@/modules/english/features/speak/hooks/usePageHidden'
 import { usePlayer, type PlayUnit } from '@/modules/english/features/speak/hooks/usePlayer'
 import { UnknownLesson } from '@/modules/english/features/speak/pages/UnknownLesson'
+import { createTranscriber, hearingMode, type Transcriber } from '@/modules/english/features/speak/recognition/transcriber'
+import { judgeHeard } from '@/modules/english/features/speak/recognition/verdict'
 import { speakPaths } from '@/modules/english/features/speak/paths'
 import { useSlice } from '@/modules/english/hooks/useSlice'
 import { PARTNER_PITCH, useSpeech } from '@/modules/english/hooks/useSpeech'
@@ -77,6 +79,26 @@ function Conversation({ situation }: { situation: Situation }) {
   const doneRef = useRef<HTMLButtonElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
+  const [hearing] = useState(hearingMode)
+  const transcriber = useRef<Transcriber | null>(null)
+  const latestSaid = useRef(() => {})
+  /** Lần nói mới nhất của từng lượt: chữ về muộn của lần cũ thì bỏ. */
+  const spokenRuns = useRef<Record<number, number>>({})
+
+  /** Gọi trước khi đổi trạng thái, để effect không hủy lượt nghe đang chờ kết quả. */
+  const takeHeard = (at: number) => {
+    const heard = transcriber.current
+    transcriber.current = null
+    const run = (spokenRuns.current[at] ?? 0) + 1
+    spokenRuns.current[at] = run
+    void heard?.finish().then((texts) => {
+      const text = texts[0]
+      if (!text || spokenRuns.current[at] !== run) return
+      const result = judgeHeard(texts, answers[at]!)
+      setChecks((all) => (all[at]?.text ? all : { ...all, [at]: { open: true, text, result, heard: true } }))
+    })
+  }
+
   const capture = useCapture({
     recorder,
     autoEnd: data.autoEnd,
@@ -87,6 +109,7 @@ function Conversation({ situation }: { situation: Situation }) {
         return
       }
       const at = turn
+      takeHeard(at)
       const { prev, next } = send({ type: 'recorded', attempt: captureAttempt.current })
       if (next === prev) return
       const kept = normalizePeak(trimSilence(take))
@@ -103,6 +126,23 @@ function Conversation({ situation }: { situation: Situation }) {
     onLost: (reason) => send({ type: 'lost', attempt: captureAttempt.current, reason }),
   })
   const { start: startCapture, abort: abortCapture } = capture
+
+  // Nghe ra chữ chỉ chạy trong lúc người học nói; đổi trạng thái hay rời trang là tắt.
+  const listening = data.hearing && kind === 'recording' && (hearing === 'both' || (hearing === 'alone' && !withMic))
+  useEffect(() => {
+    if (!listening) return
+    const mine = createTranscriber({
+      continuous: withMic,
+      // Không ghi âm thì chính trình duyệt báo lúc nói xong.
+      onStopped: withMic ? undefined : () => latestSaid.current(),
+    })
+    transcriber.current = mine
+    return () => {
+      if (transcriber.current !== mine) return
+      transcriber.current = null
+      mine.abort()
+    }
+  }, [listening, withMic, attempt])
 
   // Micro mở theo trạng thái: rời opening/recording (hoặc gỡ trang) là đóng, trước mọi effect phát tiếng.
   const wantsMic = withMic && (kind === 'opening' || kind === 'recording')
@@ -227,6 +267,17 @@ function Conversation({ situation }: { situation: Situation }) {
     send({ type: 'noMic', stepwise: data.stepwise })
   }
 
+  /** Nói xong ở chế độ không ghi âm. */
+  const said = () => {
+    const at = turn
+    takeHeard(at)
+    setChecks(({ [at]: _old, ...rest }) => rest)
+    send({ type: 'recorded', attempt })
+  }
+  useEffect(() => {
+    latestSaid.current = said
+  })
+
   const act = (type: 'retake' | 'previous' | 'replayPartner' | 'skip' | 'backToReview') => {
     abortCapture()
     stop()
@@ -239,6 +290,7 @@ function Conversation({ situation }: { situation: Situation }) {
     send({ type: 'restart' })
     setTakes(Array<Take | null>(total).fill(null))
     setChecks({})
+    for (const at of turns.keys()) spokenRuns.current[at] = (spokenRuns.current[at] ?? 0) + 1
     setCapped(new Set())
     setOpenVi(new Set())
     setModelTurn(null)
@@ -382,7 +434,7 @@ function Conversation({ situation }: { situation: Situation }) {
             model={modelTurn === turn ? current.reply.en : null}
             onDone={() => {
               if (withMic) capture.finish()
-              else send({ type: 'recorded', attempt })
+              else said()
             }}
             onReplay={!returnTo && current.partner ? () => act('replayPartner') : undefined}
             onRetake={() => act('retake')}
@@ -498,6 +550,9 @@ function Conversation({ situation }: { situation: Situation }) {
             onStepwise={setStepwise}
             autoEnd={data.autoEnd}
             onAutoEnd={setAutoEnd}
+            hearingMode={hearing}
+            hearing={data.hearing}
+            onHearing={setHearing}
           />
         )}
         {screen === 'chat' && (
@@ -508,6 +563,7 @@ function Conversation({ situation }: { situation: Situation }) {
             results={state.results}
             takes={takes}
             capped={capped}
+            checks={checks}
             flow={!state.stepwise}
             openVi={openVi}
             onToggleVi={toggleVi}

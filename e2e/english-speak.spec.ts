@@ -611,3 +611,45 @@ test.describe('mất mạng', () => {
     expect(await mic.live()).toBe(0)
   })
 })
+
+test('nghe ra chữ: tắt sẵn, đồng ý rồi mới chạy; nói khác câu mẫu mà đúng ý thì được báo đúng', async ({ page, isMobile }) => {
+  await fakeSpeech(page)
+  await fakeMic(page)
+  await page.addInitScript(() => {
+    const state = { started: 0 }
+    class Recognizer {
+      onresult: ((event: unknown) => void) | null = null
+      onend: (() => void) | null = null
+      start() {
+        state.started++
+        window.setTimeout(() => this.onresult?.({ results: [[{ transcript: 'could I get an iced coffee' }]] }), 100)
+      }
+      stop() {
+        window.setTimeout(() => this.onend?.(), 50)
+      }
+      abort() {
+        this.onend?.()
+      }
+    }
+    Object.assign(window, { SpeechRecognition: Recognizer, webkitSpeechRecognition: Recognizer, __hearing: state })
+  })
+  const started = () => page.evaluate(() => (window as unknown as { __hearing: { started: number } }).__hearing.started)
+
+  await page.goto('/english/speak/coffee')
+  const toggle = page.getByRole('checkbox', { name: 'Máy nghe ra chữ để so ý' })
+  await expect(toggle).not.toBeChecked()
+  await toggle.click()
+  // Mới bấm thì chỉ hiện lời giải thích, chưa bật.
+  await expect(page.getByText(/có thể gửi giọng nói của bạn/)).toBeVisible()
+  await expect(toggle).not.toBeChecked()
+  await button(page, 'Đồng ý, bật').click()
+  await expect(toggle).toBeChecked()
+  expect(await started()).toBe(0)
+
+  // Android không vừa ghi âm vừa nghe chữ được, nên thử ở chế độ không ghi âm.
+  await tap(page, button(page, isMobile ? 'Không ghi âm' : 'Bắt đầu nói chuyện'))
+  if (isMobile) await tap(page, button(page, 'Mình nói xong'))
+  await expect(chat(page).getByText('could I get an iced coffee')).toBeVisible({ timeout: 15_000 })
+  await expect(chat(page).getByText('Đúng ý', { exact: true })).toBeVisible()
+  expect(await started()).toBeGreaterThan(0)
+})

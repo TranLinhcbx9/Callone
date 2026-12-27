@@ -69,7 +69,7 @@ Test thuộc tính trong `domain/split.test.ts` có thể quá hạn 5 giây khi
 ### Bảo mật
 - Token nhóm là chìa khóa duy nhất vào nhóm. Không log, không gửi cho dịch vụ ngoài, không để nằm trong URL của request tới API (RPC luôn gọi bằng POST). Database chỉ lưu sha256.
 - Không nới `Referrer-Policy` và CSP trong `vercel.json`. Cần dịch vụ ngoài thì chỉ thêm đúng origin vào `connect-src`.
-- Đúng ba ngoại lệ đã được duyệt. Học tiếng Anh: `microphone=(self)` trong `Permissions-Policy` (Luyện nói; bản ghi âm không rời máy và không được lưu). Quán ăn: `frame-src https://www.google.com/maps/embed` (thẻ Google Maps, iframe không đặt `referrerpolicy`) và `geolocation=(self)` trong `Permissions-Policy` (nút "Mình đang ở đây").
+- Đúng ba ngoại lệ đã được duyệt. Học tiếng Anh: `microphone=(self)` trong `Permissions-Policy` (Luyện nói; bản ghi âm không rời máy và không được lưu; nhận giọng của trình duyệt phải tắt sẵn và chỉ bật khi người dùng đồng ý). Quán ăn: `frame-src https://www.google.com/maps/embed` (thẻ Google Maps, iframe không đặt `referrerpolicy`) và `geolocation=(self)` trong `Permissions-Policy` (nút "Mình đang ở đây").
 - Frontend chỉ dùng publishable key, không bao giờ secret key hay `service_role`.
 
 ### Database

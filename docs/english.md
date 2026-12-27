@@ -49,7 +49,7 @@ localStorage, tiền tố `callone:english:`, đọc ghi qua `storage.ts`.
 | `phrases` | `{ [id câu]: { status: 'learning', box, due, since } }`, cùng lịch với từ vựng |
 | `listen` | `{ missed: [id] }`: tối đa 60 câu nghe chưa ra, để hỏi lại ở lượt sau |
 | `dictation` | `{ mode, drafts, done }`: cách chép, bài chép dở theo cảnh, điểm lần đầu cao nhất |
-| `speak` | `{ done, again, stepwise, autoEnd }`: bài đã nói xong, câu cần luyện thêm, hai lựa chọn. Không lưu âm thanh |
+| `speak` | `{ done, again, stepwise, autoEnd, hearing }`: bài đã nói xong, câu cần luyện thêm, ba lựa chọn (`hearing`: đồng ý cho trình duyệt nghe ra chữ, tắt sẵn). Không lưu âm thanh |
 | `quick` | `{ timer, best, missed }`: có tính giờ không, kỷ lục 0 đến 10, tối đa 60 câu sai |
 
 Đổi hình dạng một khóa thì `storage.ts` phải đọc được cả dạng cũ: dữ liệu đang nằm trên máy người dùng, không có migration nào chạy giúp.
@@ -85,7 +85,7 @@ Phần này chưa thử được trên máy thật.
 - Safari trên iPhone (chưa cài ra màn hình chính) xóa dữ liệu sau 7 ngày không mở trang.
 - Trình duyệt từ chối ghi localStorage thì tiến độ mất khi tải lại, app không báo.
 - Kho từ và hội thoại do người làm soạn, chưa có người bản ngữ soát. Chưa có phiên âm.
-- Luyện nói ghi âm nhưng không lưu, không gửi đi, không chấm phát âm. Máy nói theo kịch bản, không hiểu lời người học.
+- Luyện nói ghi âm nhưng không lưu, không gửi đi, không chấm phát âm. Máy nói theo kịch bản. Nghe ra chữ là lựa chọn tắt sẵn, trình duyệt có thể gửi giọng nói ra ngoài.
 
 ## Test
 

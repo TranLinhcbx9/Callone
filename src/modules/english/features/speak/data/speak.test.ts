@@ -9,7 +9,7 @@ describe('readSpeak', () => {
   it('hỏng trường nào bỏ trường đó, id lạ vẫn giữ', () => {
     expect(
       readSpeak({ done: { coffee: '2026-12-27', x: 'hôm qua', y: 3 }, again: ['a', 2, '', 'b', 'a'], stepwise: 'yes' }),
-    ).toEqual({ done: { coffee: '2026-12-27' }, again: ['b', 'a'], stepwise: false, autoEnd: true })
+    ).toEqual({ done: { coffee: '2026-12-27' }, again: ['b', 'a'], stepwise: false, autoEnd: true, hearing: false })
     expect(readSpeak({ stepwise: true, autoEnd: false })).toMatchObject({ stepwise: true, autoEnd: false })
   })
 

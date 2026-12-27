@@ -1,7 +1,7 @@
 import { ChevronDownIcon } from 'lucide-react'
 import { useId, type FormEvent } from 'react'
 import '@/modules/english/motion.css'
-import { EMPTY_CHECK, type Check } from '@/modules/english/features/speak/components/checkState'
+import { EMPTY_CHECK, hearingWording, type Check } from '@/modules/english/features/speak/components/checkState'
 import type { TurnAnswers } from '@/modules/english/features/speak/content/types'
 import { judge, type Judgement } from '@/modules/english/features/speak/domain/meaning'
 import { cn } from '@/shared/lib/utils'
@@ -44,7 +44,7 @@ export function MeaningCheck({ answers, value = EMPTY_CHECK, onChange }: Meaning
         className="justify-between px-2"
         onClick={() => onChange({ ...value, open: !open })}
       >
-        Gõ câu bạn vừa nói để so ý
+        {hearingWording(value)}
         <ChevronDownIcon className={cn(open && 'rotate-180')} />
       </Button>
       {open && (

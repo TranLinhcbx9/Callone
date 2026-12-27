@@ -3,6 +3,7 @@ import { IconTile } from '@/modules/english/components/IconTile'
 import { SITUATION_ICONS } from '@/modules/english/components/situationIcons'
 import type { Situation } from '@/modules/english/content/types'
 import { TakeBubble } from '@/modules/english/features/speak/components/TakeBubble'
+import type { Check } from '@/modules/english/features/speak/components/checkState'
 import type { TurnAnswers } from '@/modules/english/features/speak/content/types'
 import type { TurnResult } from '@/modules/english/features/speak/domain/conversation'
 import type { Take } from '@/modules/english/features/speak/domain/samples'
@@ -15,6 +16,8 @@ export interface TurnHistoryProps {
   results: readonly (TurnResult | null)[]
   takes: readonly (Take | null)[]
   capped: ReadonlySet<number>
+  /** Chữ máy nghe được, nếu người học bật. */
+  checks: Readonly<Record<number, Check>>
   /** Nói liền mạch: dưới mỗi lượt đã xong có câu mẫu và hai cách nói khác. */
   flow: boolean
   openVi: ReadonlySet<string>
@@ -32,6 +35,7 @@ export function TurnHistory({
   results,
   takes,
   capped,
+  checks,
   flow,
   openVi,
   onToggleVi,
@@ -71,6 +75,7 @@ export function TurnHistory({
               {done && results[index] === 'skipped' && (
                 <p className="self-end text-small text-muted-foreground">Đã bỏ qua lượt</p>
               )}
+              {done && checks[index]?.heard && <HeardLine check={checks[index]} />}
               {done && flow && (
                 <div className="en-rise self-end text-right text-small text-muted-foreground">
                   <p>
@@ -88,6 +93,24 @@ export function TurnHistory({
           <ChatBubble side="them" line={closing} showVi={openVi.has('closing')} onToggleVi={() => onToggleVi('closing')} />
         )}
       </div>
+    </div>
+  )
+}
+
+const VERDICTS = {
+  match: { label: 'Đúng ý', tone: 'en-pop bg-positive-soft text-positive' },
+  unsure: { label: 'Chưa chắc', tone: 'bg-muted text-muted-foreground' },
+  no: { label: 'Có vẻ lệch ý', tone: 'bg-warning-soft text-warning' },
+} as const
+
+function HeardLine({ check }: { check: Check }) {
+  const verdict = check.result && VERDICTS[check.result.verdict]
+  return (
+    <div className="en-rise flex flex-wrap items-center justify-end gap-2 self-end text-right text-small">
+      <span>
+        Máy nghe: <span lang="en" className="font-medium">{check.text}</span>
+      </span>
+      {verdict && <span className={`rounded-full px-2.5 py-0.5 ${verdict.tone}`}>{verdict.label}</span>}
     </div>
   )
 }

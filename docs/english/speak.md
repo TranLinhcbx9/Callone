@@ -2,7 +2,7 @@
 
 Nói cả một cuộc hội thoại với máy bằng giọng của mình, rồi nghe lại. Dùng lại 12 bài của [Hội thoại](talk.md). Code ở `src/modules/english/features/speak/`. Thiết kế: [bản 3, mục 3](../superpowers/specs/2026-12-27-english-speaking-design.md).
 
-Máy nói theo kịch bản. Nó chỉ biết người học đã nói và đã dừng, **không nhận giọng, không hiểu lời, không chấm phát âm**.
+Máy nói theo kịch bản. Nó chỉ biết người học đã nói và đã dừng, **không hiểu lời, không chấm phát âm**. Bật "Máy nghe ra chữ để so ý" thì lời nói được trình duyệt đọc thành chữ rồi so với bộ ý (xem dưới).
 
 ## Luồng
 
@@ -132,5 +132,16 @@ Nếu mục 1 hoặc 2 hỏng nặng, `recorder.ts` có hai núm chỉnh không 
 
 ## Bước có thể làm sau (chủ app quyết)
 
-- **Nhận giọng** để máy tự đọc lời thành chữ rồi so ý: giọng nói có thể được gửi cho hãng làm trình duyệt. Bản hiện tại không đụng tới `SpeechRecognition`.
 - **Trò chuyện tự do:** cần dịch vụ AI, khóa, máy chủ, và gửi giọng hoặc chữ ra ngoài.
+
+## Nghe ra chữ (tắt sẵn)
+
+`recognition/`, chỗ duy nhất chạm `SpeechRecognition`. Chủ app duyệt ngày 27/12/2026 với điều kiện tắt sẵn và người dùng tự bật sau lời giải thích: **trình duyệt có thể gửi giọng nói cho hãng làm ra nó** (Google, Microsoft). CSP không chặn được vì chính trình duyệt gửi. Trình duyệt báo có sẵn bản nhận ngay trên máy thì app xin dùng bản đó.
+
+| Máy | Hoạt động |
+|---|---|
+| Chrome, Edge máy tính | Vừa ghi âm vừa nghe ra chữ |
+| Android | Chỉ một bên giữ được micro: nghe ra chữ khi chọn "Không ghi âm" |
+| iPhone, iPad | Ẩn lựa chọn này, vì Safari có lỗi khi nghe và nói xen kẽ |
+
+Không nghe ra chữ thì cuộc nói chuyện vẫn chạy như thường. Chữ nghe được chỉ nằm trong bộ nhớ. Chưa thử với giọng người thật.
