@@ -1,5 +1,6 @@
 import { listenRoutes } from '@/modules/english/features/listen/routes'
 import { phrasesRoutes } from '@/modules/english/features/phrases/routes'
+import { quickRoutes } from '@/modules/english/features/quick/routes'
 import { talkRoutes } from '@/modules/english/features/talk/routes'
 import type { RouteObject } from 'react-router'
 
@@ -18,4 +19,5 @@ export const englishRoutes: RouteObject[] = [
   ...talkRoutes,
   ...phrasesRoutes,
   ...listenRoutes,
+  ...quickRoutes,
 ]

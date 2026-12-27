@@ -561,6 +561,24 @@ Nghe câu nào?                  Nghe rồi ghép
 - Nút loa lớn có sóng âm hai bên, chạy khi máy đang đọc. Chấm xong thì thẻ của từng câu hiện nghĩa, chỗ khác nhau được tô, và nút nghe để so.
 - Kết quả có dải 10 dấu đúng sai. Máy không có giọng đọc thì trang chính ẩn dòng này.
 
+#### Phản xạ (`40-english-quick`)
+
+```
+Đang nghe                Đang đáp
+┌────────────────────┐ ┌────────────────────┐
+│ ✕  Phản xạ   4/10  │ │ ✕  Phản xạ   4/10  │
+│     ( sóng âm )    │ │ ▰▰▰▰▰▰▱▱▱  6 giây  │
+│                    │ │ ( Want to grab   ) │
+│                    │ │ ( lunch?   (loa) ) │
+├────────────────────┤ ├────────────────────┤
+│ Bạn đang bận       │ │ Bạn đang bận       │
+│ [    Hiện chữ    ] │ │ [ ba câu đáp     ] │
+└────────────────────┘ └────────────────────┘
+```
+
+- Đồng hồ chỉ chạy khi ba lựa chọn đã hiện, ba giây cuối đổi sang màu cảnh báo. Vạch giờ và số giây `aria-hidden`.
+- Biểu tượng giữa màn đổi theo bước: sóng âm, tia chớp, dấu kiểm, bóng đèn, đồng hồ. Đúng liền từ ba câu có nhãn "Liên tiếp n". Không tự nhảy câu.
+
 **Bổ sung chỉ cho module này**
 
 - **Màn bài học mới** dùng `LessonShell` thay cho `PageHeader` và `BottomBar`: cột cao đúng `100dvh`, vùng nội dung tự cuộn, khu trả lời nằm trong dòng chảy ở chân, cao tối đa 65dvh rồi tự cuộn. Khu chân vì thế không bao giờ che nội dung.

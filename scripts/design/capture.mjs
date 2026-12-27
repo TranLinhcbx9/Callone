@@ -129,6 +129,7 @@ const screens = [
   ['37-english-phrases', '/english/phrases', { storage: LEARNER }],
   ['38-english-phrase-tiles', '/english/phrases/review', { ...LIGHT, storage: { phrases: { 'coffee/can-i-have': learning(1, 0) } } }],
   ['39-english-listen', '/english/listen', { ...LIGHT }],
+  ['40-english-quick', '/english/quick', { ...LIGHT }],
 ]
 
 /** Ảnh so sánh font: cả trang, khổ máy tính và điện thoại. */
