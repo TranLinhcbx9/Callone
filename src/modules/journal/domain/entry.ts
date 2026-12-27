@@ -7,17 +7,22 @@ import { APP_TIME_ZONE, formatIsoDate, todayIsoDate } from '@/shared/lib/date'
 /** Thư mục gốc trên Drive. Bên trong là <năm>/Tháng <mm>/<dd-mm-yyyy>. */
 export const ROOT_FOLDER_NAME = 'Nhật ký'
 
-/** Đoạn đã gửi lên Docs mà chưa biết chắc Google đã nhận hay chưa. */
 export interface PendingBlock {
   /** Dòng giờ của đoạn: '21:30' hoặc 'Viết bù 29/12, 08:15'. */
   time: string
   text: string
 }
 
-/** Chữ đang viết cho một ngày, giữ trên máy. */
+/** Đoạn đã bấm Lưu trên máy, đang chờ lên Drive. */
+export interface QueuedBlock extends PendingBlock {
+  /** Đã gửi ít nhất một lần mà chưa biết chắc Google đã nhận hay chưa. */
+  sent: boolean
+}
+
+/** Phần của một ngày còn nằm trên máy: chữ đang gõ và các đoạn chờ lên Drive. */
 export interface Draft {
   text: string
-  attempt: PendingBlock | null
+  queue: QueuedBlock[]
 }
 
 export interface EntryLocation {
@@ -78,8 +83,9 @@ export function timeLabel(date: string, now: Date): string {
   return `Viết bù ${day}/${month}, ${time}`
 }
 
-export function hourOf(now: Date): number {
-  return Number(CLOCK.format(now).slice(0, 2))
+/** Giờ viết (0-23) đọc từ dòng giờ: '21:30' hay 'Viết bù 29/12, 08:15'. */
+export function hourOfLabel(time: string): number {
+  return Number(time.slice(-5, -3))
 }
 
 /** Google Docs tự bỏ các ký tự này khi chèn. Bỏ trước để vị trí tính theo độ dài chuỗi không bị lệch. */

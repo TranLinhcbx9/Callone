@@ -3,14 +3,14 @@
  * - session: access token của Google (sống khoảng 1 giờ), giờ hết hạn và email tài khoản.
  * - account: email lần kết nối gần nhất, gửi làm login_hint để Google khỏi hỏi chọn lại tài khoản.
  * - auth-request: mã state đang chờ Google trả về, để chỉ nhận phản hồi của chính lần bấm kết nối này.
- * - drafts: chữ đang viết theo ngày, chưa lưu lên Drive, kèm đoạn đã gửi mà chưa biết kết quả. Ghi ngay mỗi lần gõ,
- *   nên chuyển sang trang Google, tải lại trang hay mất mạng đều không mất chữ.
+ * - drafts: theo ngày, chữ đang gõ và các đoạn đã bấm Lưu đang chờ lên Drive. Ghi ngay mỗi lần gõ, nên chuyển sang
+ *   trang Google, tải lại trang hay mất mạng đều không mất chữ.
  * - files: id file Drive của từng ngày đã biết, phòng khi tìm kiếm của Drive chưa thấy file vừa tạo.
  *
  * Dữ liệu đọc ra được kiểm tra hình dạng, phần hỏng bị bỏ. Getter trả cùng một tham chiếu khi không đổi và có
  * subscribe, dùng được với useSyncExternalStore.
  */
-import type { Draft, PendingBlock } from '@/modules/journal/domain/entry'
+import type { Draft, PendingBlock, QueuedBlock } from '@/modules/journal/domain/entry'
 import { isIsoDate } from '@/shared/lib/date'
 import { createModuleStorage, type ModuleStorage } from '@/shared/lib/storage'
 
@@ -62,12 +62,27 @@ function readBlock(raw: unknown): PendingBlock | null {
   return typeof time === 'string' && typeof text === 'string' ? { time, text } : null
 }
 
+function readQueue(raw: unknown): QueuedBlock[] {
+  if (!Array.isArray(raw)) return []
+  return raw.flatMap((item: unknown) => {
+    const block = readBlock(item)
+    return block ? [{ ...block, sent: isRecord(item) && item.sent === true }] : []
+  })
+}
+
+function readDraft(raw: Record<string, unknown>, text: string): Draft {
+  // Nháp kiểu cũ nhớ đoạn đã gửi ở 'attempt'. Ô chưa đổi thì đó chính là một đoạn đang chờ.
+  const attempt = readBlock(raw.attempt)
+  if (attempt && attempt.text === text) return { text: '', queue: [{ ...attempt, sent: true }] }
+  return { text, queue: readQueue(raw.queue) }
+}
+
 function readDrafts(raw: unknown): Record<string, Draft> {
   const result: Record<string, Draft> = {}
   if (!isRecord(raw)) return result
   for (const [date, draft] of Object.entries(raw)) {
     if (!isIsoDate(date) || !isRecord(draft) || typeof draft.text !== 'string') continue
-    result[date] = { text: draft.text, attempt: readBlock(draft.attempt) }
+    result[date] = readDraft(draft, draft.text)
   }
   return result
 }
@@ -77,10 +92,10 @@ function readFileIds(raw: unknown): Record<string, string> {
   return Object.fromEntries(Object.entries(raw).filter((entry): entry is [string, string] => typeof entry[1] === 'string'))
 }
 
-/** Ngày có chữ đang viết dở. Nháp rỗng chỉ còn để nhớ đoạn đã gửi. */
+/** Ngày còn chữ đang viết dở hoặc còn đoạn chờ lên Drive. */
 function datesWithText(drafts: Record<string, Draft>): string[] {
   return Object.keys(drafts)
-    .filter((date) => drafts[date]?.text.trim() !== '')
+    .filter((date) => drafts[date]?.text.trim() !== '' || drafts[date].queue.length > 0)
     .sort()
 }
 

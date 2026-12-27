@@ -1,42 +1,59 @@
 import { describe, expect, it } from 'vitest'
-import { draftSaved, draftSending, draftTyped } from '@/modules/journal/domain/draft'
+import { draftKept, draftSending, draftSent, draftTakenBack, draftTyped } from '@/modules/journal/domain/draft'
 
-const attempt = { time: '07:45', text: 'Sáng nay' }
+const waiting = { time: '07:45', text: 'Sáng nay', sent: false }
+const later = { time: '12:10', text: 'Trưa', sent: false }
 
 describe('draftTyped', () => {
-  it('ô trống và chưa gửi gì thì bỏ nháp', () => {
-    expect(draftTyped({ text: 'a', attempt: null }, '')).toBeNull()
-    expect(draftTyped(null, 'a')).toEqual({ text: 'a', attempt: null })
+  it('ô trống và không có đoạn chờ thì bỏ nháp', () => {
+    expect(draftTyped({ text: 'a', queue: [] }, '')).toBeNull()
+    expect(draftTyped(null, 'a')).toEqual({ text: 'a', queue: [] })
   })
 
-  it('cắt hết chữ sau một lần gửi chưa rõ kết quả: vẫn nhớ đoạn đã gửi', () => {
-    expect(draftTyped({ text: 'Sáng nay', attempt }, '')).toEqual({ text: '', attempt })
-    expect(draftTyped({ text: '', attempt }, 'Sáng nay')).toEqual({ text: 'Sáng nay', attempt })
+  it('xóa hết chữ trong ô không đụng tới đoạn đang chờ', () => {
+    expect(draftTyped({ text: 'a', queue: [waiting] }, '')).toEqual({ text: '', queue: [waiting] })
   })
 })
 
-describe('draftSending', () => {
-  it('ô chưa đổi từ lúc bấm Lưu: giữ đúng chữ của đoạn đang gửi', () => {
-    expect(draftSending({ text: 'Sáng nay\n\n', attempt: null }, 'Sáng nay\n\n', attempt)).toEqual({ text: 'Sáng nay', attempt })
+describe('draftKept (bấm Lưu trên máy)', () => {
+  it('chốt chữ trong ô thành một đoạn chờ kèm giờ, ô trống lại', () => {
+    expect(draftKept({ text: '\nTrưa\n\n', queue: [waiting] }, '12:10')).toEqual({ text: '', queue: [waiting, later] })
   })
 
-  it('đã gõ thêm ở nơi khác trong lúc chờ: không đè lên chữ mới', () => {
-    expect(draftSending({ text: 'Sáng nay và nữa', attempt: null }, 'Sáng nay', attempt)).toEqual({
-      text: 'Sáng nay và nữa',
-      attempt,
+  it('ô chỉ có khoảng trắng thì không thêm đoạn nào', () => {
+    const current = { text: '  \n', queue: [] }
+    expect(draftKept(current, '12:10')).toBe(current)
+    expect(draftKept(null, '12:10')).toBeNull()
+  })
+})
+
+describe('draftTakenBack (sửa đoạn đang chờ)', () => {
+  it('đưa chữ về ô trống và bỏ đoạn khỏi hàng chờ', () => {
+    expect(draftTakenBack({ text: '', queue: [waiting, later] }, 0)).toEqual({ text: 'Sáng nay', queue: [later] })
+  })
+
+  it('ô đang có chữ thì giữ nguyên, để không đè mất', () => {
+    const current = { text: 'đang gõ', queue: [waiting] }
+    expect(draftTakenBack(current, 0)).toBe(current)
+  })
+
+  it('đoạn đã từng gửi thì không cho sửa: Drive có thể đã nhận', () => {
+    const current = { text: '', queue: [{ ...waiting, sent: true }] }
+    expect(draftTakenBack(current, 0)).toBe(current)
+  })
+})
+
+describe('đẩy lên Drive', () => {
+  it('trước khi gửi thì đánh dấu đoạn đầu hàng', () => {
+    expect(draftSending({ text: 'x', queue: [waiting, later] })).toEqual({
+      text: 'x',
+      queue: [{ ...waiting, sent: true }, later],
     })
   })
-})
 
-describe('draftSaved', () => {
-  it('ô còn đúng chữ đã lưu, hoặc đã trống: xóa nháp', () => {
-    expect(draftSaved({ text: 'Sáng nay', attempt }, 'Sáng nay')).toBeNull()
-    expect(draftSaved({ text: '', attempt }, 'Sáng nay')).toBeNull()
-    expect(draftSaved(null, 'Sáng nay')).toBeNull()
-  })
-
-  it('ô có chữ khác: giữ lại cùng đoạn đã gửi', () => {
-    const current = { text: 'Sáng nay, rồi trưa', attempt }
-    expect(draftSaved(current, 'Sáng nay')).toBe(current)
+  it('Drive nhận rồi thì bỏ đoạn đầu, giữ chữ đang gõ', () => {
+    expect(draftSent({ text: 'x', queue: [waiting, later] })).toEqual({ text: 'x', queue: [later] })
+    expect(draftSent({ text: 'x', queue: [waiting] })).toEqual({ text: 'x', queue: [] })
+    expect(draftSent({ text: '', queue: [waiting] })).toBeNull()
   })
 })

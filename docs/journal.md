@@ -1,6 +1,6 @@
 # Module Nhật ký
 
-Viết nhật ký ở `/journal`. Mỗi lần bấm Lưu, đoạn mới được nối vào Google Docs của ngày đó trong Drive của chính người đang đăng nhập. Callone không có server cho module này và không giữ bài viết nào.
+Viết nhật ký ở `/journal`. Bấm **Lưu** chỉ cất đoạn đang gõ (kèm giờ viết) trên máy. Bấm **Lưu vào Drive** thì các đoạn đang chờ của ngày đó được nối lần lượt vào Google Docs trong Drive của chính người đang đăng nhập. Không có đồng bộ tự động: chưa bấm thì bài chỉ nằm trên máy này, xóa dữ liệu trình duyệt là mất. Callone không có server cho module này và không giữ bài viết nào.
 
 ```
 Nhật ký/
@@ -56,7 +56,7 @@ Nếu bước 3 hỏng (hay gặp nhất là trên iPhone) thì cần đổi cá
 
 ## Giới hạn
 
-- Phiên Google sống khoảng 1 giờ. Hết phiên, bấm Lưu thì app đi qua Google rồi lưu tiếp.
+- Phiên Google sống khoảng 1 giờ. Hết phiên, bấm Lưu vào Drive thì app đi qua Google rồi lưu tiếp.
 - App chỉ viết thêm. Sửa chữ cũ, chèn ảnh: bấm "Mở trong Docs". Ảnh hiện trong app là `[ảnh]`.
 - App chỉ thấy file do nó tạo. File bạn tự tạo trong thư mục đó không hiện trong app.
 - Số chữ ghi kèm file chỉ đếm phần viết qua app.

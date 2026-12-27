@@ -21,6 +21,7 @@ test.afterEach(() => expect(problems).toEqual([]))
 const box = (page: Page) => page.getByRole('textbox', { name: 'Viết nhật ký' })
 const savedPage = (page: Page) => page.getByRole('region', { name: 'Đã lưu trên Drive' })
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const pending = (page: Page) => page.getByRole('region', { name: 'Trên máy, chưa lên Drive' })
 
 /** Kết nối bằng chính nút Lưu, rồi chờ tới khi bài nằm trên Drive. */
 async function connectAndSave(page: Page, text: string) {
@@ -74,27 +75,35 @@ test('Google đã nhận mà mất mạng: thử lưu lại không ghi hai lần
   await box(page).fill('Đoạn hai')
   await button(page, 'Lưu vào Drive').click()
   await expect(page.getByRole('alert')).toContainText('Chưa lưu được')
-  await expect(box(page)).toHaveValue('Đoạn hai')
+  await expect(pending(page)).toContainText('Đoạn hai')
 
   await button(page, 'Thử lưu lại').click()
-  await expect(box(page)).toHaveValue('')
+  await expect(pending(page)).toBeHidden()
   expect(lines(fake).filter((line) => line === 'Đoạn hai')).toHaveLength(1)
 })
 
-test('sửa đoạn đã tới nơi rồi lưu lại: app không tự nối, báo cho người viết', async ({ page }) => {
+test('bấm Lưu chỉ cất trên máy, sửa được, tới khi bấm "Lưu vào Drive" mới đẩy lên theo thứ tự', async ({ page }) => {
   const fake = await mockGoogle(page)
-  await connectAndSave(page, 'Đoạn một')
+  await connectAndSave(page, 'Đã ở Drive')
 
-  fake.faults.dropAppendResponse = true
-  await box(page).fill('Đoạn hai')
-  await button(page, 'Lưu vào Drive').click()
-  await expect(page.getByRole('alert')).toBeVisible()
+  await box(page).fill('Đoạn chờ một')
+  await button(page, 'Lưu').click()
+  await box(page).fill('Đoạn chờ hai, gõ sia')
+  await button(page, 'Lưu').click()
+  await expect(box(page)).toHaveValue('')
+  await page.reload()
+  await expect(pending(page)).toContainText('Đoạn chờ một')
+  expect(lines(fake)).not.toContain('Đoạn chờ một')
 
-  await box(page).fill('Đoạn thứ hai, viết lại')
+  await pending(page).getByRole('button', { name: /^Sửa đoạn/ }).last().click()
+  await expect(box(page)).toHaveValue('Đoạn chờ hai, gõ sia')
+  await box(page).fill('Đoạn chờ hai')
   await button(page, 'Lưu vào Drive').click()
-  await expect(page.getByText('Đoạn lúc nãy đã được lưu rồi')).toBeVisible()
-  await expect(box(page)).toHaveValue('Đoạn thứ hai, viết lại')
-  expect(lines(fake)).not.toContain('Đoạn thứ hai, viết lại')
+
+  await expect(pending(page)).toBeHidden()
+  await expect(savedPage(page)).toContainText('Đoạn chờ hai')
+  expect(lines(fake).filter((line) => line.startsWith('Đoạn chờ'))).toEqual(['Đoạn chờ một', 'Đoạn chờ hai'])
+  expect(documents(fake)).toHaveLength(1)
 })
 
 test('phiên hết hạn giữa chừng: chữ còn, kết nối lại thì lưu được', async ({ page }) => {
@@ -104,7 +113,7 @@ test('phiên hết hạn giữa chừng: chữ còn, kết nối lại thì lưu
   fake.expireSessions()
   await box(page).fill('Sau khi hết phiên')
   await button(page, 'Lưu vào Drive').click()
-  await expect(box(page)).toHaveValue('Sau khi hết phiên')
+  await expect(pending(page)).toContainText('Sau khi hết phiên')
 
   await button(page, 'Kết nối và lưu').click()
   await expect(savedPage(page)).toContainText('Sau khi hết phiên')
@@ -116,7 +125,7 @@ test('màn lịch: chuỗi ngày, ngày đã viết, bấm vào ngày để đ�
   const today = todayIsoDate()
   const past = [1, 2, 3].map((ago) => addDaysIso(today, -ago))
   for (const date of past) {
-    await saveEntry(fake.google, { date, text: `bài ngày ${date}`, attempt: null, now: new Date() }, () => {})
+    await saveEntry(fake.google, { date, block: { time: '07:45', text: `bài ngày ${date}`, sent: false } }, () => {})
   }
 
   await page.goto('/journal')

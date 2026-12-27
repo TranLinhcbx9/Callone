@@ -4,7 +4,7 @@ import {
   dateTitle,
   entryLocation,
   formatMonth,
-  hourOf,
+  hourOfLabel,
   isMonth,
   monthOf,
   sanitizeText,
@@ -45,11 +45,16 @@ describe('giờ và ngày', () => {
   it('giờ theo Việt Nam, kể cả khi giờ UTC còn là hôm trước', () => {
     const now = new Date('2026-12-26T17:05:00Z')
     expect(timeLabel('2026-12-27', now)).toBe('00:05')
-    expect(hourOf(now)).toBe(0)
   })
 
   it('viết cho ngày cũ thì ghi rõ ngày và giờ viết', () => {
     expect(timeLabel('2026-12-25', new Date('2026-12-29T01:15:00Z'))).toBe('Viết bù 29/12, 08:15')
+  })
+})
+
+describe('hourOfLabel', () => {
+  it('lấy giờ viết từ dòng giờ, kể cả dòng viết bù', () => {
+    expect([hourOfLabel('00:05'), hourOfLabel('Viết bù 29/12, 08:15')]).toEqual([0, 8])
   })
 })
 

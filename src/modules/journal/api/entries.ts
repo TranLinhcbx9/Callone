@@ -12,11 +12,10 @@ import {
   countWords,
   dateTitle,
   entryLocation,
-  hourOf,
+  hourOfLabel,
   ROOT_FOLDER_NAME,
-  sanitizeText,
-  timeLabel,
   type PendingBlock,
+  type QueuedBlock,
 } from '@/modules/journal/domain/entry'
 import { isIsoDate } from '@/shared/lib/date'
 
@@ -48,16 +47,7 @@ export interface EntrySummary {
 
 export interface SaveInput {
   date: string
-  text: string
-  /** Đoạn đã gửi ở lần lưu trước mà chưa biết kết quả. */
-  attempt: PendingBlock | null
-  now: Date
-}
-
-export interface SaveResult {
-  /** already-saved: lần trước thật ra đã tới. needs-trim: đã tới, nhưng người viết sửa đoạn đó nên không tự nối. */
-  status: 'saved' | 'already-saved' | 'needs-trim'
-  entry: DayEntry
+  block: QueuedBlock
 }
 
 const MAX_HOURS = 30
@@ -112,9 +102,9 @@ function parseHours(value: string | undefined): number[] {
 }
 
 /** Số chữ và giờ viết ghi kèm file, để thống kê sau này không phải đọc lại từng file. */
-async function recordStats(drive: Drive, file: DriveFile, added: string, now: Date): Promise<void> {
-  const words = (Number(file.appProperties?.calloneWords) || 0) + countWords(added)
-  const hours = [...parseHours(file.appProperties?.calloneHours), hourOf(now)].slice(-MAX_HOURS)
+async function recordStats(drive: Drive, file: DriveFile, { time, text }: PendingBlock): Promise<void> {
+  const words = (Number(file.appProperties?.calloneWords) || 0) + countWords(text)
+  const hours = [...parseHours(file.appProperties?.calloneHours), hourOfLabel(time)].slice(-MAX_HOURS)
   try {
     await drive.updateProperties(file.id, { calloneWords: String(words), calloneHours: hours.join(',') })
   } catch {
@@ -123,17 +113,17 @@ async function recordStats(drive: Drive, file: DriveFile, added: string, now: Da
 }
 
 /**
- * Nối chữ đang viết vào file của ngày, tạo thư mục và file nếu chưa có.
- * `onSending` được gọi ngay trước khi gửi, để nhớ đoạn đó lại: mất mạng thì không biết Google đã nhận hay chưa,
- * lần sau tìm đoạn này trong file để không ghi hai lần.
+ * Nối một đoạn đang chờ vào file của ngày, tạo thư mục và file nếu chưa có.
+ * `onSending` được gọi ngay trước khi gửi, để đánh dấu đoạn đó đã gửi: mất mạng thì không biết Google đã nhận hay
+ * chưa, lần sau tìm đoạn này trong file để không ghi hai lần. Chỉ tìm với đoạn đã từng gửi, vì người viết có thể cố
+ * ý lưu hai đoạn giống hệt nhau.
  */
 export async function saveEntry(
   { drive, docs }: Google,
-  { date, text, attempt, now }: SaveInput,
-  onSending: (block: PendingBlock) => void,
+  { date, block }: SaveInput,
+  onSending: () => void,
   known?: KnownFiles,
-): Promise<SaveResult> {
-  const content = sanitizeText(text)
+): Promise<DayEntry> {
   let file = await findEntry(drive, date, known)
   if (!file) {
     const folderId = await findOrCreateMonthFolder(drive, date)
@@ -144,24 +134,14 @@ export async function saveEntry(
   known?.set(date, file.id)
   const doc = await docs.read(file.id)
   const entry = toEntry(file, doc, date)
+  if (block.sent && containsBlock(doc.paragraphs, block)) return entry
 
-  let added = content
-  let time = timeLabel(date, now)
-  if (attempt && containsBlock(doc.paragraphs, attempt)) {
-    if (content === attempt.text) return { status: 'already-saved', entry }
-    // Chỉ tự nối khi phần cũ còn nguyên và phần mới bắt đầu sau một khoảng trắng.
-    const rest = content.startsWith(attempt.text) ? content.slice(attempt.text.length) : ''
-    if (!/^\s/.test(rest)) return { status: 'needs-trim', entry }
-    added = sanitizeText(rest.trimStart())
-  } else if (attempt && content === attempt.text) {
-    time = attempt.time
-  }
-
-  onSending({ time, text: added })
-  const requests = appendRequests({ title: dateTitle(date), time, text: added, endIndex: doc.endIndex })
+  const { time, text } = block
+  onSending()
+  const requests = appendRequests({ title: dateTitle(date), time, text, endIndex: doc.endIndex })
   await docs.append(file.id, requests, doc.revisionId)
-  await recordStats(drive, file, added, now)
-  return { status: 'saved', entry: { ...entry, blocks: [...entry.blocks, { time, text: added }] } }
+  await recordStats(drive, file, block)
+  return { ...entry, blocks: [...entry.blocks, { time, text }] }
 }
 
 /** Mọi ngày đã có nhật ký, cũ nhất trước. */

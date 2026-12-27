@@ -1,22 +1,41 @@
 /**
- * Bản nháp của một ngày đổi thế nào khi gõ và khi lưu. Tách riêng để không bước nào làm mất chữ hay quên đoạn đã
- * gửi.
+ * Bản nháp của một ngày đổi thế nào khi gõ, khi Lưu trên máy và khi đẩy lên Drive. Tách riêng để không bước nào làm
+ * mất chữ hay quên đoạn đã gửi.
  */
-import type { Draft, PendingBlock } from '@/modules/journal/domain/entry'
+import { sanitizeText, type Draft } from '@/modules/journal/domain/entry'
 
-/** Sau một lần gõ. Ô trống vẫn giữ đoạn đã gửi, để cắt rồi dán lại không thành ghi hai lần. */
+/** Bỏ nháp khi chẳng còn gì để giữ. */
+const orNull = (draft: Draft): Draft | null => (draft.text.trim() === '' && draft.queue.length === 0 ? null : draft)
+
+/** Sau một lần gõ. */
 export function draftTyped(current: Draft | null, text: string): Draft | null {
-  const attempt = current?.attempt ?? null
-  return text === '' && !attempt ? null : { text, attempt }
+  const queue = current?.queue ?? []
+  return text === '' && queue.length === 0 ? null : { text, queue }
 }
 
-/** Ngay trước khi gửi: nhớ đoạn đó. Ô đã khác lúc bấm Lưu (gõ ở cửa sổ khác) thì giữ chữ mới. */
-export function draftSending(current: Draft | null, pressed: string, block: PendingBlock): Draft {
-  const text = current?.text === pressed ? block.text : (current?.text ?? '')
-  return { text, attempt: block }
+/** Bấm Lưu: chốt chữ trong ô thành một đoạn chờ lên Drive, kèm giờ viết. */
+export function draftKept(current: Draft | null, time: string): Draft | null {
+  const text = sanitizeText(current?.text ?? '')
+  if (!current || text === '') return current
+  return { text: '', queue: [...current.queue, { time, text, sent: false }] }
 }
 
-/** Sau khi Drive đã nhận. Ô còn chữ khác với chữ đã lưu thì giữ lại, không thì xóa nháp. */
-export function draftSaved(current: Draft | null, saved: string): Draft | null {
-  return current && current.text !== saved && current.text.trim() !== '' ? current : null
+/**
+ * Đưa một đoạn chờ về ô viết để sửa. Ô đang có chữ thì thôi. Đoạn đã từng gửi cũng thôi: Drive có thể đã nhận, sửa
+ * rồi gửi lại sẽ thành ghi hai lần.
+ */
+export function draftTakenBack(current: Draft | null, index: number): Draft | null {
+  const block = current?.queue[index]
+  if (!current || !block || block.sent || current.text.trim() !== '') return current
+  return { text: block.text, queue: current.queue.filter((_, at) => at !== index) }
+}
+
+/** Ngay trước khi gửi đoạn đầu hàng: nhớ là đã gửi. */
+export function draftSending(current: Draft): Draft {
+  return { ...current, queue: current.queue.map((block, at) => (at === 0 ? { ...block, sent: true } : block)) }
+}
+
+/** Sau khi Drive đã nhận đoạn đầu hàng. */
+export function draftSent(current: Draft): Draft | null {
+  return orNull({ text: current.text, queue: current.queue.slice(1) })
 }

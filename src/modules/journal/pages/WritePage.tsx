@@ -1,13 +1,14 @@
-import { CheckIcon, CloudUploadIcon, FileQuestionIcon } from 'lucide-react'
+import { CheckIcon, CloudUploadIcon, FileQuestionIcon, SaveIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { getJournalErrorMessage } from '@/modules/journal/api/errors'
 import { ConnectCard } from '@/modules/journal/components/ConnectCard'
 import { DateNav } from '@/modules/journal/components/DateNav'
 import { JournalHeader } from '@/modules/journal/components/JournalHeader'
+import { PendingList } from '@/modules/journal/components/PendingList'
 import { SavedPage } from '@/modules/journal/components/SavedPage'
-import { draftTyped } from '@/modules/journal/domain/draft'
-import { useAccount, useConnect, useDay, useDisconnect, useSaveEntry } from '@/modules/journal/hooks/useEntries'
+import { draftTakenBack, draftTyped } from '@/modules/journal/domain/draft'
+import { keepDraft, useAccount, useConnect, useDay, useDisconnect, useSaveEntry } from '@/modules/journal/hooks/useEntries'
 import { useAuthDenied, useDraft, useSession } from '@/modules/journal/hooks/useJournalStore'
 import { useToday } from '@/modules/journal/hooks/useToday'
 import { journalPaths } from '@/modules/journal/paths'
@@ -88,12 +89,15 @@ function WriteScreen({ date, today, backHref, onGoToday }: WriteScreenProps) {
   const connect = useConnect()
   const authDenied = useAuthDenied()
   const text = draft?.text ?? ''
+  const queue = draft?.queue ?? []
+  const blank = text.trim() === ''
+  const nothingToSend = blank && queue.length === 0
   const { mutate, saving } = save
 
   // Bấm "Kết nối và lưu": đăng nhập xong quay về thì lưu luôn, không bắt bấm lần nữa.
   useEffect(() => {
     if (!connected || !journalStore.takeSaveRequest(date)) return
-    if (journalStore.getDraft(date)?.text.trim()) mutate()
+    if (journalStore.getDraft(date)) mutate()
   }, [connected, date, mutate])
 
   function submit() {
@@ -104,6 +108,16 @@ function WriteScreen({ date, today, backHref, onGoToday }: WriteScreenProps) {
 
   function write(value: string) {
     journalStore.setDraft(date, draftTyped(journalStore.getDraft(date), value))
+    if (save.isError) save.reset()
+  }
+
+  function keep() {
+    keepDraft(date)
+    if (save.isError) save.reset()
+  }
+
+  function edit(index: number) {
+    journalStore.setDraft(date, draftTakenBack(journalStore.getDraft(date), index))
     if (save.isError) save.reset()
   }
 
@@ -160,11 +174,12 @@ function WriteScreen({ date, today, backHref, onGoToday }: WriteScreenProps) {
         )}
 
         {save.isError && (
-          <Notice tone="danger">Chưa lưu được. {getJournalErrorMessage(save.error)} Chữ của bạn vẫn còn trong ô.</Notice>
+          <Notice tone="danger">
+            Chưa lưu được lên Drive. {getJournalErrorMessage(save.error)} Bài của bạn vẫn còn trên máy.
+          </Notice>
         )}
-        {save.data?.status === 'needs-trim' && (
-          <Notice tone="warning">Đoạn lúc nãy đã được lưu rồi. Bỏ phần trùng trong ô (nếu có) rồi bấm Lưu.</Notice>
-        )}
+
+        {queue.length > 0 && <PendingList queue={queue} canEdit={blank && !saving} onEdit={edit} />}
 
         <div>
           <Textarea
@@ -185,7 +200,11 @@ function WriteScreen({ date, today, backHref, onGoToday }: WriteScreenProps) {
       </PageBody>
 
       <BottomBar>
-        <Button size="lg" className="w-full" disabled={!configured || saving || text.trim() === ''} onClick={submit}>
+        <Button size="lg" variant="outline" disabled={saving || blank} onClick={keep}>
+          <SaveIcon />
+          Lưu
+        </Button>
+        <Button size="lg" className="flex-1" disabled={!configured || saving || nothingToSend} onClick={submit}>
           {saving ? <Spinner /> : <CloudUploadIcon />}
           {saving ? 'Đang lưu…' : !connected ? 'Kết nối và lưu' : save.isError ? 'Thử lưu lại' : 'Lưu vào Drive'}
         </Button>

@@ -2,6 +2,8 @@
 
 Ngày: 2026-12-26. Trạng thái: **đã duyệt** ngày 2026-12-27 (kèm màn lịch và chuỗi ngày, màn viết theo phương án A).
 
+**Sửa ngày 2026-12-27:** thêm nút **Lưu** chỉ cất trên máy. Mỗi lần bấm thành một đoạn chờ kèm giờ viết, sửa được tới khi đã gửi lên; **Lưu vào Drive** đẩy các đoạn chờ của ngày đó. Phần này thay cho cách xử lý "không ghi trùng" ở mục 3.2: đoạn đã gửi không sửa được nữa, gửi lại thì bỏ qua nếu đã có trong file.
+
 ## 1. Để làm gì
 
 Viết nhật ký mỗi ngày, chủ yếu trên điện thoại bằng bản Callone đã cài ra màn hình chính (PWA), và giữ lâu dài trong Google Drive của chính mình, đọc được cả khi không còn dùng app. Đây là module thứ hai của Callone, cạnh Chia tiền.
