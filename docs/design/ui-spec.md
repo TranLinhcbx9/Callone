@@ -579,6 +579,22 @@ Nghe câu nào?                  Nghe rồi ghép
 - Đồng hồ chỉ chạy khi ba lựa chọn đã hiện, ba giây cuối đổi sang màu cảnh báo. Vạch giờ và số giây `aria-hidden`.
 - Biểu tượng giữa màn đổi theo bước: sóng âm, tia chớp, dấu kiểm, bóng đèn, đồng hồ. Đúng liền từ ba câu có nhãn "Liên tiếp n". Không tự nhảy câu.
 
+#### Nghe chép (`43-english-dictation`, `44-english-dictation-scene`)
+
+```
+Cả đoạn, lần đầu                  Cả đoạn, sửa từng câu
+┌──────────────────────────────┐ ┌──────────────────────────────┐
+│ ✕  Cái cây của Nora          │ │ 61% · 9 từ thiếu, 4 gần đúng │
+│ [▷ Cả cảnh]          [Chậm]  │ │ N ✓ Sam, I'm home! How is …  │
+│ [‹]  [▷ Nghe lại câu 3]  [›] │ │ S (▷) it's great I gave it   │
+│ │ Sam I'm home how is my   │ │ │   [____] every [days~]       │
+│ [         Chấm bài         ] │ │ [         Chấm lại         ] │
+└──────────────────────────────┘ └──────────────────────────────┘
+```
+
+- Màn đang gõ không có khu chân, vì `100dvh` không co theo bàn phím iPhone: nút nghe, ô chữ và nút chấm nằm liền nhau.
+- Đúng, gần đúng, sai phân biệt bằng cả màu lẫn dấu (gạch dưới lượn, gạch ngang, ô trống).
+
 **Bổ sung chỉ cho module này**
 
 - **Màn bài học mới** dùng `LessonShell` thay cho `PageHeader` và `BottomBar`: cột cao đúng `100dvh`, vùng nội dung tự cuộn, khu trả lời nằm trong dòng chảy ở chân, cao tối đa 65dvh rồi tự cuộn. Khu chân vì thế không bao giờ che nội dung.

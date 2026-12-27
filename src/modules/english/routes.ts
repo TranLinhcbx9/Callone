@@ -1,3 +1,4 @@
+import { dictationRoutes } from '@/modules/english/features/dictation/routes'
 import { listenRoutes } from '@/modules/english/features/listen/routes'
 import { phrasesRoutes } from '@/modules/english/features/phrases/routes'
 import { quickRoutes } from '@/modules/english/features/quick/routes'
@@ -19,5 +20,6 @@ export const englishRoutes: RouteObject[] = [
   ...talkRoutes,
   ...phrasesRoutes,
   ...listenRoutes,
+  ...dictationRoutes,
   ...quickRoutes,
 ]
