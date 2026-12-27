@@ -164,3 +164,49 @@ values
   ('b1000000-0000-4000-8000-000000000202', 'b1000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000101', 48334),
   ('b1000000-0000-4000-8000-000000000202', 'b1000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000102', 48333),
   ('b1000000-0000-4000-8000-000000000202', 'b1000000-0000-4000-8000-000000000001', 'b1000000-0000-4000-8000-000000000103', 48333);
+
+-- ===========================================================================
+-- Module Quán ăn (places). Hợp đồng: docs/contracts/places-api.md, mục 8.
+-- Token sửa demo công khai, không dùng cho dữ liệu thật:
+--   Ăn gì ở Huế : quan-an-demo-token-2026a
+-- Token xem tính từ token sửa như pl_create_list, lấy trong snapshot (list.view_token).
+-- ===========================================================================
+
+-- Nâng giới hạn tạo danh sách vì cùng lý do với Chia tiền ở đầu file.
+insert into places.settings (key, value)
+values
+  ('create_limit_client', 1000000),
+  ('create_limit_global', 1000000);
+
+insert into places.lists (id, title, created_at, updated_at)
+values (
+  'c1000000-0000-4000-8000-000000000001',
+  'Ăn gì ở Huế',
+  timestamptz '2026-10-20 12:00:00+07',
+  timestamptz '2026-10-26 09:00:00+07'
+);
+
+insert into places.tokens (hash, list_id, kind, created_at)
+values
+  (places.hash_token('quan-an-demo-token-2026a'),
+   'c1000000-0000-4000-8000-000000000001', 'edit', timestamptz '2026-10-20 12:00:00+07'),
+  (places.hash_token(places.view_token('quan-an-demo-token-2026a', 1)),
+   'c1000000-0000-4000-8000-000000000001', 'view', timestamptz '2026-10-20 12:00:00+07');
+
+-- Một quán người xem thấy, một quán muốn thử và một quán đã ẩn.
+insert into places.places
+  (list_id, id, name, city, status, rating, dish, price_band, meal_times, tags, address, visited_month, note,
+   hidden, created_at, updated_at)
+values
+  ('c1000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000101',
+   'Bún bò cô Ba', 'Huế', 'eaten', 5, 'bò gân, chả cua', '30_60', '{morning}', '{bún phở}',
+   '1 Lê Lợi', '2026-03', 'Đi sớm, trưa là hết', false,
+   timestamptz '2026-10-21 08:00:00+07', timestamptz '2026-10-26 09:00:00+07'),
+  ('c1000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000102',
+   'Chè hẻm dì Tư', 'Huế', 'want', null, 'chè bột lọc heo quay', 'u30', '{afternoon,evening}', '{chè}',
+   null, null, 'Bạn giới thiệu', false,
+   timestamptz '2026-10-22 15:00:00+07', timestamptz '2026-10-22 15:00:00+07'),
+  ('c1000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000103',
+   'Cơm hến chú Năm', 'Huế', 'eaten', 3, 'cơm hến', 'u30', '{noon}', '{cơm}',
+   null, '2026-01', 'Ăn lại rồi mới giới thiệu', true,
+   timestamptz '2026-10-23 12:00:00+07', timestamptz '2026-10-23 12:00:00+07');

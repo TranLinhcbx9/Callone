@@ -95,12 +95,13 @@ Quy tắc khi đụng tới module Chia tiền:
 
 ## Security advisor: cảnh báo có chủ đích
 
-Supabase security advisor sẽ cảnh báo 12 hàm `public.bs_*` vì chúng là `SECURITY DEFINER` và `anon` gọi được (lint `anon_security_definer_function_executable`, kèm bản `authenticated_security_definer_function_executable` cho người đã đăng nhập). Đây là **chủ đích** của thiết kế:
+Supabase security advisor sẽ cảnh báo 12 hàm `public.bs_*` (Chia tiền) và 10 hàm `public.pl_*` (Quán ăn) vì chúng là `SECURITY DEFINER` và `anon` gọi được (lint `anon_security_definer_function_executable`, kèm bản `authenticated_security_definer_function_executable` cho người đã đăng nhập). Đây là **chủ đích** của thiết kế:
 
 - Không có đăng nhập, ai giữ token nhóm thì đọc và ghi được nhóm đó. Các hàm này là cửa duy nhất vào dữ liệu.
 - Bảng nằm trong schema `bill_split`, `anon` và `authenticated` không có USAGE trên schema, không có quyền nào trên bảng, RLS bật và không có policy. Đi đường bảng (ví dụ `GET /rest/v1/groups`) là không thể.
 - Mỗi hàm kiểm token (24 ký tự base64url, chỉ lưu sha256), giới hạn mọi truy vấn theo nhóm của token và trả cùng một lỗi `BS_GROUP_NOT_FOUND` cho mọi token không hợp lệ.
-- Test `01_bill_split_security` khẳng định tập hàm `anon` gọi được là đúng 12 hàm `bs_*`. Có hàm thứ 13 hay hàm nội bộ bị lộ thì test đỏ.
+- Quán ăn cùng mô hình: `pl_create_list`, `pl_get_list`, `pl_get_lists`, `pl_save_place`, `pl_delete_place`, `pl_set_map_card`, `pl_rename_list`, `pl_rotate_view`, `pl_rotate_edit`, `pl_delete_list`. Bảng ở schema `places`, `anon` và `authenticated` cũng không có quyền gì trên đó. Token sửa đọc và ghi, token xem chỉ đọc và bị lọc; token không dùng được, kể cả token xem gọi hàm ghi, đều trả `PL_LIST_NOT_FOUND` ([hợp đồng](contracts/places-api.md)).
+- Test `01_bill_split_security` khẳng định tập hàm `anon` gọi được là đúng 12 hàm `bs_*` và 10 hàm `pl_*`; `12_places_security` kiểm quyền của Quán ăn. Lộ thêm hàm nào thì test đỏ.
 
 Không cần "sửa" các cảnh báo này. Nếu thấy cảnh báo về hàm khác, bảng khác hay `function_search_path_mutable` thì đó mới là vấn đề thật.
 

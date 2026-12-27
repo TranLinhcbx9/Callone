@@ -300,7 +300,7 @@ Xóa nếu có. Trả snapshot.
 
 Viết bằng pgTAP trong `supabase/tests/database/`, chạy bằng `npm run db:test`. Mọi test chạy dưới vai trò `anon` khi kiểm quyền.
 
-- Tập hàm trong schema `public` mà `anon` gọi được đúng bằng 12 hàm `bs_*` ở mục 7. Không tên nào có hai chữ ký.
+- Tập hàm trong schema `public` mà `anon` gọi được đúng bằng 12 hàm `bs_*` ở mục 7 và 10 hàm `pl_*` của Quán ăn ([places-api.md](places-api.md) mục 7). Không tên nào có hai chữ ký.
 - `anon` và `authenticated` không có USAGE trên `bill_split`, không đọc hay ghi được bảng nào.
 - Mỗi mã lỗi ở mục 6 xuất hiện đúng tình huống, đúng SQLSTATE `PTxyz`.
 - Token nhóm A không đọc, sửa, xóa được thành viên, khoản chi, thanh toán của nhóm B khi truyền id của nhóm B.

@@ -85,6 +85,47 @@ export type Database = {
         Args: { p_name: string; p_token: string }
         Returns: Json
       }
+      pl_create_list: {
+        Args: { p_title: string; p_token: string }
+        Returns: Json
+      }
+      pl_delete_list: { Args: { p_token: string }; Returns: undefined }
+      pl_delete_place: {
+        Args: { p_place_id: string; p_token: string }
+        Returns: Json
+      }
+      pl_get_list: { Args: { p_token: string }; Returns: Json }
+      pl_get_lists: { Args: { p_tokens: string[] }; Returns: Json }
+      pl_rename_list: {
+        Args: { p_title: string; p_token: string }
+        Returns: Json
+      }
+      pl_rotate_edit: {
+        Args: { p_new_token: string; p_token: string }
+        Returns: Json
+      }
+      pl_rotate_view: {
+        Args: { p_expected_version: number; p_op_id: string; p_token: string }
+        Returns: Json
+      }
+      pl_save_place: {
+        Args: {
+          p_data: Json
+          p_expected_version?: number
+          p_place_id: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      pl_set_map_card: {
+        Args: {
+          p_expected_version: number
+          p_ok: boolean
+          p_place_id: string
+          p_token: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
