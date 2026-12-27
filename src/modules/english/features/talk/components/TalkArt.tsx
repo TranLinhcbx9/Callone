@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import '@/modules/english/motion.css'
 import { IconTile } from '@/modules/english/components/IconTile'
 import type { Situation } from '@/modules/english/content/types'
-import { SITUATION_ICONS } from '@/modules/english/features/talk/components/situationIcons'
+import { SITUATION_ICONS } from '@/modules/english/components/situationIcons'
 import { cn } from '@/shared/lib/utils'
 
 export interface TalkArtProps {

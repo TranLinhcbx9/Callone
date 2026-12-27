@@ -9,6 +9,7 @@ Thiết kế và lý do chọn: [bản 1, từ vựng](superpowers/specs/2026-12
 | Phần | Đường dẫn | Tài liệu |
 |---|---|---|
 | Hội thoại | `/english/talk` | [talk.md](english/talk.md) |
+| Mẫu câu | `/english/phrases` | [phrases.md](english/phrases.md) |
 
 Mỗi phần nằm trong `features/<tên>/`, không import chéo nhau. Phần dùng chung ở `content/`, `data/`, `components/`, `hooks/`. Các phần này không đụng mức nhớ của từ vựng. **Ngày học** là ngày làm xong một bài bất kỳ, kể cả hội thoại.
 
@@ -41,6 +42,7 @@ localStorage, tiền tố `callone:english:`, đọc ghi qua `storage.ts`.
 | `settings` | `newPerDay` (5, 10, 15, 20), `autoSpeak`, `disabledTopics` |
 | `days` | Những ngày đã làm xong một bài bất kỳ |
 | `talk` | `{ [id bài]: { done, best, total } }`: ngày xong gần nhất, số lượt đúng ngay cao nhất |
+| `phrases` | `{ [id câu]: { status: 'learning', box, due, since } }`, cùng lịch với từ vựng |
 
 Đổi hình dạng một khóa thì `storage.ts` phải đọc được cả dạng cũ: dữ liệu đang nằm trên máy người dùng, không có migration nào chạy giúp.
 

@@ -71,6 +71,7 @@ export const repeat: Situation = {
     {
       id: 'repeat/say-again',
       en: 'Sorry, could you say that again?',
+      orders: ['Could you say that again, sorry?'],
       vi: 'Xin lỗi, bạn nói lại được không?',
       cue: 'Bạn chưa nghe kịp câu vừa rồi',
       alt: ['Sorry, what was that?'],

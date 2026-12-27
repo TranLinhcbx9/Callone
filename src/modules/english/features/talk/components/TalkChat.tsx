@@ -3,7 +3,7 @@ import { useId, useLayoutEffect, useRef } from 'react'
 import { ChatBubble } from '@/modules/english/components/ChatBubble'
 import { IconTile } from '@/modules/english/components/IconTile'
 import type { Situation } from '@/modules/english/content/types'
-import { SITUATION_ICONS } from '@/modules/english/features/talk/components/situationIcons'
+import { SITUATION_ICONS } from '@/modules/english/components/situationIcons'
 import type { ChatItem } from '@/modules/english/features/talk/domain/talk'
 import { cn } from '@/shared/lib/utils'
 

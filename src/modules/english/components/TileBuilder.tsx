@@ -61,32 +61,37 @@ export function TileBuilder({ tiles, picked, end, result, onChange }: TileBuilde
           {sentence.length === 0 && (
             <p className="flex min-h-11 items-center px-1 text-small text-muted-foreground">Chạm từng từ để ghép câu</p>
           )}
-          {sentence.map((tile) => (
-            <button
-              key={tile.key}
-              type="button"
-              data-tile={`line-${tile.key}`}
-              aria-label={`Bỏ ${tile.text}`}
-              aria-disabled={locked || undefined}
-              onClick={() => remove(tile.key)}
-              className={cn(
-                TILE,
-                'en-tile',
-                result === null && 'border-transparent bg-primary-soft text-primary-soft-foreground hover:bg-primary-soft/70',
-                result === true && 'border-positive/40 bg-positive-soft text-positive',
-                result === false && 'border-negative/40 bg-negative-soft text-negative',
+          {sentence.map((tile, index) => (
+            // Mọi mảnh cùng một khung bọc: thêm mảnh mới thì mảnh trước không bị gắn lại và chạy lại hiệu ứng.
+            <span key={tile.key} className="inline-flex items-center gap-2">
+              <button
+                type="button"
+                data-tile={`line-${tile.key}`}
+                aria-label={`Bỏ ${tile.text}`}
+                aria-disabled={locked || undefined}
+                onClick={() => remove(tile.key)}
+                className={cn(
+                  TILE,
+                  'en-tile',
+                  result === null && 'border-transparent bg-primary-soft text-primary-soft-foreground hover:bg-primary-soft/70',
+                  result === true && 'border-positive/40 bg-positive-soft text-positive',
+                  result === false && 'border-negative/40 bg-negative-soft text-negative',
+                )}
+              >
+                <span lang="en">{tile.text}</span>
+              </button>
+              {/* Đi liền mảnh cuối, để dấu câu không rớt một mình xuống dòng dưới. */}
+              {index === sentence.length - 1 && (
+                <>
+                  <span aria-hidden="true" className="-ml-1 text-headline font-semibold text-muted-foreground">
+                    {end}
+                  </span>
+                  {result === true && <CheckIcon className="size-5 text-positive" aria-hidden="true" />}
+                  {result === false && <XIcon className="size-5 text-negative" aria-hidden="true" />}
+                </>
               )}
-            >
-              <span lang="en">{tile.text}</span>
-            </button>
-          ))}
-          {sentence.length > 0 && (
-            <span aria-hidden="true" className="-ml-1 text-headline font-semibold text-muted-foreground">
-              {end}
             </span>
-          )}
-          {result === true && <CheckIcon className="size-5 text-positive" aria-hidden="true" />}
-          {result === false && <XIcon className="size-5 text-negative" aria-hidden="true" />}
+          ))}
         </div>
       </div>
 

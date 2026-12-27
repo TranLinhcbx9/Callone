@@ -1,3 +1,4 @@
+import { phrasesRoutes } from '@/modules/english/features/phrases/routes'
 import { talkRoutes } from '@/modules/english/features/talk/routes'
 import type { RouteObject } from 'react-router'
 
@@ -14,4 +15,5 @@ export const englishRoutes: RouteObject[] = [
     lazy: () => import('@/modules/english/pages/WordListPage').then((m) => ({ Component: m.WordListPage })),
   },
   ...talkRoutes,
+  ...phrasesRoutes,
 ]

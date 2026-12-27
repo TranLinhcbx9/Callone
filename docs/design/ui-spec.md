@@ -525,6 +525,24 @@ Không tìm thấy nhóm (`BS_GROUP_NOT_FOUND`): `ErrorState` với icon liên k
 - **Danh sách:** đường bài theo nhóm. Đoạn đã qua nét liền màu `positive`, chưa qua nét chấm. Không khóa bài.
 - **Một bài:** mở đầu, đáp lời, tổng kết, rồi "Đóng vai" tùy chọn. Chọn đúng thì khu chân đổi thành dấu kiểm và "Tiếp tục".
 
+#### Mẫu câu (`37-english-phrases`, `38-english-phrase-tiles`)
+
+```
+  /english/phrases              Ghép câu                      Nói rồi lật
+┌───────────────────────────┐ ┌───────────────────────────┐ ┌───────────────────────────┐
+│ ←  Mẫu câu                │ │ ✕  Mẫu câu          3/9   │ │ ✕  Mẫu câu          7/9   │
+│ ┌ Hôm nay ──────────────┐ │ │  (hoàn cảnh)              │ │ ╭───────────────────────╮ │
+│ │ 4 câu cần ôn, 5 câu mới│ │ │  Câu cần nói             │ │ │ Câu cần nói           │ │
+│ │ [   Ôn mẫu câu      ] │ │ │ [could][you] ____ ?       │ │ │ Nói to rồi lật thẻ    │ │
+│ └───────────────────────┘ │ │ (that) (again) (say)      │ │ ╰───────────────────────╯ │
+│ Câu cứu cánh        4/40 ›│ ├───────────────────────────┤ ├───────────────────────────┤
+│ Gọi đồ uống         2/5  ›│ │ [Chưa nhớ]  [ Kiểm tra ]  │ │ [        Lật thẻ        ] │
+└───────────────────────────┘ └───────────────────────────┘ └───────────────────────────┘
+```
+
+- **Danh sách:** thẻ hôm nay, rồi mỗi nhóm một dòng có icon của bài hội thoại và vạch tiến độ. Bấm một nhóm mở `ResponsiveDialog` liệt kê câu.
+- **Câu hỏi:** hoàn cảnh là nhãn nhỏ phía trên, câu cần nói bằng tiếng Việt là chữ lớn. Hai mức đầu ghép câu, từ mức 3 lật thẻ rồi tự chấm.
+
 **Bổ sung chỉ cho module này**
 
 - **Màn bài học mới** dùng `LessonShell` thay cho `PageHeader` và `BottomBar`: cột cao đúng `100dvh`, vùng nội dung tự cuộn, khu trả lời nằm trong dòng chảy ở chân, cao tối đa 65dvh rồi tự cuộn. Khu chân vì thế không bao giờ che nội dung.

@@ -126,6 +126,8 @@ const screens = [
   ['34-english-word', '/english/words/food', { ...LIGHT, storage: LEARNER, click: 'text=rice' }],
   ['35-english-talk', '/english/talk', { storage: LEARNER }],
   ['36-english-talk-lesson', '/english/talk/coffee', { prepare: openTalk }],
+  ['37-english-phrases', '/english/phrases', { storage: LEARNER }],
+  ['38-english-phrase-tiles', '/english/phrases/review', { ...LIGHT, storage: { phrases: { 'coffee/can-i-have': learning(1, 0) } } }],
 ]
 
 /** Ảnh so sánh font: cả trang, khổ máy tính và điện thoại. */
