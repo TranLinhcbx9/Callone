@@ -595,6 +595,25 @@ Cả đoạn, lần đầu                  Cả đoạn, sửa từng câu
 - Màn đang gõ không có khu chân, vì `100dvh` không co theo bàn phím iPhone: nút nghe, ô chữ và nút chấm nằm liền nhau.
 - Đúng, gần đúng, sai phân biệt bằng cả màu lẫn dấu (gạch dưới lượn, gạch ngang, ô trống).
 
+#### Luyện nói (`41-english-speak`, `42-english-speak-intro`)
+
+```
+Tới lượt bạn                      Nghe lại cả cuộc
+┌──────────────────────────────┐ ┌──────────────────────────────┐
+│ ✕  Gọi đồ uống          3/6  │ │ ✕  Gọi đồ uống               │
+│ (M) What size would you …    │ │      Xong cuộc nói chuyện    │
+│            BẠN 0:03 ▂▅▇▅▂    │ │ [ ▷ Nghe lại cả cuộc  0:42 ] │
+│   Mẫu: A small one, please.  │ │ (M) What size would you…     │
+├──────────────────────────────┤ │   BẠN ▷ 0:03 ▂▅▇▅▂ [Ghi lại] │
+│ Ý cần nói:  mang đi          │ │   Nói cách nào cũng được: …  │
+│ ▂▄▆█▇▅▃▂▄▆   ● Đang ghi 0:02 │ ├──────────────────────────────┤
+│ [         ✓  Xong          ] │ │ [Nói lại từ đầu] [Bài khác]  │
+└──────────────────────────────┘ └──────────────────────────────┘
+```
+
+- Khi đang ghi hoặc máy đang nói thì màn không có nút loa nào. Vạch mức âm và vòng quanh "Xong" chạy theo giọng người học.
+- Dòng ở trang chính có `IconTile` màu để nổi hơn các dòng icon xám. Tổng kết Hội thoại có nút màu nhấn "Nói chuyện với máy".
+
 **Bổ sung chỉ cho module này**
 
 - **Màn bài học mới** dùng `LessonShell` thay cho `PageHeader` và `BottomBar`: cột cao đúng `100dvh`, vùng nội dung tự cuộn, khu trả lời nằm trong dòng chảy ở chân, cao tối đa 65dvh rồi tự cuộn. Khu chân vì thế không bao giờ che nội dung.

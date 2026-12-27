@@ -36,7 +36,7 @@ Câu mới lấy theo thứ tự: tình huống đã làm xong hội thoại (đ
 
 ## Vì sao lật thẻ tự chấm quay lại
 
-Bản 1 đã loại tự chấm, vì với một từ đơn thì app chấm được (chọn hoặc gõ). Với cả câu nói ra miệng thì không: app không dùng micro nên không chấm được. Nếu chỉ có ghép câu thì người học không bao giờ phải tự bật ra câu, mà đó mới là thứ cần luyện. Đây là quyết định đi ngược bản 1, có chủ ý.
+Bản 1 đã loại tự chấm, vì với một từ đơn thì app chấm được (chọn hoặc gõ). Với cả câu nói ra miệng thì không: phần này không dùng micro nên không chấm được. Nếu chỉ có ghép câu thì người học không bao giờ phải tự bật ra câu, mà đó mới là thứ cần luyện. Đây là quyết định đi ngược bản 1, có chủ ý.
 
 Để tự chấm bớt dễ dãi, mức 1 và 2 do app chấm: một câu phải được ghép đúng hai lần rồi mới tới phần tự chấm.
 

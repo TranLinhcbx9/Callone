@@ -339,10 +339,10 @@ Hai cơ chế bù nhau và không giẫm nhau. Do đó `vercel.json` phải tr�
 |---|---|
 | `Referrer-Policy: no-referrer` | Link nhóm và link danh sách quán chứa token bí mật trong đường dẫn, không được lộ qua header Referer. Quan trọng nhất |
 | `X-Content-Type-Options: nosniff` | Không cho trình duyệt đoán kiểu file |
-| `Permissions-Policy` | Tắt camera, micro, thanh toán, USB, Bluetooth, cảm biến... vì app không dùng. Vị trí chỉ mở cho chính app (`geolocation=(self)`, nút "Mình đang ở đây" của Quán ăn). Giữ nguyên clipboard (nút Dán, Sao chép link) và Web Share |
+| `Permissions-Policy` | Tắt camera, thanh toán, USB, Bluetooth, cảm biến... vì app không dùng. Vị trí chỉ mở cho chính app (`geolocation=(self)`, nút "Mình đang ở đây" của Quán ăn), micro cũng vậy (`microphone=(self)`, Luyện nói của Học tiếng Anh). Giữ nguyên clipboard (nút Dán, Sao chép link) và Web Share |
 | `Content-Security-Policy` | Script chỉ từ chính app, không inline, không eval. Kết nối chỉ tới chính app, đúng project Supabase đang dùng, Google Drive và Docs API (module Nhật ký). Khung nhúng chỉ nhận `frame-src https://www.google.com/maps/embed` (thẻ Google Maps của Quán ăn). Không cho trang khác nhúng app (`frame-ancestors 'none'`) |
 
-`geolocation=(self)` và `frame-src` cho Google Maps là hai ngoại lệ chủ repo đã duyệt cho Quán ăn. Khung đó không đặt `referrerpolicy` riêng, để `no-referrer` chung được áp.
+`geolocation=(self)` và `frame-src` cho Google Maps là hai ngoại lệ chủ repo đã duyệt cho Quán ăn. `microphone=(self)` là ngoại lệ đã duyệt cho Luyện nói: bản ghi âm chỉ nằm trong bộ nhớ của trang. Khung bản đồ không đặt `referrerpolicy` riêng, để `no-referrer` chung được áp.
 
 `style-src` có `'unsafe-inline'` vì sonner và các thư viện Radix (Dialog, Select, ScrollArea) chèn thẻ `<style>` lúc chạy. Script thì không nới.
 

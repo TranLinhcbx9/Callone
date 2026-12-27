@@ -239,7 +239,7 @@ test('đóng vai: bỏ qua giữa chừng về tổng kết, làm hết thì đ�
   const saved = await stored(page, 'talk')
 
   await tap(page, button(page, 'Đóng vai'))
-  await expect(page.getByText('App không ghi âm, bạn tự so với câu mẫu.')).toBeVisible()
+  await expect(page.getByText('Phần này không ghi âm, bạn tự so với câu mẫu.')).toBeVisible()
   await playRoleTurn(page, coffee, 0)
   await tap(page, button(page, 'Bỏ qua đóng vai'))
   await expect(summary(page)).toBeVisible()

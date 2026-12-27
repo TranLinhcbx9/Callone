@@ -130,6 +130,8 @@ const screens = [
   ['38-english-phrase-tiles', '/english/phrases/review', { ...LIGHT, storage: { phrases: { 'coffee/can-i-have': learning(1, 0) } } }],
   ['39-english-listen', '/english/listen', { ...LIGHT }],
   ['40-english-quick', '/english/quick', { ...LIGHT }],
+  ['41-english-speak', '/english/speak', { ...LIGHT }],
+  ['42-english-speak-intro', '/english/speak/coffee', { ...LIGHT }],
   ['43-english-dictation', '/english/dictation', { ...LIGHT }],
   ['44-english-dictation-scene', '/english/dictation/plant', { ...LIGHT }],
 ]

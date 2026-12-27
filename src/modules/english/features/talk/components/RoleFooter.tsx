@@ -21,7 +21,7 @@ export function RoleFooter({ meaning, revealed, onReveal, onNext, onSkip, primar
         <p key={meaning} className="en-card-in mt-1 text-title font-semibold">
           "{meaning}"
         </p>
-        <p className="mt-1 text-small text-muted-foreground">App không ghi âm, bạn tự so với câu mẫu.</p>
+        <p className="mt-1 text-small text-muted-foreground">Phần này không ghi âm, bạn tự so với câu mẫu.</p>
       </div>
       {/* Một nút đổi chữ ở đúng một chỗ, để ngón cái không phải tìm. */}
       <Button ref={primaryRef} type="button" size="lg" className="w-full" onClick={revealed ? onNext : onReveal}>

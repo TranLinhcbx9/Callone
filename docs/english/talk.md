@@ -14,7 +14,7 @@ Trang chính có khối "Giao tiếp": thẻ mở thẳng bài nên học tiếp
 1. **Mở đầu:** bối cảnh, mục tiêu, nút "Bắt đầu".
 2. **Đáp lời:** mỗi lượt hiện "Bạn muốn: ..." và ba câu đáp xáo ngẫu nhiên. Câu của người kia đến sau ba chấm 400ms; chạm khung chat hoặc trả lời thì hiện ngay. Bật giảm chuyển động thì không có ba chấm.
 3. **Tổng kết:** số lượt đúng ngay, 5 mẫu câu, một mẹo.
-4. **Đóng vai:** đi lại đoạn đó, người học nói to theo câu tiếng Việt rồi bấm "Hiện câu". App không ghi âm, không chấm. "Bỏ qua đóng vai" về tổng kết.
+4. **Đóng vai:** đi lại đoạn đó, người học nói to theo câu tiếng Việt rồi bấm "Hiện câu". Phần này không ghi âm, không chấm. Tổng kết có nút "Nói chuyện với máy" dẫn sang [Luyện nói](speak.md) với chính bài đó. "Bỏ qua đóng vai" về tổng kết.
 
 ## Luật chấm và lưu
 

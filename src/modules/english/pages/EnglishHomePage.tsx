@@ -13,6 +13,7 @@ import { DictationHomeRow } from '@/modules/english/features/dictation/HomeEntry
 import { ListenHomeRow } from '@/modules/english/features/listen/HomeEntry'
 import { PhrasesHomeRow } from '@/modules/english/features/phrases/HomeEntry'
 import { QuickHomeRow } from '@/modules/english/features/quick/HomeEntry'
+import { SpeakHomeRow } from '@/modules/english/features/speak/HomeEntry'
 import { TalkHomeCard } from '@/modules/english/features/talk/HomeEntry'
 import { useAllWords, useEnglishState } from '@/modules/english/hooks/useEnglishStore'
 import { useToday } from '@/modules/english/hooks/useToday'
@@ -60,6 +61,7 @@ export function EnglishHomePage() {
 
         <TalkHomeCard>
           <ListGroup>
+            <SpeakHomeRow />
             <PhrasesHomeRow />
             <ListenHomeRow />
             <DictationHomeRow />

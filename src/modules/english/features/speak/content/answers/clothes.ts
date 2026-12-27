@@ -1,0 +1,142 @@
+import type { TurnAnswers } from '@/modules/english/features/speak/content/types'
+
+export const answers: readonly TurnAnswers[] = [
+  {
+    reply: "I'm just looking, thanks.",
+    accept: [
+      'Just browsing, thanks.',
+      "No, thanks. I'm only looking.",
+      "I'm just having a look, thank you.",
+      'Not really, just looking around.',
+    ],
+    ideas: [
+      [
+        'just|only looking',
+        'just|only browsing',
+        'browsing',
+        'looking around',
+        'having|taking a look',
+        'just|only a look',
+        'have|take a look around',
+        'not looking for anything',
+        'nothing in particular',
+        'not really just looking|browsing|having',
+      ],
+    ],
+    wrong: [{ pattern: 'looking for', why: 'Looking for là "đang tìm mua". Chỉ xem thôi thì nói just looking.' }],
+    ignore: ['do not need any help', 'do not need help'],
+  },
+  {
+    reply: 'Actually, can I try this jacket on?',
+    accept: [
+      'Can I try this on?',
+      'Could I try this jacket on, please?',
+      'Can I try on this jacket?',
+      "I'd like to try this on, please.",
+      'Is it okay if I try this on?',
+    ],
+    ideas: [
+      [
+        'can|could|may i try',
+        'like to try',
+        'want to try',
+        'try on',
+        'try it|this|that on',
+        'mind if i try',
+        'let me try',
+        'use the fitting|changing room',
+        'is there a fitting|changing room',
+        'where is the fitting|changing room',
+      ],
+    ],
+    wrong: [
+      { pattern: 'can|could you try', why: 'Can you try là nhờ người bán mặc thử. Bạn muốn thử thì nói Can I.' },
+      { pattern: 'online', why: 'Online là mua qua mạng, bạn đang ở trong cửa hàng và muốn mặc thử.' },
+    ],
+    question: true,
+  },
+  {
+    reply: "I'm a medium.",
+    accept: ['Medium, please.', 'I usually wear a medium.', 'I take a medium.', 'A medium, I think.'],
+    ideas: [['medium', 'size m', 'a|an m']],
+    wrong: [
+      { pattern: 'middle', why: 'Cỡ vừa là medium. Middle là "ở giữa".' },
+      { pattern: 'small', why: 'Small là cỡ nhỏ. Cỡ vừa là medium.' },
+      { pattern: 'large', why: 'Large là cỡ lớn. Cỡ vừa là medium.' },
+      { pattern: 'twenty', why: 'Câu này nghe như nói tuổi, người ta đang hỏi cỡ áo.' },
+    ],
+  },
+  {
+    reply: "It's a bit tight. Do you have a bigger one?",
+    accept: [
+      "It's a little tight. Have you got a larger size?",
+      "It's too small. Do you have a large?",
+      "It's a bit small. Can I try a bigger size?",
+      'This one feels tight. Do you have it in a large?',
+      "It's kind of tight. Could I get a size up?",
+    ],
+    ideas: [
+      ['tight', 'small', 'snug', 'not big enough', 'not fit'],
+      ['bigger', 'larger', 'large', 'size up', 'next size'],
+    ],
+    wrong: [
+      { pattern: 'loose', why: 'Loose là rộng. Áo đang chật thì nói tight.' },
+      { pattern: 'baggy', why: 'Baggy là rộng thùng thình. Áo đang chật thì nói tight.' },
+      { pattern: 'too big', why: 'Too big là rộng quá. Áo đang chật thì nói too small hoặc tight.' },
+      { pattern: 'smaller', why: 'Smaller là nhỏ hơn. Áo chật thì cần bigger.' },
+    ],
+    question: true,
+  },
+  {
+    reply: 'I like this one. How much is it?',
+    accept: [
+      'How much is this one?',
+      'I really like it. How much is it?',
+      "This one's nice. How much does it cost?",
+      "I love it. What's the price?",
+    ],
+    ideas: [['how much', 'price', 'what does it|this cost', 'how expensive']],
+    wrong: [
+      { pattern: 'how many', why: 'How many hỏi số lượng. Hỏi giá thì dùng how much.' },
+      { pattern: 'how big', why: 'How big là hỏi to cỡ nào. Hỏi giá thì dùng how much.' },
+      { pattern: 'how long', why: 'How long hỏi độ dài hay thời gian. Hỏi giá thì dùng how much.' },
+      { pattern: 'how old', why: 'How old là hỏi tuổi. Hỏi giá thì dùng how much.' },
+    ],
+    question: true,
+  },
+  {
+    reply: "Yes, I'll take it.",
+    accept: [
+      "I'll take it, thanks.",
+      "Sure, I'll get it.",
+      "Yes, please. I'll take this one.",
+      "Okay, I'll buy it.",
+      "Yeah, I'll go for it.",
+    ],
+    ideas: [
+      [
+        'yes',
+        'yeah',
+        'yep',
+        'sure',
+        'okay|ok',
+        'take it|this|that',
+        'will take the',
+        'get it|this|that',
+        'buy it|this|that',
+        'have it',
+        'go for it',
+        'sounds good',
+      ],
+    ],
+    wrong: [
+      { pattern: 'take it off', why: 'Take off là cởi ra. Đồng ý mua thì chỉ nói take it.' },
+      { pattern: 'will bring it', why: 'Bring là mang đến. Đồng ý mua thì nói take it.' },
+      { pattern: 'no thanks', why: 'No thanks là từ chối, trong khi bạn muốn mua.' },
+      { pattern: 'no thank you', why: 'No thank you là từ chối, trong khi bạn muốn mua.' },
+      { pattern: 'leave it', why: "I'll leave it nghĩa là thôi không mua." },
+      { pattern: 'not today', why: 'Not today là để khi khác, tức là không mua.' },
+    ],
+    doubt: ['but', 'expensive', 'think'],
+  },
+]

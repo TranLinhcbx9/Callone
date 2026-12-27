@@ -2,19 +2,20 @@
 
 Luyện tiếng Anh giao tiếp và ôn từ vựng ở `/english`. Phần từ vựng mỗi ngày một bài khoảng 5 đến 10 phút: ôn từ sắp quên rồi học vài từ mới. Không đăng nhập, không server, không database: mọi thứ nằm trên máy.
 
-Thiết kế và lý do chọn: [bản 1, từ vựng](superpowers/specs/2026-12-27-english-design.md), [bản 2, giao tiếp](superpowers/specs/2026-12-27-english-conversation-design.md).
+Thiết kế và lý do chọn: [bản 1, từ vựng](superpowers/specs/2026-12-27-english-design.md), [bản 2, giao tiếp](superpowers/specs/2026-12-27-english-conversation-design.md), [bản 3, Luyện nói và Nghe chép](superpowers/specs/2026-12-27-english-speaking-design.md).
 
 ## Các phần giao tiếp
 
 | Phần | Đường dẫn | Tài liệu |
 |---|---|---|
 | Hội thoại | `/english/talk` | [talk.md](english/talk.md) |
+| Luyện nói | `/english/speak` | [speak.md](english/speak.md) |
 | Mẫu câu | `/english/phrases` | [phrases.md](english/phrases.md) |
 | Luyện nghe | `/english/listen` | [listen.md](english/listen.md) |
 | Nghe chép | `/english/dictation` | [dictation.md](english/dictation.md) |
 | Phản xạ | `/english/quick` | [quick.md](english/quick.md) |
 
-Mỗi phần nằm trong `features/<tên>/`, không import chéo nhau. Phần dùng chung ở `content/`, `data/`, `components/`, `hooks/`. Các phần này không đụng mức nhớ của từ vựng. **Ngày học** là ngày làm xong một bài bất kỳ, kể cả hội thoại.
+Mỗi phần nằm trong `features/<tên>/`, không import chéo nhau, trừ `paths.ts` để dẫn link. Phần dùng chung ở `content/`, `data/`, `components/`, `hooks/`. Các phần này không đụng mức nhớ của từ vựng. **Ngày học** là ngày làm xong một bài bất kỳ, kể cả hội thoại.
 
 ## Một bài từ vựng
 
@@ -48,6 +49,7 @@ localStorage, tiền tố `callone:english:`, đọc ghi qua `storage.ts`.
 | `phrases` | `{ [id câu]: { status: 'learning', box, due, since } }`, cùng lịch với từ vựng |
 | `listen` | `{ missed: [id] }`: tối đa 60 câu nghe chưa ra, để hỏi lại ở lượt sau |
 | `dictation` | `{ mode, drafts, done }`: cách chép, bài chép dở theo cảnh, điểm lần đầu cao nhất |
+| `speak` | `{ done, again, stepwise, autoEnd }`: bài đã nói xong, câu cần luyện thêm, hai lựa chọn. Không lưu âm thanh |
 | `quick` | `{ timer, best, missed }`: có tính giờ không, kỷ lục 0 đến 10, tối đa 60 câu sai |
 
 Đổi hình dạng một khóa thì `storage.ts` phải đọc được cả dạng cũ: dữ liệu đang nằm trên máy người dùng, không có migration nào chạy giúp.
@@ -75,6 +77,7 @@ Phần này chưa thử được trên máy thật.
 4. Hội thoại: câu của người kia có tự đọc không, khu trả lời có bị thanh dưới của iPhone che không.
 5. Luyện nghe: giọng máy đọc các cặp dễ nhầm (nhất là can và can't) có phân biệt được không. Nghe chép: hai nhân vật nghe có ra hai người không, bàn phím có che ô gõ không.
 6. Phản xạ: chuyển sang app khác rồi quay lại thì đồng hồ có chạy tiếp phần còn lại không.
+7. Luyện nói: hộp hỏi quyền micro, tiếng máy có bị nhỏ đi sau khi ghi âm không (iPhone), máy có tự nhận ra lúc nói xong không. Danh sách đầy đủ ở [speak.md](english/speak.md).
 
 ## Giới hạn
 
@@ -82,7 +85,7 @@ Phần này chưa thử được trên máy thật.
 - Safari trên iPhone (chưa cài ra màn hình chính) xóa dữ liệu sau 7 ngày không mở trang.
 - Trình duyệt từ chối ghi localStorage thì tiến độ mất khi tải lại, app không báo.
 - Kho từ và hội thoại do người làm soạn, chưa có người bản ngữ soát. Chưa có phiên âm.
-- App không ghi âm và không chấm phát âm: micro bị chặn trong `vercel.json`.
+- Luyện nói ghi âm nhưng không lưu, không gửi đi, không chấm phát âm. Máy nói theo kịch bản, không hiểu lời người học.
 
 ## Test
 

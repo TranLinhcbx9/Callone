@@ -1,4 +1,4 @@
-import { CheckIcon, SearchXIcon } from 'lucide-react'
+import { CheckIcon, MicIcon, SearchXIcon } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { useParams } from 'react-router'
 import '@/modules/english/motion.css'
@@ -14,6 +14,7 @@ import { LessonIntro } from '@/modules/english/features/talk/components/LessonIn
 import { RoleFooter } from '@/modules/english/features/talk/components/RoleFooter'
 import { TalkChat } from '@/modules/english/features/talk/components/TalkChat'
 import { TalkSummary } from '@/modules/english/features/talk/components/TalkSummary'
+import { speakPaths } from '@/modules/english/features/speak/paths'
 import { chatItems, nextTurn, pick, score, startTalk } from '@/modules/english/features/talk/domain/talk'
 import { talkPaths } from '@/modules/english/features/talk/paths'
 import { useEnglishState } from '@/modules/english/hooks/useEnglishStore'
@@ -23,6 +24,7 @@ import { useTapGuard } from '@/modules/english/hooks/useTapGuard'
 import { englishStore } from '@/modules/english/storage'
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle'
 import { todayIsoDate } from '@/shared/lib/date'
+import { AppLink } from '@/shared/ui/AppLink'
 import { Button } from '@/shared/ui/button'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { PageBody } from '@/shared/ui/PageBody'
@@ -287,13 +289,21 @@ function Lesson({ situation }: { situation: Situation }) {
           key={phase}
           {...shell}
           footer={
-            <div className="flex gap-2" onClickCapture={dropEarlyTap}>
-              <ExitLink href={talkPaths.list()} variant={roleDone ? 'default' : 'outline'} className="flex-1">
-                Về danh sách
-              </ExitLink>
-              <Button type="button" size="lg" variant={roleDone ? 'outline' : 'default'} className="flex-1" onClick={startRole}>
-                {roleDone ? 'Đóng vai lại' : 'Đóng vai'}
+            <div className="flex flex-col gap-2" onClickCapture={dropEarlyTap}>
+              <Button size="lg" className="w-full" asChild>
+                <AppLink href={speakPaths.talk(situation.id)}>
+                  <MicIcon />
+                  Nói chuyện với máy
+                </AppLink>
               </Button>
+              <div className="flex gap-2">
+                <ExitLink href={talkPaths.list()} variant="outline" className="flex-1">
+                  Về danh sách
+                </ExitLink>
+                <Button type="button" size="lg" variant="outline" className="flex-1" onClick={startRole}>
+                  {roleDone ? 'Đóng vai lại' : 'Đóng vai'}
+                </Button>
+              </div>
             </div>
           }
         >

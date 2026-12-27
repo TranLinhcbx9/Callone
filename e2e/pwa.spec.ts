@@ -189,6 +189,7 @@ test('header bảo mật đúng và không có vi phạm CSP ở trang chủ và
     expect(headers['referrer-policy'], 'link nhóm chứa token bí mật, không được lộ qua Referer').toBe('no-referrer')
     expect(headers['x-content-type-options']).toBe('nosniff')
     expect(headers['permissions-policy']).toContain('camera=()')
+    expect(headers['permissions-policy']).toContain('microphone=(self)')
 
     const csp = parseCsp(headers['content-security-policy'] ?? '')
     expect(csp.get('default-src')).toEqual(["'self'"])
