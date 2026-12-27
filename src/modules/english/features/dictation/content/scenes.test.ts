@@ -76,10 +76,12 @@ describe.each(SCENES)('chép dở cảnh $id', (scene) => {
   }
 
   it('chỉ nghe ra một câu', () => {
+    expect.hasAssertions()
     en.forEach((_, i) => expectOnly([i]))
   })
 
   it('bỏ sót hai câu liền nhau', () => {
+    expect.hasAssertions()
     en.slice(1).forEach((_, i) => expectOnly(en.map((__, k) => k).filter((k) => k !== i && k !== i + 1)))
   })
 })
