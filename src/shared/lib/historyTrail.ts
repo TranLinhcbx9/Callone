@@ -68,11 +68,11 @@ export function createHistoryTrail({ storage, getIndex }: HistoryTrailOptions) {
     }
   }
 
-  /** Đường dẫn của mục liền trước mục hiện tại, hoặc null nếu là mục đầu hoặc chưa từng ghi lại. */
-  const previousPath = (): string | null => {
+  /** Đường dẫn của mục đứng trước mục hiện tại `steps` bước (1 là liền trước), null nếu không có hoặc chưa từng ghi. */
+  const previousPath = (steps = 1): string | null => {
     const index = getIndex()
-    if (index === null || index < 1) return null
-    return load()[String(index - 1)] ?? null
+    if (index === null || index < steps) return null
+    return load()[String(index - steps)] ?? null
   }
 
   return {
@@ -91,9 +91,9 @@ export function createHistoryTrail({ storage, getIndex }: HistoryTrailOptions) {
 
     previousPath,
 
-    /** Mục liền trước có đúng là trang `path` không (so phần đường dẫn, bỏ ?query và #hash). */
-    previousIs(path: string): boolean {
-      return previousPath() === pathOf(path)
+    /** Mục đứng trước `steps` bước có đúng là trang `path` không (so phần đường dẫn, bỏ ?query và #hash). */
+    previousIs(path: string, steps = 1): boolean {
+      return previousPath(steps) === pathOf(path)
     },
   }
 }

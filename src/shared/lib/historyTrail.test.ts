@@ -40,6 +40,19 @@ describe('historyTrail', () => {
     expect(trail.previousIs('/')).toBe(false)
   })
 
+  it('hỏi được mục cách nhiều bước, để lùi qua hai trang một lúc', () => {
+    const { trail, state } = setup(0)
+    trail.record('/places/m/a')
+    state.index = 1
+    trail.record('/places/m/a/p/1')
+    state.index = 2
+    trail.record('/places/m/a/p/1/edit')
+    expect(trail.previousPath(2)).toBe('/places/m/a')
+    expect(trail.previousIs('/places/m/a', 2)).toBe(true)
+    expect(trail.previousIs('/places/m/a/p/1', 2)).toBe(false)
+    expect(trail.previousPath(3)).toBeNull()
+  })
+
   it('so khớp bỏ qua ?query và #hash ở cả hai phía', () => {
     const { trail, state } = setup(0)
     trail.record('/bill-split?x=1')
