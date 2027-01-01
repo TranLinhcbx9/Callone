@@ -6,10 +6,14 @@ import { useState, type ReactNode } from 'react'
 import { KeyRoundIcon, LinkIcon, WifiOffIcon } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import type { PlaceList } from '@/modules/places/domain/types'
+import { useMyLists } from '@/modules/places/hooks/useAccount'
 import { useForgetList, useSavedList } from '@/modules/places/hooks/useLocalState'
 import { useOwnerList } from '@/modules/places/hooks/useOwnerList'
+import { SignInButton } from '@/modules/places/pages/account/SignInButton'
 import { SharedLoadFailed } from '@/modules/places/pages/shared-link/SharedStates'
 import { placesPaths } from '@/modules/places/paths'
+import { isAccountEntry } from '@/modules/places/storage'
+import { useAuth } from '@/shared/hooks/useAuth'
 import { useGoBack } from '@/shared/hooks/useGoBack'
 import { AppLink } from '@/shared/ui/AppLink'
 import { EmptyState, ErrorState } from '@/shared/ui/EmptyState'
@@ -81,6 +85,8 @@ export function OwnerGate({ listId, backHref, skeleton, leaving = false, childre
   const goHome = useGoBack(placesPaths.home())
   const { token, query, recovery, retryRecovery } = useOwnerList(listId)
   const saved = useSavedList(listId)
+  const auth = useAuth()
+  const myLists = useMyLists()
   const forgetList = useForgetList()
   // Bỏ khỏi máy xong thì token mất ngay, trước khi kịp chuyển trang.
   const [forgotten, setForgotten] = useState(false)
@@ -93,8 +99,24 @@ export function OwnerGate({ listId, backHref, skeleton, leaving = false, childre
     goHome()
   }
 
+  // Mở bằng tài khoản mà đã đăng xuất hay hết phiên: server sẽ báo không tìm thấy, đừng bảo người dùng xóa đi.
+  if (saved && isAccountEntry(saved) && auth.status === 'signed-out' && !query.data && !away) {
+    return (
+      <Blocked>
+        <EmptyState
+          icon={<KeyRoundIcon />}
+          title="Đăng nhập để mở danh sách"
+          description="Danh sách này mở bằng tài khoản của bạn."
+          action={<SignInButton />}
+          secondaryAction={<HomeButton variant="ghost" />}
+        />
+      </Blocked>
+    )
+  }
+
   if (token === null) {
-    if (away) return loading
+    // Máy mới: danh sách của tài khoản đang được nạp về.
+    if (away || auth.status === 'loading' || myLists.isLoading) return loading
     // Máy chỉ giữ link xem của chính danh sách này, ví dụ địa chỉ trang được chép từ máy của chủ sang.
     const viewToken = saved?.role === 'view' ? saved.token : null
     return (

@@ -5,10 +5,12 @@
  * - settings: số từ mới mỗi ngày, đọc to, chủ đề tạm tắt.
  * - days: những ngày đã làm xong một bài, để tính chuỗi ngày.
  *
- * Đây là bản duy nhất của tiến độ học, không có server giữ hộ. Dữ liệu đọc ra được kiểm hình dạng, phần hỏng bị bỏ.
+ * Chỉ lưu xuống máy khi đã đăng nhập (data/accountStorage.ts) và được đồng bộ với tài khoản (data/sync.ts).
+ * Dữ liệu đọc ra được kiểm hình dạng, phần hỏng bị bỏ.
  * Trước khi ghi đọc lại bản trong máy để không đè lên phần tab khác vừa ghi. getState trả cùng một tham chiếu khi
  * không đổi và có subscribe, dùng được với useSyncExternalStore.
  */
+import { accountStorage } from '@/modules/english/data/accountStorage'
 import {
   DEFAULT_SETTINGS,
   NEW_PER_DAY,
@@ -21,7 +23,7 @@ import {
 } from '@/modules/english/domain/types'
 import { MAX_BOX } from '@/modules/english/domain/schedule'
 import { isIsoDate } from '@/shared/lib/date'
-import { createModuleStorage, type ModuleStorage } from '@/shared/lib/storage'
+import type { ModuleStorage } from '@/shared/lib/storage'
 
 export interface EnglishState {
   progress: ProgressMap
@@ -39,6 +41,7 @@ export interface RemovedWord {
 }
 
 const STORAGE_PREFIX = 'callone:english:'
+const OWNER_KEY = 'callone:account:owner'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -124,7 +127,7 @@ export interface EnglishStore {
 }
 
 export function createEnglishStore(options: EnglishStoreOptions = {}): EnglishStore {
-  const storage = options.storage ?? createModuleStorage('english')
+  const storage = options.storage ?? accountStorage
   const eventTarget =
     options.eventTarget === undefined ? (typeof window === 'undefined' ? null : window) : options.eventTarget
 
@@ -164,7 +167,8 @@ export function createEnglishStore(options: EnglishStoreOptions = {}): EnglishSt
   // Nghe suốt đời store: nếu chỉ nghe khi có màn hình đăng ký thì bản nhớ cũ đi mà không hay.
   eventTarget?.addEventListener('storage', (event) => {
     const key = (event as StorageEvent).key
-    if (typeof key === 'string' && !key.startsWith(STORAGE_PREFIX)) return
+    // Đổi chủ máy ở tab khác thì kho đang đọc cũng đổi.
+    if (typeof key === 'string' && !key.startsWith(STORAGE_PREFIX) && key !== OWNER_KEY) return
     state = null
     notify()
   })

@@ -6,7 +6,7 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { placesKeys } from '@/modules/places/api/keys'
 import type { PlaceList } from '@/modules/places/domain/types'
-import { placesStore, type PlaceDraftEntry, type SavedList } from '@/modules/places/storage'
+import { isAccountEntry, placesStore, type PlaceDraftEntry, type SavedList } from '@/modules/places/storage'
 
 function useStored<T>(read: () => T): T {
   return useSyncExternalStore(placesStore.subscribe, read, read)
@@ -68,7 +68,8 @@ export function useEditLinkReminder(listId: string | undefined): readonly [boole
   const markSaved = useCallback(() => {
     if (listId) placesStore.markEditLinkSaved(listId)
   }, [listId])
-  return [list?.role === 'edit' && !list.editLinkSaved, markSaved]
+  // Mục mở bằng tài khoản không có link sửa để cất.
+  return [list?.role === 'edit' && !isAccountEntry(list) && !list.editLinkSaved, markSaved]
 }
 
 export interface PlaceDraftState {

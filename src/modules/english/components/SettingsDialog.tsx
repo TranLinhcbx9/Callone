@@ -9,16 +9,18 @@ export interface SettingsDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   settings: Settings
+  /** Tiến độ đang được lưu vào tài khoản. */
+  owned: boolean
   onChange: (patch: Partial<Settings>) => void
 }
 
-export function SettingsDialog({ open, onOpenChange, settings, onChange }: SettingsDialogProps) {
+export function SettingsDialog({ open, onOpenChange, settings, owned, onChange }: SettingsDialogProps) {
   return (
     <ResponsiveDialog
       open={open}
       onOpenChange={onOpenChange}
       title="Cài đặt học"
-      description="Tiến độ lưu trên máy này. Xóa dữ liệu trình duyệt thì mất."
+      description={owned ? 'Tiến độ được lưu vào tài khoản của bạn.' : 'Chưa đăng nhập nên tiến độ không được lưu.'}
       size="sm"
       initialFocus="content"
       footer={<Button onClick={() => onOpenChange(false)}>Xong</Button>}

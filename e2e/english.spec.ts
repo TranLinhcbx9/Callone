@@ -7,6 +7,11 @@ import { addDaysIso, todayIsoDate } from '@/shared/lib/date'
 const problems: string[] = []
 
 test.beforeEach(async ({ page }) => {
+  // Máy đã thuộc một tài khoản (không có phiên nên không đồng bộ): tiến độ mới được lưu xuống máy.
+  await page.addInitScript(() => {
+    // Script này chạy cả ở trang trống (bấm Back hết lịch sử), nơi không được đụng localStorage.
+    if (location.protocol.startsWith('http')) localStorage.setItem('callone:account:owner', '"e2e"')
+  })
   problems.length = 0
   page.on('pageerror', (error) => problems.push(error.message))
   page.on('console', (message) => {
@@ -225,4 +230,16 @@ test('bỏ qua một từ trong kho thì hoàn tác được', async ({ page }) 
   await expect(rice).toContainText('Bỏ qua')
   await page.getByRole('button', { name: 'Hoàn tác' }).click()
   await expect(rice).toContainText('Mới')
+})
+
+test('chưa đăng nhập: học được, được mời đăng nhập, không ghi gì xuống máy', async ({ page }) => {
+  // Chạy sau đoạn đặt chủ máy ở beforeEach nên bỏ được nó.
+  await page.addInitScript(() => localStorage.removeItem('callone:account:owner'))
+  await page.goto('/english')
+  await expect(button(page, 'Đăng nhập bằng Google')).toBeVisible()
+
+  await link(page, 'Bắt đầu học').click()
+  await move(page, 'Biết rồi')
+  await expect(card(page)).toBeVisible()
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('callone:english:')))).toEqual([])
 })

@@ -11,7 +11,12 @@ import { fakeSpeech, watchProblems } from './support/english'
 
 let problems: string[] = []
 
-test.beforeEach(({ page }) => {
+test.beforeEach(async ({ page }) => {
+  // Máy đã thuộc một tài khoản (không có phiên nên không đồng bộ): tiến độ mới được lưu xuống máy.
+  await page.addInitScript(() => {
+    // Script này chạy cả ở trang trống (bấm Back hết lịch sử), nơi không được đụng localStorage.
+    if (location.protocol.startsWith('http')) localStorage.setItem('callone:account:owner', '"e2e"')
+  })
   problems = watchProblems(page)
 })
 

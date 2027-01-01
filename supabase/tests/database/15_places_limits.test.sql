@@ -409,7 +409,7 @@ begin
   perform pg_temp.setup(1000000, 1000000);
 end;
 $$;
-set local role anon;
+set local role authenticated;
 do $$
 begin
   perform public.pl_create_list('Một', pg_temp.t(1));
@@ -459,7 +459,7 @@ select performs_ok(
   'clean: 32 000 dấu tổ hợp sai thứ tự được trả lại ngay'
 );
 
-set local role anon;
+set local role authenticated;
 -- Ngưỡng không được chạm tới giá trị hợp lệ: U+1F82 tách thành 4 ký tự (nhiều nhất của Unicode), note dài nhất 1000.
 do $$
 begin
@@ -516,7 +516,7 @@ begin
    where t.hash = sha256(convert_to(pg_temp.t(1), 'UTF8'));
 end;
 $$;
-set local role anon;
+set local role authenticated;
 select lives_ok($$select pg_temp.save(1, 500)$$, 'quán thứ 500 của danh sách được');
 select is(pg_temp.list_places(1), 500::bigint, 'danh sách có đúng 500 quán');
 select pg_temp.over($$select pg_temp.save(1, 501)$$, 'places', 'quán thứ 501: PL_LIMIT places');
@@ -572,7 +572,7 @@ begin
    limit 19999 - pg_temp.total();
 end;
 $$;
-set local role anon;
+set local role authenticated;
 select is(pg_temp.total(), 19999::bigint, 'đã lấp tới 19999 quán toàn hệ thống');
 select lives_ok($$select pg_temp.save(3, 1)$$, 'mặc định: quán thứ 20000 được');
 select pg_temp.over($$select pg_temp.save(3, 2)$$, 'total', 'mặc định: quán thứ 20001 bị PL_LIMIT total');
@@ -586,7 +586,7 @@ begin
   perform pg_temp.setup(null, null);
 end;
 $$;
-set local role anon;
+set local role authenticated;
 do $$
 begin
   perform pg_temp.ip('203.0.113.1');
@@ -637,7 +637,7 @@ begin
   perform pg_temp.fill_others(99);
 end;
 $$;
-set local role anon;
+set local role authenticated;
 do $$
 begin
   perform pg_temp.ip('203.0.113.31');
@@ -656,7 +656,7 @@ begin
   perform pg_temp.age_log(interval '11 minutes');
 end;
 $$;
-set local role anon;
+set local role authenticated;
 select lives_ok($$select public.pl_create_list('Sau cửa sổ', pg_temp.t(131))$$, 'hết cửa sổ 10 phút: tạo lại được');
 select is(pg_temp.log_n(), 1::bigint, 'dòng nhật ký ngoài cửa sổ bị dọn');
 
@@ -667,7 +667,7 @@ begin
   perform pg_temp.fill_client('203.0.113.40', 5, interval '9 minutes 59 seconds');
 end;
 $$;
-set local role anon;
+set local role authenticated;
 do $$
 begin
   perform pg_temp.ip('203.0.113.40');
@@ -680,7 +680,7 @@ begin
   perform pg_temp.age_log(interval '1 second');
 end;
 $$;
-set local role anon;
+set local role authenticated;
 select lives_ok($$select public.pl_create_list('10:00', pg_temp.t(140))$$, 'dòng đúng 10 phút trước đã ra khỏi cửa sổ');
 
 -- Ghi đè bằng places.settings
@@ -690,7 +690,7 @@ begin
   perform pg_temp.setup(2, null);
 end;
 $$;
-set local role anon;
+set local role authenticated;
 select lives_ok(format('select public.pl_create_list(%L, pg_temp.t(%s))', 'S ' || g, 150 + g), 'create_limit_client = 2: lần ' || g)
 from generate_series(1, 2) g;
 select pg_temp.limited($$select public.pl_create_list('S 3', pg_temp.t(153))$$, 'create_limit_client = 2: lần 3 bị chặn');
@@ -700,7 +700,7 @@ begin
   perform pg_temp.setup(0, null);
 end;
 $$;
-set local role anon;
+set local role authenticated;
 select pg_temp.limited($$select public.pl_create_list('Khóa', pg_temp.t(154))$$, 'create_limit_client = 0: chặn hẳn');
 reset role;
 do $$
@@ -708,7 +708,7 @@ begin
   perform pg_temp.setup(null, 0);
 end;
 $$;
-set local role anon;
+set local role authenticated;
 select pg_temp.limited($$select public.pl_create_list('Khóa hết', pg_temp.t(154))$$, 'create_limit_global = 0: chặn hẳn');
 
 -- Khóa client lấy từ header nào
@@ -718,7 +718,7 @@ begin
   perform pg_temp.setup(1000000, 1000000);
 end;
 $$;
-set local role anon;
+set local role authenticated;
 create function pg_temp.key_used(p_headers text, p_n integer) returns text
 language plpgsql
 as $$

@@ -8,7 +8,10 @@ import { mockGoogle } from './support/fakeGoogle'
 
 const problems: string[] = []
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, context }) => {
+  // Nhật ký cần đăng nhập. Máy còn chủ thì không khóa dù không có phiên, khỏi phải giả lập Supabase Auth.
+  // Đặt trên context để cửa sổ thứ hai mở trong test cũng có.
+  await context.addInitScript(() => localStorage.setItem('callone:account:owner', JSON.stringify('e2e-user')))
   problems.length = 0
   page.on('pageerror', (error) => problems.push(error.message))
   page.on('console', (message) => {

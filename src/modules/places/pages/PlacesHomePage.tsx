@@ -6,17 +6,22 @@ import { useQueryClient } from '@tanstack/react-query'
 import { AlertCircleIcon, ClipboardPasteIcon, EyeIcon, LinkIcon, PlusIcon, UtensilsCrossedIcon } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { PL_LIMITS } from '@/modules/places/api/contract'
+import { PL_LIMITS, TOKEN_PATTERN } from '@/modules/places/api/contract'
 import { getPlacesErrorMessage } from '@/modules/places/api/errors'
 import { charLength, cleanText } from '@/modules/places/domain/text'
 import type { ListSummary } from '@/modules/places/domain/types'
+import { useMyLists } from '@/modules/places/hooks/useAccount'
 import { listQueryOptions, useListSummaries } from '@/modules/places/hooks/useList'
 import { rememberOpenedList, useForgetList, useSavedLists } from '@/modules/places/hooks/useLocalState'
 import { useCreateList } from '@/modules/places/hooks/useMutations'
 import { usePendingRecovery } from '@/modules/places/hooks/usePendingRecovery'
+import { MyProfile } from '@/modules/places/pages/account/MyProfile'
+import { PeopleSection } from '@/modules/places/pages/account/PeopleSection'
+import { SignInButton } from '@/modules/places/pages/account/SignInButton'
 import { groupSavedLists, type HomeRow } from '@/modules/places/pages/home/groupSavedLists'
 import { parseShareLink, placesPaths } from '@/modules/places/paths'
 import { placesStore, type SavedList } from '@/modules/places/storage'
+import { useAuth } from '@/shared/hooks/useAuth'
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { Field } from '@/shared/ui/Field'
@@ -47,6 +52,10 @@ export function PlacesHomePage() {
   const summaries = useListSummaries(tokens)
   const recovery = usePendingRecovery()
   const forgetList = useForgetList()
+  const auth = useAuth()
+  const signedOut = auth.status === 'signed-out'
+  // Nạp danh sách của tài khoản vào máy, kể cả cái vừa tạo ở máy khác.
+  useMyLists()
 
   // Trang "không tìm thấy" (hay trang của chủ khi máy thiếu link sửa) gửi về đây kèm cờ này để mở sẵn hộp dán link.
   const wantsPaste = (location.state as { pasteLink?: unknown } | null)?.pasteLink === true
@@ -64,7 +73,9 @@ export function PlacesHomePage() {
   const answered = summaries.isSuccess && !summaries.isPlaceholderData && !recovery.checking
   const { own, received, dead } = groupSavedLists(saved, {
     answered,
-    usable: (token) => byToken.has(token),
+    // Mục mở bằng tài khoản (token là id) không bao giờ là "link đã chết": phiên hết hạn thì server cũng không trả,
+    // còn danh sách đã xóa thì lần nạp pl_my_lists tự bỏ.
+    usable: (token) => byToken.has(token) || !TOKEN_PATTERN.test(token),
     // Còn lần đổi link sửa đang chờ thì danh sách có thể vẫn sống dưới link mới, không bao giờ xếp vào phần bỏ đi.
     rotating: (listId) => placesStore.getPendingEditRotation(listId) !== null,
   })
@@ -86,6 +97,8 @@ export function PlacesHomePage() {
     <>
       <PageHeader title="Quán ăn" subtitle="Quán đã ăn và muốn thử" backHref="/" />
       <PageBody padBottom={!empty} className="flex flex-col gap-8">
+        <PeopleSection />
+        {auth.status === 'signed-in' && <MyProfile />}
         {empty ? (
           // Đang hỏi server về một lần tạo còn dở: đừng nháy "Chưa có danh sách nào".
           recovery.checking ? (
@@ -99,12 +112,20 @@ export function PlacesHomePage() {
             <EmptyState
               icon={<UtensilsCrossedIcon />}
               title="Chưa có danh sách nào"
-              description="Tạo danh sách quán của bạn, hoặc dán link bạn bè gửi."
+              description={
+                signedOut
+                  ? 'Đăng nhập để tạo danh sách quán của bạn, hoặc dán link bạn bè gửi.'
+                  : 'Tạo danh sách quán của bạn, hoặc dán link bạn bè gửi.'
+              }
               action={
-                <Button size="lg" onClick={() => setOverlay('create')}>
-                  <PlusIcon />
-                  Tạo danh sách
-                </Button>
+                signedOut ? (
+                  <SignInButton />
+                ) : (
+                  <Button size="lg" disabled={auth.status === 'loading'} onClick={() => setOverlay('create')}>
+                    <PlusIcon />
+                    Tạo danh sách
+                  </Button>
+                )
               }
               secondaryAction={
                 <Button variant="outline" onClick={() => setOverlay('paste')}>
@@ -157,11 +178,17 @@ export function PlacesHomePage() {
               </Button>
               <p className="text-small text-muted-foreground">Thêm link sửa hoặc link xem nhận từ nơi khác.</p>
             </div>
+            {signedOut && (
+              <div className="flex flex-col items-start gap-2 px-1">
+                <SignInButton variant="outline" />
+                <p className="text-small text-muted-foreground">Đăng nhập để tạo danh sách quán của bạn.</p>
+              </div>
+            )}
           </>
         )}
       </PageBody>
 
-      {!empty && (
+      {!empty && auth.status === 'signed-in' && (
         <FloatingAction>
           <Button size="lg" className="rounded-full px-5 shadow-md" onClick={() => setOverlay('create')}>
             <PlusIcon />
@@ -171,7 +198,7 @@ export function PlacesHomePage() {
       )}
 
       {/* Hai hộp nằm ngoài mọi nhánh trên: danh sách vừa tạo làm trang đổi nhánh mà hộp không bị dựng lại. */}
-      <CreateListDialog open={overlay === 'create'} onOpenChange={closeOverlay} />
+      <CreateListDialog open={overlay === 'create' && !signedOut} onOpenChange={closeOverlay} />
       <PasteLinkDialog open={overlay === 'paste'} onOpenChange={closeOverlay} />
     </>
   )

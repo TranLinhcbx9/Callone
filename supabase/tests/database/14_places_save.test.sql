@@ -155,7 +155,7 @@ delete from places.settings;
 delete from places.create_log;
 insert into places.settings (key, value) values ('create_limit_client', 1000000), ('create_limit_global', 1000000);
 
-set local role anon;
+set local role authenticated;
 do $$
 begin
   perform public.pl_create_list('Danh sách lưu', pg_temp.tk());
@@ -560,7 +560,7 @@ select is(pg_temp.place(31) -> 'map_card_ok', 'true'::jsonb, 'gửi lại lần 
 -- ===========================================================================
 reset role;
 delete from places.places;
-set local role anon;
+set local role authenticated;
 do $$
 begin
   perform pg_temp.save(1, pg_temp.d('{"name": "Một", "address": "a"}'));

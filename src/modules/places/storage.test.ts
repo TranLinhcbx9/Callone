@@ -380,3 +380,22 @@ describe('trình duyệt và tab khác', () => {
     expect(listener).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('mục mở bằng tài khoản', () => {
+  const ID = '11111111-1111-4111-8111-111111111111'
+
+  it('token bằng listId chỉ được nhận ở mục sửa, và đọc lại được từ máy', () => {
+    const { store, create } = setup()
+    expect(store.rememberList(list({ listId: ID, role: 'view', token: ID }))).toBe('invalid')
+    expect(store.rememberList(list({ listId: ID, role: 'edit', token: ID }))).toBe('saved')
+    expect(create().getSavedList(ID)).toMatchObject({ token: ID, editLinkSaved: true })
+    expect(readSavedLists([{ listId: ID, role: 'view', token: ID, title: 'T', lastOpenedAt: 1 }])).toEqual([])
+  })
+
+  it('id đã nhận được nhớ trên máy', () => {
+    const { store, create } = setup()
+    store.markOwned(ID)
+    store.markOwned(ID)
+    expect(create().getOwned()).toEqual([ID])
+  })
+})

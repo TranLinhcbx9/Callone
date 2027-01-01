@@ -10,10 +10,23 @@ import {
   type OwnerPlaceDto,
   type PlaceDataDto,
   type SnapshotDto,
+  type MyListsDto,
+  type ProfileDto,
+  type PublicProfileDto,
+  type PublicProfilesDto,
   type ViewerPlaceDto,
 } from '@/modules/places/api/contract'
 import { MEAL_TIMES, PRICE_BANDS } from '@/modules/places/domain/form'
-import type { ListSummary, Place, PlaceInput, PlaceList } from '@/modules/places/domain/types'
+import type {
+  ListSummary,
+  MyList,
+  Place,
+  PlaceInput,
+  PlaceList,
+  Profile,
+  PublicProfile,
+  PublicProfileSummary,
+} from '@/modules/places/domain/types'
 import { AppError } from '@/shared/lib/errors'
 
 type Dict = Record<string, unknown>
@@ -123,7 +136,8 @@ export function parseSnapshot(raw: unknown): SnapshotDto {
   if (!isDict(list)) return malformed('snapshot.list', 'object')
   for (const key of ['id', 'title']) readString(list, key, 'snapshot.list')
   if (owner) {
-    if (!TOKEN_PATTERN.test(readString(list, 'view_token', 'snapshot.list'))) {
+    const viewToken = readNullableString(list, 'view_token', 'snapshot.list')
+    if (viewToken !== null && !TOKEN_PATTERN.test(viewToken)) {
       malformed('snapshot.list.view_token', 'token 24 ký tự base64url')
     }
     readCount(list, 'view_version', 'snapshot.list', 1)
@@ -211,6 +225,79 @@ export function parseListSummaries(raw: unknown): ListSummary[] {
     const dto = item as unknown as ListSummaryDto
     return { token: dto.token, id: dto.id, role: dto.role, title: dto.title, placeCount: dto.place_count }
   })
+}
+
+/** Object bọc ngoài của các hàm tài khoản: đúng phiên bản. */
+function readEnvelope(raw: unknown, path: string): Dict {
+  if (!isDict(raw)) return malformed(path, 'object')
+  assertSupportedVersion(raw.v)
+  return raw
+}
+
+function readItems(source: Dict, key: string, path: string): [Dict, string][] {
+  const value = source[key]
+  if (!Array.isArray(value)) return malformed(`${path}.${key}`, 'mảng')
+  return value.map((item, index) => {
+    const itemPath = `${path}.${key}[${index}]`
+    return isDict(item) ? [item, itemPath] : malformed(itemPath, 'object')
+  })
+}
+
+function checkPerson(raw: Dict, path: string): void {
+  for (const key of ['user_id', 'name']) readString(raw, key, path)
+  readNullableString(raw, 'avatar_url', path)
+}
+
+export function parseProfile(raw: unknown): Profile {
+  const source = readEnvelope(raw, 'profile')
+  checkPerson(source, 'profile')
+  readOneOf(source, 'visibility', 'profile', ['public', 'private'])
+  const dto = source as unknown as ProfileDto
+  return { userId: dto.user_id, name: dto.name, avatarUrl: dto.avatar_url, visibility: dto.visibility }
+}
+
+export function parseMyLists(raw: unknown): MyList[] {
+  const source = readEnvelope(raw, 'myLists')
+  for (const [item, path] of readItems(source, 'lists', 'myLists')) {
+    for (const key of ['id', 'title']) readString(item, key, path)
+    readCount(item, 'place_count', path, 0)
+  }
+  return (source as unknown as MyListsDto).lists.map((list) => ({
+    id: list.id,
+    title: list.title,
+    placeCount: list.place_count,
+  }))
+}
+
+export function parsePublicProfiles(raw: unknown): PublicProfileSummary[] {
+  const source = readEnvelope(raw, 'publicProfiles')
+  for (const [item, path] of readItems(source, 'profiles', 'publicProfiles')) {
+    checkPerson(item, path)
+    readCount(item, 'place_count', path, 0)
+    checkStrings(item, 'cities', path)
+  }
+  return (source as unknown as PublicProfilesDto).profiles.map((item) => ({
+    userId: item.user_id,
+    name: item.name,
+    avatarUrl: item.avatar_url,
+    placeCount: item.place_count,
+    cities: [...item.cities],
+  }))
+}
+
+export function parsePublicProfile(raw: unknown): PublicProfile {
+  const source = readEnvelope(raw, 'publicProfile')
+  const profile = source.profile
+  if (!isDict(profile)) return malformed('publicProfile.profile', 'object')
+  checkPerson(profile, 'publicProfile.profile')
+  for (const [item, path] of readItems(source, 'places', 'publicProfile')) checkPlace(item, path, false)
+  const dto = source as unknown as PublicProfileDto
+  return {
+    userId: dto.profile.user_id,
+    name: dto.profile.name,
+    avatarUrl: dto.profile.avatar_url,
+    places: dto.places.map(toViewerPlace),
+  }
 }
 
 /**

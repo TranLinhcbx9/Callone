@@ -9,7 +9,9 @@ import { toAppError } from '@/shared/lib/errors'
 
 /** Làm mới mọi tóm tắt danh sách (trang module). Chỉ query đang hiển thị mới tải lại ngay. */
 export function invalidateSummaries(queryClient: QueryClient): void {
-  void queryClient.invalidateQueries({ queryKey: placesKeys.summaries() })
+  for (const queryKey of [placesKeys.summaries(), placesKeys.public(), placesKeys.myListsAll()]) {
+    void queryClient.invalidateQueries({ queryKey })
+  }
 }
 
 /** Đặt snapshot vừa ghi vào cache. Hủy trước các lần tải đang chạy để chúng không về sau và đè dữ liệu cũ. */

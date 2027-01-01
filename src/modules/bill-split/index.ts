@@ -12,7 +12,7 @@ export const billSplitModule: AppModule = {
   description: 'Chia tiền đi chơi với hội bạn, xem ai nợ ai, trả bằng mã VietQR.',
   icon: Wallet,
   basePath: '/bill-split',
-  access: 'public',
+  access: 'link',
   status: 'ready',
   routes: billSplitRoutes,
 }

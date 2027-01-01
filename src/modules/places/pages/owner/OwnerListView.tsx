@@ -7,11 +7,14 @@ import type { EditLinkSavedBy } from '@/modules/places/components/EditLinkAction
 import { EditLinkNotice } from '@/modules/places/components/EditLinkNotice'
 import { PlaceFilters } from '@/modules/places/components/PlaceFilters'
 import { PlaceList } from '@/modules/places/components/PlaceList'
+import { ProfileShareDialog } from '@/modules/places/components/ProfileShareDialog'
 import { ShareDialog } from '@/modules/places/components/ShareDialog'
 import { cityOptions, filterPlaces, sortForOwner, tagOptions } from '@/modules/places/domain/list'
 import type { PlaceList as PlaceListData, PlaceStatus } from '@/modules/places/domain/types'
+import { useAccountId, useProfile } from '@/modules/places/hooks/useAccount'
 import { useEditLinkReminder, useRememberList } from '@/modules/places/hooks/useLocalState'
 import { useRotateEdit, useRotateView } from '@/modules/places/hooks/useMutations'
+import { ClaimNotice } from '@/modules/places/pages/account/ClaimNotice'
 import { RenameListDialog } from '@/modules/places/pages/owner/RenameListDialog'
 import { useListFilter } from '@/modules/places/pages/owner/useListFilter'
 import { placesPaths, shareLink } from '@/modules/places/paths'
@@ -56,6 +59,8 @@ export function OwnerListView({ listId, token, list, onDelete }: OwnerListViewPr
   const rotateEdit = useRotateEdit()
   const [overlay, setOverlay] = useState<'none' | 'share' | 'rename'>('none')
   const [filter, patchFilter] = useListFilter(listId)
+  const accountId = useAccountId()
+  const profile = useProfile()
 
   const status: PlaceStatus = filter.status ?? 'eaten'
   const inTab = list.places.filter((place) => place.status === status)
@@ -107,7 +112,12 @@ export function OwnerListView({ listId, token, list, onDelete }: OwnerListViewPr
         backHref={placesPaths.home()}
         actions={
           <>
-            <Button variant="ghost" size="icon-lg" aria-label="Chia sẻ danh sách" onClick={() => setOverlay('share')}>
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              aria-label={list.viewToken === null ? 'Chia sẻ hồ sơ' : 'Chia sẻ danh sách'}
+              onClick={() => setOverlay('share')}
+            >
               <ShareIcon />
             </Button>
             <DropdownMenu>
@@ -133,6 +143,7 @@ export function OwnerListView({ listId, token, list, onDelete }: OwnerListViewPr
       />
 
       <PageBody padBottom={inTab.length > 0} className="flex flex-col gap-4">
+        <ClaimNotice listId={listId} token={token} />
         {needsReminder && <EditLinkNotice editUrl={editUrl} listTitle={list.title} onSaved={saveEditLink} />}
         {list.places.length > 0 && (
           <PlaceFilters
@@ -156,7 +167,14 @@ export function OwnerListView({ listId, token, list, onDelete }: OwnerListViewPr
 
       {inTab.length > 0 && <FloatingAction>{addButton(true)}</FloatingAction>}
 
-      {list.viewToken !== null && (
+      {list.viewToken === null ? (
+        <ProfileShareDialog
+          open={overlay === 'share'}
+          onOpenChange={(open) => setOverlay(open ? 'share' : 'none')}
+          profileUrl={accountId ? `${window.location.origin}${placesPaths.profile(accountId)}` : ''}
+          visibility={profile.data?.visibility ?? null}
+        />
+      ) : (
         <ShareDialog
           open={overlay === 'share'}
           onOpenChange={(open) => setOverlay(open ? 'share' : 'none')}

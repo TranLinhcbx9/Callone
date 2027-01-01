@@ -1,10 +1,12 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AppLoading } from '@/app/layout/AppLoading'
 import { ModuleGate } from '@/app/ModuleGate'
+import { authCallbackLoader } from '@/app/pages/authCallbackLoader'
 import { RouteError } from '@/app/pages/RouteError'
 import { modules } from '@/app/registry'
 import { installPreloadErrorHandler } from '@/app/preloadError'
 import { RootLayout } from '@/app/RootLayout'
+import { AUTH_CALLBACK_PATH } from '@/shared/lib/auth'
 import { historyTrail } from '@/shared/lib/historyTrail'
 
 const moduleRoutes: RouteObject[] = modules.map((module) => ({
@@ -30,6 +32,11 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       { index: true, lazy: () => import('@/app/pages/HomePage').then((m) => ({ Component: m.HomePage })) },
+      {
+        path: AUTH_CALLBACK_PATH,
+        loader: authCallbackLoader,
+        lazy: () => import('@/app/pages/AuthCallbackPage').then((m) => ({ Component: m.AuthCallbackPage })),
+      },
       ...moduleRoutes,
       ...devRoutes,
       { path: '*', lazy: () => import('@/app/pages/NotFoundPage').then((m) => ({ Component: m.NotFoundPage })) },

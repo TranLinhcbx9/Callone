@@ -1,6 +1,6 @@
 -- Quán ăn: phân quyền, lọc dữ liệu cho người xem và cô lập giữa các danh sách (hợp đồng
 -- docs/contracts/places-api.md, mục 1, 2, 4 và 9).
---   * anon và authenticated không có USAGE trên places, chỉ gọi được đúng 10 hàm pl_* (cùng 12 hàm bs_*).
+--   * anon và authenticated không có USAGE trên places, anon gọi được đúng 11 hàm pl_*, authenticated 16 (cùng bs_* và en_*).
 --   * Người xem nhận đúng tập khóa ở mục 4, không thấy quán muốn thử hay đã ẩn, không ghi được gì.
 --   * Danh sách A không đọc, sửa hay xóa được quán của danh sách B dù trùng id.
 begin;
@@ -164,8 +164,8 @@ select is(
 select is(
   (select array_agg(c.relname::text order by c.relname) from pg_class c
     where c.relnamespace = 'places'::regnamespace and c.relkind = 'r'),
-  array['create_log', 'lists', 'places', 'settings', 'tokens'],
-  'places có đúng 5 bảng'
+  array['create_log', 'lists', 'places', 'profiles', 'settings', 'tokens'],
+  'places có đúng 6 bảng'
 );
 select is(
   (select count(*)
@@ -257,28 +257,45 @@ select is(
   (select array_agg(p.proname::text order by p.proname)
      from pg_proc p
     where p.pronamespace = 'public'::regnamespace
-      and has_function_privilege(r.role_name, p.oid, 'execute')
+      and has_function_privilege('anon', p.oid, 'execute')
       and not exists (select 1 from pg_depend d where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')),
   array[
     'bs_create_group', 'bs_delete_expense', 'bs_delete_group', 'bs_delete_member', 'bs_delete_settlement',
     'bs_get_group', 'bs_get_groups', 'bs_rotate_token', 'bs_save_expense', 'bs_save_member',
     'bs_save_settlement', 'bs_update_group',
-    'pl_create_list', 'pl_delete_list', 'pl_delete_place', 'pl_get_list', 'pl_get_lists',
+    'pl_delete_list', 'pl_delete_place', 'pl_get_list', 'pl_get_lists', 'pl_public_profile', 'pl_public_profiles',
     'pl_rename_list', 'pl_rotate_edit', 'pl_rotate_view', 'pl_save_place', 'pl_set_map_card'
   ],
-  r.role_name || ' gọi được đúng 12 hàm bs_* và 10 hàm pl_* trong schema public'
-)
-from (values ('anon'), ('authenticated')) as r(role_name);
+  'anon gọi được đúng 12 hàm bs_* và 11 hàm pl_* trong schema public'
+);
+
+select is(
+  (select array_agg(p.proname::text order by p.proname)
+     from pg_proc p
+    where p.pronamespace = 'public'::regnamespace
+      and has_function_privilege('authenticated', p.oid, 'execute')
+      and not exists (select 1 from pg_depend d where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')),
+  array[
+    'bs_create_group', 'bs_delete_expense', 'bs_delete_group', 'bs_delete_member', 'bs_delete_settlement',
+    'bs_get_group', 'bs_get_groups', 'bs_rotate_token', 'bs_save_expense', 'bs_save_member',
+    'bs_save_settlement', 'bs_update_group',
+    'en_get_state', 'en_save_state',
+    'pl_claim_list', 'pl_create_list', 'pl_delete_list', 'pl_delete_place', 'pl_get_list', 'pl_get_lists',
+    'pl_my_lists', 'pl_public_profile', 'pl_public_profiles', 'pl_rename_list', 'pl_rotate_edit', 'pl_rotate_view',
+    'pl_save_place', 'pl_set_map_card', 'pl_set_visibility', 'pl_upsert_profile'
+  ],
+  'authenticated gọi được đúng 12 hàm bs_*, 16 hàm pl_* và 2 hàm en_* trong schema public'
+);
 
 select is(
   (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname like 'pl\_%'),
-  10::bigint,
-  'có đúng 10 hàm pl_* trong schema public (không tên nào có hai chữ ký)'
+  16::bigint,
+  'có đúng 16 hàm pl_* trong schema public (không tên nào có hai chữ ký)'
 );
 select is(
   (select count(distinct proname) from pg_proc where pronamespace = 'public'::regnamespace and proname like 'pl\_%'),
-  10::bigint,
-  '10 hàm pl_* là 10 tên khác nhau'
+  16::bigint,
+  '16 hàm pl_* là 16 tên khác nhau'
 );
 select is(
   (select count(*)
@@ -316,13 +333,13 @@ select is(
   (select array_agg(proname::text order by proname)
      from pg_proc
     where pronamespace = 'public'::regnamespace and proname like 'pl\_%' and provolatile = 's'),
-  array['pl_get_list', 'pl_get_lists'],
-  'chỉ pl_get_list và pl_get_lists khai báo stable'
+  array['pl_get_list', 'pl_get_lists', 'pl_my_lists', 'pl_public_profile', 'pl_public_profiles'],
+  'chỉ năm hàm đọc khai báo stable'
 );
 select is(
   (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname like 'pl\_%' and provolatile = 'v'),
-  8::bigint,
-  '8 hàm ghi là volatile'
+  11::bigint,
+  '11 hàm ghi là volatile'
 );
 select is(
   (select count(*)
@@ -339,7 +356,13 @@ select is(
      from pg_proc p
     where p.pronamespace = 'public'::regnamespace and p.proname like 'pl\_%'),
   jsonb_build_object(
+    'pl_claim_list', 'p_token text -> jsonb',
     'pl_create_list', 'p_title text, p_token text -> jsonb',
+    'pl_my_lists', ' -> jsonb',
+    'pl_public_profile', 'p_user_id uuid -> jsonb',
+    'pl_public_profiles', ' -> jsonb',
+    'pl_set_visibility', 'p_visibility text -> jsonb',
+    'pl_upsert_profile', ' -> jsonb',
     'pl_delete_list', 'p_token text -> void',
     'pl_delete_place', 'p_token text, p_place_id uuid -> jsonb',
     'pl_get_list', 'p_token text -> jsonb',
@@ -359,7 +382,8 @@ select is(
 --   B: quán 2 trùng id với quán của A, và quán 9 chỉ B có.
 --   C: chỉ có một quán muốn thử.
 -- ===========================================================================
-set local role anon;
+-- Tạo danh sách cần đăng nhập. Không đặt JWT nên danh sách không có chủ, như danh sách cũ.
+set local role authenticated;
 do $$
 begin
   perform public.pl_create_list('Danh sách A', pg_temp.ta());
@@ -376,6 +400,7 @@ begin
   perform pg_temp.put('view_a', pg_temp.snap(pg_temp.ta()) #>> '{list,view_token}');
 end;
 $$;
+set local role anon;
 
 -- ===========================================================================
 -- Người xem (mục 4)
@@ -502,11 +527,13 @@ from (values
 
 select is(pg_temp.snap(pg_temp.ta()), pg_temp.get('e')::jsonb, 'sau mọi lần thử bằng token xem: danh sách không đổi một byte');
 select is(pg_temp.token_rows(pg_temp.ta()), '2 dòng, 2 còn sống', 'sau mọi lần thử bằng token xem: sổ token không đổi');
+set local role authenticated;
 select is(
   pg_temp.err(format('select public.pl_create_list(%L, %L)', 'Chiếm token xem', pg_temp.get('view_a'))) -> 'detail',
   '{"field": "token", "reason": "id_taken"}'::jsonb,
   'người xem không đăng ký được token xem làm token sửa của một danh sách mới'
 );
+set local role anon;
 
 -- ===========================================================================
 -- Token không dùng được: mọi hàm trả cùng một lỗi

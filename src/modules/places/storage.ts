@@ -4,6 +4,8 @@
  *   có cả link sửa và link xem thì giữ link sửa, link xem cất kèm ở viewToken phòng khi link sửa đã bị đổi ở máy khác.
  *   Trang của chủ (/places/m/<id>) không có token trên URL nên đây là chỗ giữ khóa: danh sách của mình không bao giờ bị
  *   từ chối lưu, chỉ link xem nhận từ người khác mới có trần MAX_VIEW_LISTS.
+ *   Danh sách mở bằng tài khoản (không giữ link sửa) có token bằng chính listId.
+ * - owned: id các danh sách đã biết là của tài khoản đang đăng nhập, để đăng xuất thì bỏ chúng khỏi máy.
  * - Thành phố lần trước, và bản nháp đang gõ theo danh sách + id quán (hoặc 'new').
  * - Thao tác đang chờ server xác nhận: tạo danh sách, đổi link sửa, đổi link xem. Token mới và p_op_id được ghi xuống
  *   đây TRƯỚC khi gọi server (hợp đồng mục 10), để mất phản hồi giữa chừng không làm mất link hay đổi link hai lần.
@@ -39,6 +41,11 @@ export type RememberInput = Pick<SavedList, 'listId' | 'role' | 'token' | 'title
 /** 'full': đã đủ MAX_VIEW_LISTS link xem khác. 'invalid': token sai định dạng hoặc thiếu id. */
 export type RememberResult = 'saved' | 'full' | 'invalid'
 
+/** Mục mở bằng tài khoản: không giữ link sửa, id danh sách đứng ở chỗ token. */
+export function isAccountEntry(list: Pick<SavedList, 'listId' | 'role' | 'token'>): boolean {
+  return list.role === 'edit' && list.token === list.listId
+}
+
 export interface PlaceDraftEntry {
   draft: PlaceDraft
   /** Id của quán. Với quán mới, id được chọn từ lúc mở form và giữ nguyên qua mọi lần gửi lại. */
@@ -71,6 +78,8 @@ const KEYS = {
   create: 'pending-create',
   editRotations: 'pending-edit-rotations',
   viewRotations: 'pending-view-rotations',
+  owned: 'owned',
+  wiped: 'wiped',
 } as const
 const STORAGE_PREFIX = 'callone:places:'
 const MAX_ID_LENGTH = 64
@@ -100,15 +109,19 @@ export function readSavedLists(raw: unknown): SavedList[] {
   for (const item of raw) {
     if (!isDict(item)) continue
     const { listId, role, token, title, lastOpenedAt, editLinkSaved, viewToken } = item
-    if (!isId(listId) || (role !== 'edit' && role !== 'view') || !isToken(token)) continue
+    if (!isId(listId) || (role !== 'edit' && role !== 'view')) continue
+    // Token bằng listId chỉ hợp lệ ở mục sửa (danh sách mở bằng tài khoản).
+    const byAccount = role === 'edit' && token === listId
+    if (!isToken(token) && !byAccount) continue
     if (typeof title !== 'string' || typeof lastOpenedAt !== 'number' || !Number.isFinite(lastOpenedAt)) continue
     const entry: SavedList = {
       listId,
       role,
-      token,
+      token: byAccount ? listId : (token as string),
       title: title.slice(0, PL_LIMITS.listTitle),
       lastOpenedAt,
-      editLinkSaved: editLinkSaved === true,
+      // Không có link sửa nào để mà cất.
+      editLinkSaved: byAccount || editLinkSaved === true,
       ...(role === 'edit' && isToken(viewToken) ? { viewToken } : {}),
     }
     const other = byId.get(listId)
@@ -195,6 +208,10 @@ function readViewRotation(raw: unknown, listId: string): PendingViewRotation | n
   return { listId, opId, expectedVersion }
 }
 
+function readIds(raw: unknown): string[] {
+  return Array.isArray(raw) ? raw.filter(isId) : []
+}
+
 export interface PlacesStoreOptions {
   storage?: ModuleStorage
   /** Đồng hồ, để test cố định thời gian. */
@@ -228,6 +245,7 @@ export interface PlacesStore {
   clearDraft(listId: string, key: string): void
   /** Quán đã lưu hoặc đã xóa trên server: bỏ mọi bản nháp của nó. */
   clearDraftsForPlace(listId: string, placeId: string): void
+  hasDrafts(listId: string): boolean
 
   getPendingCreate(): PendingCreate | null
   /**
@@ -248,6 +266,24 @@ export interface PlacesStore {
   beginViewRotation(listId: string, expectedVersion: number, candidateOpId: string): PendingViewRotation
   clearPendingViewRotation(listId: string, opId: string): void
 
+  getOwned(): readonly string[]
+  /** Danh sách vừa tạo hoặc vừa nhận vào tài khoản. */
+  markOwned(listId: string): void
+  /**
+   * Khớp máy với pl_my_lists: thêm danh sách chưa có, nâng mục chỉ xem thành mục sửa, thay link sửa đã chết
+   * (deadTokens) bằng id, và bỏ mục mở bằng tài khoản mà server không còn trả.
+   */
+  adoptAccountLists(lists: readonly { id: string; title: string }[], deadTokens: ReadonlySet<string>): void
+  /**
+   * Đăng xuất: bỏ mọi danh sách của tài khoản khỏi máy, cùng bản nháp và thao tác đang chờ. Từ đó tới resumeAccount,
+   * adoptAccountLists không làm gì, ở mọi tab: app còn đang đăng xuất mà phiên vẫn là người cũ.
+   */
+  clearAccountData(): void
+  /** Đã đăng nhập (lại): nhận danh sách của tài khoản như thường. */
+  resumeAccount(): void
+  /** Đổi sau mỗi lần clearAccountData, để câu trả lời của tài khoản cũ về muộn bị bỏ. */
+  accountGeneration(): number
+
   subscribe(listener: () => void): () => void
 }
 
@@ -258,6 +294,9 @@ interface State {
   create: PendingCreate | null
   editRotations: Readonly<Record<string, PendingEditRotation>>
   viewRotations: Readonly<Record<string, PendingViewRotation>>
+  owned: readonly string[]
+  /** Khác null: vừa xóa dữ liệu tài khoản, chưa đăng nhập lại. Là chuỗi vì commit bỏ khóa có giá trị "rỗng". */
+  wiped: string | null
 }
 
 type StateKey = keyof State
@@ -284,6 +323,7 @@ export function createPlacesStore(options: PlacesStoreOptions = {}): PlacesStore
     options.eventTarget === undefined ? (typeof window === 'undefined' ? null : window) : options.eventTarget
 
   let state: State | null = null
+  let generation = 0
   const listeners = new Set<() => void>()
 
   const load = <K extends StateKey>(key: K): unknown => storage.get<unknown>(KEYS[key], null)
@@ -298,6 +338,8 @@ export function createPlacesStore(options: PlacesStoreOptions = {}): PlacesStore
         create: readPendingCreate(load('create')),
         editRotations: readRecord(load('editRotations'), readEditRotation),
         viewRotations: readRecord(load('viewRotations'), readViewRotation),
+        owned: readIds(load('owned')),
+        wiped: load('wiped') === 'yes' ? 'yes' : null,
       }
     }
     return state
@@ -332,6 +374,19 @@ export function createPlacesStore(options: PlacesStoreOptions = {}): PlacesStore
       (a, b) => b.lastOpenedAt - a.lastOpenedAt,
     )
 
+  const forget = (listId: string) => {
+    const snapshot = current()
+    const prefix = draftKey(listId, '')
+    commit({
+      lists: snapshot.lists.filter((list) => list.listId !== listId),
+      drafts: Object.fromEntries(Object.entries(snapshot.drafts).filter(([key]) => !key.startsWith(prefix))),
+      editRotations: without(snapshot.editRotations, listId),
+      viewRotations: without(snapshot.viewRotations, listId),
+      // Không thì lần khôi phục sau lại đưa danh sách vừa bỏ quay về.
+      ...(snapshot.create && snapshot.create.token === find(listId)?.token ? { create: null } : {}),
+    })
+  }
+
   return {
     getSavedLists: () => current().lists,
 
@@ -343,7 +398,9 @@ export function createPlacesStore(options: PlacesStoreOptions = {}): PlacesStore
     },
 
     rememberList({ listId, role, token, title }) {
-      if (!isId(listId) || !isToken(token)) return 'invalid'
+      if (!isId(listId)) return 'invalid'
+      const byAccount = role === 'edit' && token === listId
+      if (!isToken(token) && !byAccount) return 'invalid'
       const known = find(listId)
       const name = title.slice(0, PL_LIMITS.listTitle)
       if (known?.role === 'edit' && role === 'view') {
@@ -361,7 +418,7 @@ export function createPlacesStore(options: PlacesStoreOptions = {}): PlacesStore
         token,
         title: name,
         lastOpenedAt: now(),
-        editLinkSaved: sameToken ? known.editLinkSaved : false,
+        editLinkSaved: byAccount || (sameToken ? known.editLinkSaved : false),
         // Link sửa khác nghĩa là cả hai link đã được đổi: link xem cất kèm cũng chết theo.
         ...(sameToken && known.viewToken ? { viewToken: known.viewToken } : {}),
       }
@@ -374,18 +431,7 @@ export function createPlacesStore(options: PlacesStoreOptions = {}): PlacesStore
       return 'saved'
     },
 
-    forgetList(listId) {
-      const snapshot = current()
-      const prefix = draftKey(listId, '')
-      commit({
-        lists: snapshot.lists.filter((list) => list.listId !== listId),
-        drafts: Object.fromEntries(Object.entries(snapshot.drafts).filter(([key]) => !key.startsWith(prefix))),
-        editRotations: without(snapshot.editRotations, listId),
-        viewRotations: without(snapshot.viewRotations, listId),
-        // Không thì lần khôi phục sau lại đưa danh sách vừa bỏ quay về.
-        ...(snapshot.create && snapshot.create.token === find(listId)?.token ? { create: null } : {}),
-      })
-    },
+    forgetList: forget,
 
     markEditLinkSaved(listId) {
       const list = find(listId)
@@ -432,6 +478,8 @@ export function createPlacesStore(options: PlacesStoreOptions = {}): PlacesStore
       const kept = entries.filter(([key, entry]) => !key.startsWith(prefix) || entry.placeId !== placeId)
       if (kept.length < entries.length) commit({ drafts: Object.fromEntries(kept) })
     },
+
+    hasDrafts: (listId) => Object.keys(current().drafts).some((key) => key.startsWith(draftKey(listId, ''))),
 
     getPendingCreate: () => current().create,
 
@@ -485,6 +533,65 @@ export function createPlacesStore(options: PlacesStoreOptions = {}): PlacesStore
         commit({ viewRotations: without(current().viewRotations, listId) })
       }
     },
+
+    getOwned: () => current().owned,
+
+    markOwned(listId) {
+      if (isId(listId) && !current().owned.includes(listId)) commit({ owned: [...current().owned, listId] })
+    },
+
+    adoptAccountLists(lists, deadTokens) {
+      // Đọc thẳng từ máy: tab khác có thể vừa đăng xuất mà tab này chưa nhận sự kiện storage.
+      if (current().wiped !== null || load('wiped') === 'yes') return
+      const ids = new Set(lists.map((list) => list.id))
+      const byId = new Map(current().lists.map((list) => [list.listId, list]))
+      for (const entry of current().lists) {
+        if (isAccountEntry(entry) && !ids.has(entry.listId)) forget(entry.listId)
+      }
+      const next = new Map(current().lists.map((list) => [list.listId, list]))
+      for (const { id, title } of lists) {
+        if (!isId(id)) continue
+        const known = byId.get(id)
+        const name = title.slice(0, PL_LIMITS.listTitle)
+        const pendingRotation = own(current().editRotations, id) !== undefined
+        if (known?.role === 'edit' && (pendingRotation || !deadTokens.has(known.token))) {
+          next.set(id, { ...known, title: name })
+          continue
+        }
+        const viewToken = known?.role === 'view' ? known.token : known?.viewToken
+        next.set(id, {
+          listId: id,
+          role: 'edit',
+          token: id,
+          title: name,
+          // Chưa mở lần nào trên máy này thì nằm cuối.
+          lastOpenedAt: known?.lastOpenedAt ?? 0,
+          editLinkSaved: true,
+          ...(viewToken !== undefined && !deadTokens.has(viewToken) ? { viewToken } : {}),
+        })
+      }
+      const updated = [...next.values()].sort((a, b) => b.lastOpenedAt - a.lastOpenedAt)
+      const owned = [...new Set([...current().owned, ...ids])]
+      const changes: Partial<State> = {}
+      // Không đổi gì thì không ghi, để tham chiếu giữ nguyên.
+      if (JSON.stringify(updated) !== JSON.stringify(current().lists)) changes.lists = updated
+      if (owned.length !== current().owned.length) changes.owned = owned
+      if (Object.keys(changes).length > 0) commit(changes)
+    },
+
+    clearAccountData() {
+      generation += 1
+      const mine = new Set([...current().owned, ...current().lists.filter(isAccountEntry).map((list) => list.listId)])
+      for (const listId of mine) forget(listId)
+      // Chỉ tài khoản mới tạo được danh sách, nên lần tạo dở cũng là của tài khoản đó.
+      commit({ owned: [], create: null, wiped: 'yes' })
+    },
+
+    resumeAccount() {
+      if (current().wiped !== null || load('wiped') === 'yes') commit({ wiped: null })
+    },
+
+    accountGeneration: () => generation,
 
     subscribe(listener) {
       listeners.add(listener)

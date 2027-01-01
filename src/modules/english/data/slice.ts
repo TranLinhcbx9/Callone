@@ -3,7 +3,8 @@
  * máy trước khi sửa để không đè phần tab khác vừa ghi, trả cùng tham chiếu khi không đổi, và vẫn chạy bằng bản trong
  * bộ nhớ khi trình duyệt chặn lưu.
  */
-import { createModuleStorage, type ModuleStorage } from '@/shared/lib/storage'
+import { accountStorage } from '@/modules/english/data/accountStorage'
+import type { ModuleStorage } from '@/shared/lib/storage'
 
 export interface Slice<T> {
   /** Cùng tham chiếu khi không đổi. */
@@ -21,7 +22,7 @@ export interface SliceOptions {
 
 /** `read` phải nhận mọi thứ, kể cả null, và không ném lỗi. */
 export function createSlice<T>(key: string, read: (raw: unknown) => T, options: SliceOptions = {}): Slice<T> {
-  const storage = options.storage ?? createModuleStorage('english')
+  const storage = options.storage ?? accountStorage
   const eventTarget =
     options.eventTarget === undefined ? (typeof window === 'undefined' ? null : window) : options.eventTarget
 
@@ -37,7 +38,8 @@ export function createSlice<T>(key: string, read: (raw: unknown) => T, options: 
   // Nghe suốt đời slice: nếu chỉ nghe khi có màn hình đăng ký thì bản nhớ cũ đi mà không hay.
   eventTarget?.addEventListener('storage', (event) => {
     const changed = (event as StorageEvent).key
-    if (typeof changed === 'string' && changed !== `callone:english:${key}`) return
+    // Đổi chủ máy ở tab khác thì kho đang đọc cũng đổi.
+    if (typeof changed === 'string' && changed !== `callone:english:${key}` && changed !== 'callone:account:owner') return
     cached = null
     notify()
   })

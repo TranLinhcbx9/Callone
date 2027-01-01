@@ -1,12 +1,25 @@
 import type { ComponentType } from 'react'
 import type { RouteObject } from 'react-router'
+import type { Account } from '@/shared/lib/auth'
 
 /**
- * public: ai cũng dùng được, không cần đăng nhập.
- * private: phải đăng nhập và được cấp quyền module này. Đăng nhập làm ở bước 2,
- * hiện router chỉ hiện màn hình "cần đăng nhập" cho module private.
+ * open: ai cũng xem được dữ liệu chung, đăng nhập thì sửa được phần của mình.
+ * link: ai có link bí mật thì dùng được, đăng nhập không đổi gì.
+ * personal: ai cũng dùng được, chỉ đăng nhập mới lưu và đồng bộ.
+ * private: phải đăng nhập.
+ * Khung app lo màn khóa và lời mời đăng nhập. Luật đọc ghi dữ liệu mỗi module vẫn tự viết ở database.
  */
-export type ModuleAccess = 'public' | 'private'
+export type ModuleAccess = 'open' | 'link' | 'personal' | 'private'
+
+/** Việc một module làm theo tài khoản. App gọi, module tự cài đặt. */
+export interface AccountHooks {
+  /** Mỗi lần mở app khi đang đăng nhập, và ngay sau khi đăng nhập. */
+  onSignedIn?(account: Account): void | Promise<void>
+  /** Câu cảnh báo nếu đăng xuất bây giờ sẽ mất dữ liệu, không thì null. */
+  unsavedWarning?(): string | null
+  /** Xóa dữ liệu của tài khoản khỏi máy này. */
+  onSignOut?(): void | Promise<void>
+}
 
 /** ready: dùng được. soon: hiện trên Home dạng "sắp có", chưa vào được. */
 export type ModuleStatus = 'ready' | 'soon'
@@ -32,4 +45,6 @@ export interface AppModule {
   routes: RouteObject[]
   /** Widget nhỏ hiện trên Home, lazy-load. Tùy chọn. */
   loadHomeWidget?: () => Promise<{ default: ComponentType }>
+  /** Lazy-load để dữ liệu của module không nằm trong chunk đầu. */
+  loadAccountHooks?: () => Promise<AccountHooks>
 }

@@ -3,6 +3,10 @@
 import { describe, expect, it } from 'vitest'
 import type { OwnerSnapshotDto, ViewerSnapshotDto } from '@/modules/places/api/contract'
 import {
+  parseMyLists,
+  parseProfile,
+  parsePublicProfile,
+  parsePublicProfiles,
   parseListSummaries,
   parsePlaceList,
   parseSnapshot,
@@ -309,5 +313,36 @@ describe('toPlaceData', () => {
       note: 'ngon',
       hidden: true,
     })
+  })
+})
+
+describe('hàm tài khoản', () => {
+  it('parsePublicProfile chỉ lấy khóa của người xem', () => {
+    const place = {
+      id: 'p1',
+      name: 'Bún',
+      city: 'Huế',
+      rating: null,
+      dish: null,
+      price_band: null,
+      meal_times: [],
+      tags: [],
+      address: null,
+      maps_url: null,
+      lat: null,
+      lng: null,
+      visited_month: null,
+      note: null,
+      map_card_ok: false,
+    }
+    const profile = parsePublicProfile({ v: 1, profile: { user_id: 'u', name: 'A', avatar_url: null }, places: [place] })
+    expect(profile).toMatchObject({ userId: 'u', name: 'A', avatarUrl: null })
+    expect(profile.places[0]).toMatchObject({ status: 'eaten', hidden: false, version: null })
+  })
+
+  it('sai hình dạng hoặc phiên bản mới thì báo lỗi', () => {
+    expect(() => parseProfile({ v: 1, user_id: 'u', name: 'A', avatar_url: null, visibility: 'x' })).toThrow('visibility')
+    expect(() => parseMyLists({ v: 2, lists: [] })).toThrow('phiên bản 2')
+    expect(() => parsePublicProfiles({ v: 1, profiles: [{ user_id: 'u' }] })).toThrow('name')
   })
 })

@@ -111,6 +111,7 @@ export function createMutationOptions({
         try {
           const list = await write(token, () => safely(() => api.createList({ title, token })))
           store.rememberList({ listId: list.id, role: 'edit', token, title: list.title })
+          store.markOwned(list.id)
           store.clearPendingCreate(token)
           attempts?.delete(title)
           return { token, list }

@@ -1,10 +1,10 @@
-# Hợp đồng API: module Quán ăn (places), phiên bản 1
+# Hợp đồng API: module Quán ăn (places), phiên bản 2
 
-Nguồn sự thật cho SQL và client. Thiết kế: [2026-12-27-places-design.md](../superpowers/specs/2026-12-27-places-design.md). Mẫu về cách viết hàm, lỗi và quyền: [bill-split-api.md](bill-split-api.md). Đổi hợp đồng thì hỏi chủ repo trước.
+Nguồn sự thật cho SQL và client. Thiết kế: [2026-12-27-places-design.md](../superpowers/specs/2026-12-27-places-design.md), tài khoản [2027-01-01-accounts-design.md](../superpowers/specs/2027-01-01-accounts-design.md). Mẫu về cách viết hàm, lỗi và quyền: [bill-split-api.md](bill-split-api.md). Đổi hợp đồng thì hỏi chủ repo trước.
 
 ## 1. Mô hình truy cập
 
-- Không có đăng nhập. Mỗi danh sách có hai khóa: **token sửa** (đọc và ghi) và **token xem** (chỉ đọc, bị lọc).
+- Mỗi danh sách có hai khóa: **token sửa** (đọc và ghi) và **token xem** (chỉ đọc, bị lọc). Dùng link không cần đăng nhập. Đăng nhập chỉ cần để tạo danh sách, quản lý hồ sơ và làm chủ (mục 1a).
 - Token gồm 24 ký tự base64url, mẫu `^[A-Za-z0-9_-]{24}$`. Token sửa do client sinh (18 byte từ `crypto.getRandomValues`), bắt buộc truyền, server không tự sinh.
 - **Token xem do server tính từ token sửa**, không lưu ở đâu dạng gốc:
   `substr(translate(encode(sha256(convert_to('callone:places:view:' || <view_version> || ':' || <token_sua>, 'UTF8')), 'base64'), '+/', '-_'), 1, 24)`.
@@ -12,11 +12,20 @@ Nguồn sự thật cho SQL và client. Thiết kế: [2026-12-27-places-design.
 - Database chỉ lưu `sha256(convert_to(token, 'UTF8'))`, trong **sổ token** `places.tokens`. Mọi hash từng cấp (sửa lẫn xem) ở lại sổ mãi mãi, kể cả sau khi đổi link hay xóa danh sách. Vì vậy một token đã từng tồn tại không bao giờ được cấp lại cho bất cứ việc gì.
 - Token sai định dạng, không tồn tại, đã đổi, danh sách đã xóa, **hoặc token xem dùng cho hàm ghi** đều trả cùng một lỗi `PL_LIST_NOT_FOUND`.
 - Client luôn gọi bằng POST (mặc định của `supabase.rpc`).
-- `id` của danh sách không phải bí mật: không hàm nào nhận nó làm quyền.
+- `id` của danh sách không phải bí mật: một mình nó không cho quyền gì (mục 1a).
+
+### 1a. Tài khoản và chủ danh sách
+
+- Danh sách có thể có chủ (`owner_id`): người tạo, hoặc người nhận bằng `pl_claim_list`.
+- Mọi hàm nhận `p_token` (trừ `pl_create_list`, `pl_claim_list`, `pl_rotate_view`, `pl_rotate_edit`) và các phần tử của `pl_get_lists` nhận thêm **id danh sách**, chỉ khi người gọi đã đăng nhập và là chủ. Quyền khi đó là `edit`, `view_token` trong snapshot là `null` (database không có token gốc). Mọi trường hợp khác: `PL_LIST_NOT_FOUND`, `pl_get_lists` bỏ qua.
+- Người giữ link sửa vẫn sửa, đổi link, xóa được như cũ. Đổi link sửa không đổi chủ.
+- `pl_claim_list` cần token sửa: ai giữ link sửa của một danh sách chưa có chủ đều nhận được, và nhận rồi thì đổi link không gỡ được quyền của họ.
+- Hồ sơ `public` (mặc định): ai cũng thấy tên, ảnh và các quán **đã ăn, không ẩn** của mọi danh sách người đó làm chủ. Hồ sơ `private`: chỉ người có link thấy. Không hàm nào trả email, và hàm công khai không trả id danh sách, token hay thời điểm.
+- Tên và ảnh hồ sơ lấy từ `user_metadata` của JWT, người dùng tự sửa được: đừng coi là danh tính đã xác minh.
 
 ## 2. Bố cục database
 
-Schema `places` chứa bảng và hàm nội bộ, không lộ qua API. `public` chỉ có 10 hàm `pl_*`. Quy tắc quyền, RLS, `security definer`, `set search_path = ''`, `revoke` rồi `grant`, không overload, khối `revoke all` cuối migration: như mục 2 của hợp đồng Chia tiền. `pl_get_list` và `pl_get_lists` khai báo `stable`.
+Schema `places` chứa bảng và hàm nội bộ, không lộ qua API. `public` chỉ có 16 hàm `pl_*`. Quy tắc quyền, RLS, `security definer`, `set search_path = ''`, `revoke` rồi `grant`, không overload, khối `revoke all` cuối migration: như mục 2 của hợp đồng Chia tiền. `pl_get_list`, `pl_get_lists`, `pl_my_lists`, `pl_public_profiles` và `pl_public_profile` khai báo `stable`.
 
 Module không gọi hàm của schema `bill_split`: hàm cắt chuỗi, raise lỗi, khóa client được viết riêng trong schema `places`.
 
@@ -33,8 +42,18 @@ Chuỗi gửi lên dài hơn 4000 ký tự không được chuẩn hóa hay cắ
 | `title` | text | 1 tới 80 |
 | `view_version` | integer | Mặc định 1 |
 | `last_rotate_op` | uuid | Null. Mã của lần đổi link xem gần nhất |
+| `owner_id` | uuid | Null. Tới `auth.users`, `on delete set null` |
 | `created_at`, `updated_at` | timestamptz | `now()` |
 | `deleted_at` | timestamptz | Null. Xóa mềm |
+
+### `places.profiles`
+| Cột | Kiểu | Ràng buộc |
+|---|---|---|
+| `user_id` | uuid | Khóa chính, tới `auth.users`, `on delete cascade` |
+| `name` | text | 1 tới 80 |
+| `avatar_url` | text | Null hoặc bắt đầu `https://`, tối đa 500 |
+| `visibility` | text | `public` (mặc định) hoặc `private` |
+| `created_at`, `updated_at` | timestamptz | `now()` |
 
 ### `places.tokens`
 | Cột | Kiểu | Ràng buộc |
@@ -106,12 +125,12 @@ Raise bằng một hàm nội bộ, `errcode = 'PT' || status`, `message = code`
 |---|---|---|---|
 | `PL_LIST_NOT_FOUND` | 404 | Mọi trường hợp token không dùng được | Rỗng |
 | `PL_NOT_FOUND` | 404 | Sửa hoặc bật thẻ cho quán không còn | `{"entity":"place"}` |
-| `PL_CONFLICT` | 409 | Sai `version` | `{"entity":"place","current_version":3}` hoặc `{"entity":"list","current_version":2}` |
+| `PL_CONFLICT` | 409 | Sai `version`, hoặc nhận danh sách đã có chủ khác (không có `current_version`) | `{"entity":"place","current_version":3}` hoặc `{"entity":"list","current_version":2}` |
 | `PL_INVALID` | 422 | Dữ liệu sai | `{"field":"...","reason":"..."}` |
 | `PL_LIMIT` | 422 | 500 quán một danh sách (`places`) hoặc trần toàn hệ thống (`total`) | `{"limit":"places"}` |
 | `PL_RATE_LIMITED` | 429 | Tạo danh sách quá nhanh | Rỗng |
 
-`field`: `token`, `new_token`, `title`, `data`, `place_id`, `op_id`, `tokens`, hoặc tên khóa trong `p_data`. `reason`: `required`, `too_long`, `format`, `out_of_range`, `duplicate`, `too_many`, `id_taken`.
+`field`: `token`, `new_token`, `title`, `data`, `place_id`, `op_id`, `tokens`, `visibility`, hoặc tên khóa trong `p_data`. `reason`: `required`, `too_long`, `format`, `out_of_range`, `duplicate`, `too_many`, `id_taken`.
 
 ## 6. Link Google Maps hợp lệ
 
@@ -132,7 +151,7 @@ Lớp chặn thêm chỉ có ở client (`isDirectionsLink`): link có tham số
 Tham số bắt buộc trước, `default null` sau. Hàm ghi khóa dòng danh sách `for update` rồi mới ghi, đặt `lists.updated_at`, và trả snapshot mới nhất (trừ `pl_delete_list`).
 
 ### `pl_create_list(p_title text, p_token text) returns jsonb`
-Kiểm theo thứ tự:
+Chỉ `authenticated`; người tạo thành chủ. Kiểm theo thứ tự:
 1. `p_token` sai mẫu: `PL_INVALID token format`.
 2. Hash của `p_token` là **token sửa còn sống** của một danh sách chưa xóa: đây là gửi lại, trả snapshot hiện tại, không xét `p_title`, không tính vào giới hạn.
 3. Hash có trong sổ token dưới dạng khác (token xem, đã đổi, đã xóa): `PL_INVALID token id_taken`.
@@ -171,19 +190,32 @@ Không có quán: `PL_NOT_FOUND`. `version` khác `p_expected_version`: `PL_CONF
 ### `pl_delete_list(p_token text) returns void`
 Cho mọi token nghỉ, đặt `deleted_at`.
 
+### Hàm của tài khoản
+
+Chỉ `authenticated`, trừ hai hàm hồ sơ công khai (`anon` và `authenticated`). `anon` gọi hàm cần đăng nhập thì bị từ chối quyền (`42501`).
+
+- `pl_upsert_profile() returns jsonb`: tạo hoặc cập nhật tên, ảnh từ `auth.jwt() -> 'user_metadata'` (`full_name` rồi `name`, không có thì "Người dùng"; `avatar_url` rồi `picture`, không hợp lệ thì null). Không đổi `visibility`. Trả `{"v":1,"user_id","name","avatar_url","visibility"}`.
+- `pl_set_visibility(p_visibility text) returns jsonb`: trả như trên. Chưa có hồ sơ thì tạo. Sai giá trị: `PL_INVALID visibility required|format`.
+- `pl_claim_list(p_token text) returns jsonb`: cần token sửa (không nhận id, không nhận token xem). Chưa có chủ hoặc chủ là mình: gán chủ, trả snapshot `edit`. Chủ khác: `PL_CONFLICT` `{"entity":"list"}`. Gửi lại được.
+- `pl_my_lists() returns jsonb`: `{"v":1,"lists":[{"id","title","place_count"}]}`, danh sách chưa xóa của mình, mới sửa trước.
+- `pl_public_profiles() returns jsonb`: `{"v":1,"profiles":[{"user_id","name","avatar_url","place_count","cities":[...]}]}`. Hồ sơ công khai có ít nhất một quán công khai, tối đa 200, mới cập nhật trước. `place_count` và `cities` chỉ tính quán công khai.
+- `pl_public_profile(p_user_id uuid) returns jsonb`: `{"v":1,"profile":{"user_id","name","avatar_url"},"places":[...]}`, quán đúng tập khóa của người xem (mục 4), sắp theo id. Không có hoặc riêng tư: `PL_LIST_NOT_FOUND`.
+
 ## 8. Dữ liệu mẫu, chỉ ở local
 
 `seed.sql` thêm danh sách **Ăn gì ở Huế**, token sửa `quan-an-demo-token-2026a`, ba quán (một `want`, một ẩn), và đặt `create_limit_client`, `create_limit_global` thành 1 000 000.
 
 ## 9. Test database bắt buộc (pgTAP)
 
-- Tập hàm `public` mà `anon` gọi được đúng bằng 12 hàm `bs_*` và 10 hàm `pl_*`; không tên nào hai chữ ký; `anon`, `authenticated` không có USAGE trên `places`.
+- Tập hàm `public` mà `anon` gọi được đúng bằng 12 hàm `bs_*` và 11 hàm `pl_*` (`authenticated`: 16 hàm `pl_*` và 2 hàm `en_*`); không tên nào hai chữ ký; `anon`, `authenticated` không có USAGE trên `places`.
 - Người xem: đúng tập khóa ở mục 4; không thấy quán `want` hay ẩn; `pl_get_lists` đếm theo tập đã lọc; mọi hàm ghi với token xem trả `PL_LIST_NOT_FOUND`.
 - Sổ token: tạo hoặc đổi sang một token xem, token đã đổi, token của danh sách đã xóa đều bị từ chối.
 - Đổi link xem: link cũ chết, gửi lại cùng `p_op_id` không đổi thêm, máy cũ với version cũ nhận `PL_CONFLICT`. Đổi link sửa: cả hai link cũ chết, gửi lại cùng cặp thành công.
 - `pl_save_place`: tạo, gửi lại, sửa, gửi lại lần sửa, conflict, không hồi sinh quán đã xóa, `map_card_ok` tắt khi đổi tên, địa chỉ, thành phố.
 - Danh sách A không đụng được quán của B dù trùng id.
 - Luật link Maps mục 6 (cả link hợp lệ lẫn link giả mạo), giới hạn 500, trần toàn hệ thống, giới hạn tạo.
+
+- Tài khoản (`17_places_accounts`): người khác dùng id không đọc, ghi, nhận được gì; hồ sơ riêng tư và quán ẩn không lộ qua hàm công khai; nhận danh sách; xóa tài khoản.
 
 ## 10. Phía client
 

@@ -1,6 +1,6 @@
 -- Chia tiền: phân quyền và cấu trúc bảo mật (hợp đồng mục 2 và 9).
---   * Tập hàm public mà anon gọi được đúng bằng 12 hàm bs_* của Chia tiền và 10 hàm pl_* của Quán ăn
---     (phân quyền riêng của Quán ăn ở 12_places_security), không tên bs_* nào có hai chữ ký.
+--   * Tập hàm public mà anon gọi được đúng bằng 12 hàm bs_* của Chia tiền và 11 hàm pl_* của Quán ăn
+--     (phân quyền riêng của Quán ăn ở 12_places_security, tài khoản ở 17 và 18), không tên bs_* nào có hai chữ ký.
 --   * anon và authenticated không có USAGE trên bill_split, không đọc hay ghi được bảng nào.
 --   * RLS bật, không có policy. Mọi hàm security definer với search_path rỗng.
 begin;
@@ -169,7 +169,7 @@ select is(pg_temp.err($$select bill_split.lock_group('test-group-a-token-00001')
 reset role;
 
 -- ---------------------------------------------------------------------------
--- Hàm: allowlist đúng 12 hàm bs_* và 10 hàm pl_*, không overload, không PUBLIC
+-- Hàm: allowlist đúng 12 hàm bs_*, 16 hàm pl_* và 2 hàm en_*, không overload, không PUBLIC
 -- ---------------------------------------------------------------------------
 select is(
   (select array_agg(p.proname::text order by p.proname)
@@ -181,10 +181,10 @@ select is(
     'bs_create_group', 'bs_delete_expense', 'bs_delete_group', 'bs_delete_member', 'bs_delete_settlement',
     'bs_get_group', 'bs_get_groups', 'bs_rotate_token', 'bs_save_expense', 'bs_save_member',
     'bs_save_settlement', 'bs_update_group',
-    'pl_create_list', 'pl_delete_list', 'pl_delete_place', 'pl_get_list', 'pl_get_lists',
+    'pl_delete_list', 'pl_delete_place', 'pl_get_list', 'pl_get_lists', 'pl_public_profile', 'pl_public_profiles',
     'pl_rename_list', 'pl_rotate_edit', 'pl_rotate_view', 'pl_save_place', 'pl_set_map_card'
   ],
-  'anon chỉ gọi được đúng 12 hàm bs_* và 10 hàm pl_* trong schema public'
+  'anon chỉ gọi được đúng 12 hàm bs_* và 11 hàm pl_* trong schema public'
 );
 
 select is(
@@ -197,10 +197,12 @@ select is(
     'bs_create_group', 'bs_delete_expense', 'bs_delete_group', 'bs_delete_member', 'bs_delete_settlement',
     'bs_get_group', 'bs_get_groups', 'bs_rotate_token', 'bs_save_expense', 'bs_save_member',
     'bs_save_settlement', 'bs_update_group',
-    'pl_create_list', 'pl_delete_list', 'pl_delete_place', 'pl_get_list', 'pl_get_lists',
-    'pl_rename_list', 'pl_rotate_edit', 'pl_rotate_view', 'pl_save_place', 'pl_set_map_card'
+    'en_get_state', 'en_save_state',
+    'pl_claim_list', 'pl_create_list', 'pl_delete_list', 'pl_delete_place', 'pl_get_list', 'pl_get_lists',
+    'pl_my_lists', 'pl_public_profile', 'pl_public_profiles', 'pl_rename_list', 'pl_rotate_edit', 'pl_rotate_view',
+    'pl_save_place', 'pl_set_map_card', 'pl_set_visibility', 'pl_upsert_profile'
   ],
-  'authenticated chỉ gọi được đúng 12 hàm bs_* và 10 hàm pl_* trong schema public'
+  'authenticated chỉ gọi được đúng 12 hàm bs_*, 16 hàm pl_* và 2 hàm en_* trong schema public'
 );
 
 select is(

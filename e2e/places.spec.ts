@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto'
-import { expect, test, type Request } from '@playwright/test'
+import { expect, test, type BrowserContext, type Request } from '@playwright/test'
 import { loseResponsesOf, readSharedLink, stubNativeShare } from './support/group'
 import {
   OWNER_URL,
@@ -23,7 +23,7 @@ import {
   tokenOf,
   watchCreateTokens,
 } from './support/places'
-import { rpc } from './support/seed'
+import { readSupabaseConfig, rpc } from './support/seed'
 
 /**
  * Luồng của module Quán ăn qua giao diện thật (thiết kế mục 3), chạy với Supabase local (cần .env.local, seed.sql đã
@@ -69,6 +69,39 @@ const VIEWER_PLACE_KEYS = [
   'visited_month',
 ]
 
+/**
+ * Đăng nhập một tài khoản mới: đăng ký bằng email trên Supabase local (Google không thử tự động được) rồi đặt phiên
+ * vào máy đúng chỗ app đọc. Trả phiên để đăng nhập cùng tài khoản trên máy khác.
+ */
+async function signIn(context: BrowserContext, session?: Session): Promise<Session> {
+  const { url, key } = readSupabaseConfig()
+  if (!session) {
+    const response = await fetch(`${url}/auth/v1/signup`, {
+      method: 'POST',
+      headers: { apikey: key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: `e2e-${randomUUID()}@example.com`, password: randomUUID() }),
+    })
+    expect(response.ok, 'đăng ký tài khoản test trên Supabase local').toBe(true)
+    session = (await response.json()) as Session
+  }
+  await context.addInitScript(
+    ([name, value, owner]) => {
+      // Chỉ đặt lần đầu: phiên được làm mới thì không ghi đè bản cũ lên.
+      if (localStorage.getItem(name) === null) {
+        localStorage.setItem(name, value)
+        localStorage.setItem('callone:account:owner', owner)
+      }
+    },
+    [`sb-${new URL(url).hostname.split('.')[0]}-auth-token`, JSON.stringify(session), JSON.stringify(session.user.id)] as const,
+  )
+  return session
+}
+
+interface Session {
+  access_token: string
+  user: { id: string }
+}
+
 test.beforeEach(async ({ context }) => {
   await stubGoogle(context)
 })
@@ -94,6 +127,7 @@ test.describe('một danh sách dùng chung', () => {
   const savedPlace = async (name: string) => (await snapshot()).places.find((place) => place.name === name)
 
   test('tạo danh sách: nhắc giữ link sửa tới khi đã chép, địa chỉ không chứa khóa', async ({ page, context }, info) => {
+    await signIn(context)
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.goto('/places')
     await expect(page.getByRole('heading', { name: 'Quán ăn' })).toBeVisible()
@@ -859,7 +893,8 @@ test.describe('một danh sách dùng chung', () => {
   })
 })
 
-test('đổi tên rồi xóa danh sách', async ({ page }, info) => {
+test('đổi tên rồi xóa danh sách', async ({ page, context }, info) => {
+  await signIn(context)
   await page.goto('/places')
   await page.getByRole('button', { name: 'Tạo danh sách' }).click()
   const dialog = page.getByRole('dialog', { name: 'Tạo danh sách' })
@@ -890,6 +925,7 @@ test('đổi tên rồi xóa danh sách', async ({ page }, info) => {
  * Phải vẫn chỉ có một danh sách (hợp đồng mục 10: token được ghi xuống máy và gửi lại được).
  */
 test('mất phản hồi khi tạo, có mạng lại rồi bấm tạo lần nữa: không thành hai danh sách', async ({ page, context }) => {
+  await signIn(context)
   const sent = watchCreateTokens(page)
   await page.goto('/places')
   await page.getByRole('button', { name: 'Tạo danh sách' }).click()
@@ -918,7 +954,8 @@ test('mất phản hồi khi tạo, có mạng lại rồi bấm tạo lần n�
 })
 
 /** Như trên, nhưng trang được tải lại trước khi bấm lần nữa: lúc đó app đã tự tìm thấy danh sách. */
-test('mất phản hồi khi tạo rồi tải lại trang: bấm tạo lần nữa vẫn là danh sách đó', async ({ page }) => {
+test('mất phản hồi khi tạo rồi tải lại trang: bấm tạo lần nữa vẫn là danh sách đó', async ({ page, context }) => {
+  await signIn(context)
   const title = 'Danh sách tải lại'
   const sent = watchCreateTokens(page)
   await page.goto('/places')
@@ -945,6 +982,50 @@ test('mất phản hồi khi tạo rồi tải lại trang: bấm tạo lần n�
   for (const token of tokens) await rpc('pl_delete_list', { p_token: token }).catch(() => undefined)
   expect(tokens.length, 'một lần tạo chỉ được ra một danh sách').toBe(1)
   expect([...sent], 'mọi lần gửi phải cùng một token').toEqual(tokens)
+})
+
+test('hồ sơ công khai: người lạ xem được, máy khác cùng tài khoản sửa được, chuyển riêng tư thì ẩn', async ({ page, context, browser }) => {
+  await page.goto('/places')
+  await expect(page.getByRole('button', { name: 'Đăng nhập bằng Google' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Tạo danh sách' })).toHaveCount(0)
+
+  const session = await signIn(context)
+  await page.reload()
+  await page.getByRole('button', { name: 'Tạo danh sách' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Tạo danh sách' })
+  await dialog.getByLabel('Tên danh sách').fill('Danh sách công khai')
+  await dialog.getByRole('button', { name: 'Tạo danh sách' }).click()
+  await expect(page).toHaveURL(OWNER_URL)
+  const ownerPath = new URL(page.url()).pathname
+  await startAdding(page, COM_HEN)
+  await pickCity(page, 'hue', 'Huế')
+  await savePlace(page)
+  const profilePath = `/places/u/${session.user.id}`
+
+  const stranger = await newDevice(browser)
+  await stranger.page.goto(profilePath)
+  await expect(placeRow(stranger.page, COM_HEN)).toBeVisible()
+
+  const second = await newDevice(browser)
+  await signIn(second.context, session)
+  await second.page.goto(ownerPath)
+  await expect(placeRow(second.page, COM_HEN)).toBeVisible()
+  await second.page.getByRole('button', { name: 'Chia sẻ hồ sơ' }).click()
+  await expect(second.page.getByTestId('profile-link')).toContainText(profilePath)
+
+  await page.goto('/places')
+  await page.getByRole('switch', { name: 'Hồ sơ công khai' }).click()
+  await expect(page.getByRole('switch', { name: 'Hồ sơ công khai' })).not.toBeChecked()
+  await stranger.page.reload()
+  await expect(stranger.page.getByText('Không xem được hồ sơ')).toBeVisible()
+
+  await page.goto(ownerPath)
+  await page.getByRole('button', { name: 'Tùy chọn danh sách' }).click()
+  await page.getByRole('menuitem', { name: 'Xóa danh sách' }).click()
+  await page.getByRole('dialog', { name: 'Xóa danh sách?' }).getByRole('button', { name: 'Xóa danh sách' }).click()
+  await expect(page).toHaveURL(/\/places$/)
+  await stranger.context.close()
+  await second.context.close()
 })
 
 /** Ba nút chỉ hiện khi có trục trặc trên trang Quán ăn cũng phải đủ cao để bấm bằng ngón tay (ui-spec mục 4: 40px). */

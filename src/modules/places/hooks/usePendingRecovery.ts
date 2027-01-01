@@ -25,7 +25,8 @@ export function usePendingRecovery() {
     queryKey: placesKeys.recovery('home', signature),
     queryFn: async () => {
       const deps = { queryClient, api: rpc, store: placesStore }
-      await resumePendingCreate(deps)
+      // Không tự đánh dấu là của tài khoản (lần tạo dở có thể từ bản chưa có đăng nhập): hỏi lại pl_my_lists.
+      if (await resumePendingCreate(deps)) void queryClient.invalidateQueries({ queryKey: placesKeys.myListsAll() })
       for (const { listId } of placesStore.getSavedLists()) await resumePendingEditRotation(deps, listId)
       return true
     },

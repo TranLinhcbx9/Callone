@@ -16,6 +16,9 @@ export const placesPaths = {
   ownerPlace: (listId: string, placeId: string): string =>
     `${placesPaths.owner(listId)}/p/${encodeURIComponent(placeId)}`,
   ownerEdit: (listId: string, placeId: string): string => `${placesPaths.ownerPlace(listId, placeId)}/edit`,
+  profile: (userId: string): string => `${PLACES_BASE_PATH}/u/${encodeURIComponent(userId)}`,
+  profilePlace: (userId: string, placeId: string): string =>
+    `${placesPaths.profile(userId)}/p/${encodeURIComponent(placeId)}`,
 }
 
 /** Link đầy đủ để gửi đi, có placeId thì mở thẳng quán đó. */

@@ -12,6 +12,9 @@ export const SNAPSHOT_VERSION = 1
 /** Token sửa và token xem: 24 ký tự base64url. Cũng là dạng p_token và p_new_token hợp lệ. */
 export const TOKEN_PATTERN = /^[A-Za-z0-9_-]{24}$/
 
+/** Id danh sách (uuid). Chủ đăng nhập dùng nó thay cho token sửa; một mình nó không cho quyền gì. */
+export const LIST_ID_PATTERN = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/
+
 /** Một quán như người xem nhận được (mục 4 của hợp đồng): đúng các khóa này, không hơn. */
 export interface ViewerPlaceDto {
   id: string
@@ -44,7 +47,8 @@ export interface OwnerPlaceDto extends ViewerPlaceDto {
 export interface OwnerSnapshotDto {
   v: typeof SNAPSHOT_VERSION
   role: 'edit'
-  list: { id: string; title: string; view_token: string; view_version: number; updated_at: string }
+  /** view_token null khi mở bằng id danh sách: server không có token gốc để tính link xem. */
+  list: { id: string; title: string; view_token: string | null; view_version: number; updated_at: string }
   /** Sắp theo updated_at giảm dần rồi id. */
   places: OwnerPlaceDto[]
 }
@@ -66,6 +70,46 @@ export interface ListSummaryDto {
   role: Role
   title: string
   place_count: number
+}
+
+export type Visibility = 'public' | 'private'
+
+/** pl_upsert_profile và pl_set_visibility. */
+export interface ProfileDto {
+  v: typeof SNAPSHOT_VERSION
+  user_id: string
+  name: string
+  avatar_url: string | null
+  visibility: Visibility
+}
+
+export interface MyListsDto {
+  v: typeof SNAPSHOT_VERSION
+  lists: { id: string; title: string; place_count: number }[]
+}
+
+export interface PublicProfilesDto {
+  v: typeof SNAPSHOT_VERSION
+  profiles: { user_id: string; name: string; avatar_url: string | null; place_count: number; cities: string[] }[]
+}
+
+export interface PublicProfileDto {
+  v: typeof SNAPSHOT_VERSION
+  profile: { user_id: string; name: string; avatar_url: string | null }
+  places: ViewerPlaceDto[]
+}
+
+/**
+ * Chữ ký các hàm của đợt tài khoản. Khai ở đây vì database.types.ts chưa sinh lại được (không có Supabase local);
+ * sinh lại rồi thì hai bên phải khớp.
+ */
+export type AccountFunctions = {
+  pl_upsert_profile: { Args: Record<PropertyKey, never>; Returns: unknown }
+  pl_set_visibility: { Args: { p_visibility: Visibility }; Returns: unknown }
+  pl_claim_list: { Args: { p_token: string }; Returns: unknown }
+  pl_my_lists: { Args: Record<PropertyKey, never>; Returns: unknown }
+  pl_public_profiles: { Args: Record<PropertyKey, never>; Returns: unknown }
+  pl_public_profile: { Args: { p_user_id: string }; Returns: unknown }
 }
 
 /**

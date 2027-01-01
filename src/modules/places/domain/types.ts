@@ -65,3 +65,35 @@ export interface ListSummary {
   /** Đếm đúng tập quán mà quyền đó thấy. */
   placeCount: number
 }
+
+/** Hồ sơ của tài khoản đang đăng nhập. */
+export interface Profile {
+  userId: string
+  name: string
+  avatarUrl: string | null
+  visibility: 'public' | 'private'
+}
+
+/** Một danh sách thuộc tài khoản (pl_my_lists). */
+export interface MyList {
+  id: string
+  title: string
+  placeCount: number
+}
+
+/** Một người ở phần "Mọi người". */
+export interface PublicProfileSummary {
+  userId: string
+  name: string
+  avatarUrl: string | null
+  placeCount: number
+  cities: string[]
+}
+
+/** Trang hồ sơ công khai: chỉ quán đã ăn và không ẩn. */
+export interface PublicProfile {
+  userId: string
+  name: string
+  avatarUrl: string | null
+  places: Place[]
+}

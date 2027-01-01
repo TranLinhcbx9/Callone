@@ -116,6 +116,8 @@ export interface JournalStore {
   endSession(): void
   /** Ngắt kết nối: quên cả token lẫn tài khoản. Bản nháp giữ nguyên. */
   forgetAccount(): void
+  /** Đăng xuất khỏi Callone: xóa mọi thứ của module trên máy, kể cả bản nháp. */
+  clear(): void
   saveAuthRequest(request: AuthRequest): void
   /** Đọc rồi xóa: mỗi lần kết nối chỉ nhận một phản hồi. */
   takeAuthRequest(): AuthRequest | null
@@ -213,6 +215,14 @@ export function createJournalStore(options: JournalStoreOptions = {}): JournalSt
       setSession(null)
       state = { ...current(), account: null }
       storage.remove(KEYS.account)
+      notify()
+    },
+
+    clear() {
+      Object.values(KEYS).forEach((key) => storage.remove(key))
+      state = null
+      saveRequest = null
+      authDenied = false
       notify()
     },
 

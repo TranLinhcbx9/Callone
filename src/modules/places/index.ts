@@ -4,7 +4,8 @@ import type { AppModule } from '@/shared/types/module'
 
 /**
  * Cửa chính của module Quán ăn. app/ chỉ được import file này.
- * access 'public': chưa có đăng nhập, dữ liệu được bảo vệ bằng link bí mật (docs/contracts/places-api.md).
+ * access 'open': ai cũng xem được hồ sơ công khai, đăng nhập thì sửa được phần của mình. Quyền thật nằm ở các hàm
+ * pl_* (docs/contracts/places-api.md).
  */
 export const placesModule: AppModule = {
   id: 'places',
@@ -12,7 +13,8 @@ export const placesModule: AppModule = {
   description: 'Quán đã ăn và muốn thử, gửi bạn bè cùng xem.',
   icon: UtensilsCrossedIcon,
   basePath: '/places',
-  access: 'public',
+  access: 'open',
   status: 'ready',
   routes: placesRoutes,
+  loadAccountHooks: () => import('@/modules/places/hooks/account').then((m) => m.accountHooks),
 }

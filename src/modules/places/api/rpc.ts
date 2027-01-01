@@ -1,5 +1,5 @@
 /**
- * Gọi 10 hàm RPC pl_* của Supabase, mỗi hàm một function có kiểu.
+ * Gọi 16 hàm RPC pl_* của Supabase, mỗi hàm một function có kiểu.
  *
  * - Luôn gọi bằng POST (mặc định của supabase.rpc), không dùng { get: true } để token không nằm trong URL.
  * - Lỗi luôn ném AppError qua toAppError (PL_* cho lỗi nghiệp vụ, NETWORK cho rớt mạng).
@@ -9,14 +9,30 @@
  * Tham số được gán vào biến có kiểu Database['public']['Functions'][...]['Args'], nên khi sinh lại database.types.ts
  * mà chữ ký hàm lệch, tsc báo lỗi ngay ở đây.
  */
-import { PL_LIMITS } from '@/modules/places/api/contract'
-import { parseListSummaries, parsePlaceList, toPlaceData } from '@/modules/places/api/mappers'
-import type { ListSummary, PlaceInput, PlaceList } from '@/modules/places/domain/types'
+import { PL_LIMITS, type AccountFunctions, type Visibility } from '@/modules/places/api/contract'
+import {
+  parseListSummaries,
+  parseMyLists,
+  parsePlaceList,
+  parseProfile,
+  parsePublicProfile,
+  parsePublicProfiles,
+  toPlaceData,
+} from '@/modules/places/api/mappers'
+import type {
+  ListSummary,
+  MyList,
+  PlaceInput,
+  PlaceList,
+  Profile,
+  PublicProfile,
+  PublicProfileSummary,
+} from '@/modules/places/domain/types'
 import { toAppError } from '@/shared/lib/errors'
 import { supabase } from '@/shared/lib/supabase'
 import type { Database } from '@/shared/types/database.types'
 
-type Functions = Database['public']['Functions']
+type Functions = Database['public']['Functions'] & AccountFunctions
 
 interface RpcResponse {
   data: unknown
@@ -177,4 +193,30 @@ export async function rotateEdit({ token, newToken }: RotateEditArgs): Promise<P
 
 export async function deleteList(token: string): Promise<void> {
   await call('pl_delete_list', { p_token: token })
+}
+
+/** Tạo hoặc cập nhật tên, ảnh theo tài khoản Google; không đổi chế độ công khai. */
+export async function upsertProfile(): Promise<Profile> {
+  return parseProfile(await call('pl_upsert_profile', {}))
+}
+
+export async function setVisibility(visibility: Visibility): Promise<Profile> {
+  return parseProfile(await call('pl_set_visibility', { p_visibility: visibility }))
+}
+
+/** Nhận danh sách cũ vào tài khoản, cần token sửa. Gửi lại an toàn. */
+export async function claimList(token: string): Promise<PlaceList> {
+  return callForList('pl_claim_list', { p_token: token })
+}
+
+export async function myLists(): Promise<MyList[]> {
+  return parseMyLists(await call('pl_my_lists', {}))
+}
+
+export async function publicProfiles(): Promise<PublicProfileSummary[]> {
+  return parsePublicProfiles(await call('pl_public_profiles', {}))
+}
+
+export async function publicProfile(userId: string): Promise<PublicProfile> {
+  return parsePublicProfile(await call('pl_public_profile', { p_user_id: userId }))
 }

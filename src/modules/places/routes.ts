@@ -21,6 +21,14 @@ export const placesRoutes: RouteObject[] = [
     lazy: () => import('@/modules/places/pages/SharedPlacePage').then((m) => ({ Component: m.SharedPlacePage })),
   },
   {
+    path: 'u/:userId',
+    lazy: () => import('@/modules/places/pages/ProfilePage').then((m) => ({ Component: m.ProfilePage })),
+  },
+  {
+    path: 'u/:userId/p/:placeId',
+    lazy: () => import('@/modules/places/pages/ProfilePlacePage').then((m) => ({ Component: m.ProfilePlacePage })),
+  },
+  {
     path: 'm/:listId',
     lazy: () => import('@/modules/places/pages/OwnerListPage').then((m) => ({ Component: m.OwnerListPage })),
   },

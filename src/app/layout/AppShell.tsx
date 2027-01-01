@@ -1,5 +1,6 @@
 import { HomeIcon } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
+import { AccountButton } from '@/app/account/AccountButton'
 import { BrandMark } from '@/app/layout/BrandMark'
 import { modules } from '@/app/registry'
 import { cn } from '@/shared/lib/utils'
@@ -51,6 +52,9 @@ function DesktopRail() {
           )
         })}
       </nav>
+      <div className="mt-auto">
+        <AccountButton variant="rail" />
+      </div>
     </aside>
   )
 }

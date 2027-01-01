@@ -1,6 +1,6 @@
 # Module Nhật ký
 
-Viết nhật ký ở `/journal`. Bấm **Lưu** chỉ cất đoạn đang gõ (kèm giờ viết) trên máy. Bấm **Lưu vào Drive** thì các đoạn đang chờ của ngày đó được nối lần lượt vào Google Docs trong Drive của chính người đang đăng nhập. Không có đồng bộ tự động: chưa bấm thì bài chỉ nằm trên máy này, xóa dữ liệu trình duyệt là mất. Callone không có server cho module này và không giữ bài viết nào.
+Viết nhật ký ở `/journal`, phải đăng nhập tài khoản Callone (Google) mới vào được. Bấm **Lưu** chỉ cất đoạn đang gõ (kèm giờ viết) trên máy. Bấm **Lưu vào Drive** thì các đoạn đang chờ của ngày đó được nối lần lượt vào Google Docs trong Drive của chính người đang đăng nhập. Không có đồng bộ tự động: chưa bấm thì bài chỉ nằm trên máy này, xóa dữ liệu trình duyệt là mất. Callone không có server cho module này và không giữ bài viết nào.
 
 ```
 Nhật ký/
@@ -12,6 +12,13 @@ Nhật ký/
 Trong file: dòng ngày kiểu "Tiêu đề 1", mỗi lần lưu một dòng giờ kiểu "Tiêu đề 3" rồi tới chữ. Viết cho ngày cũ thì dòng giờ là `Viết bù 29/12, 08:15`.
 
 Thiết kế và lý do chọn: [spec](superpowers/specs/2026-12-26-journal-design.md).
+
+## Hai lần đăng nhập
+
+- **Tài khoản Callone** (Supabase Auth): chỉ là màn khóa của module (`access: 'private'`). Máy đã đăng nhập một lần thì không khóa nữa kể cả khi mất mạng hay phiên hết hạn, cho tới khi bấm Đăng xuất. Màn khóa không mã hóa gì trên máy.
+- **Quyền Drive**: xin riêng như trước, bằng OAuth Client bên dưới. Hai tài khoản Google này không bắt buộc phải trùng nhau.
+
+Đăng xuất Callone (hoặc máy đổi sang tài khoản khác) xóa phiên Google, tài khoản Google đã nhớ, id file và mọi bản nháp của Nhật ký trên máy. Còn chữ chưa lên Drive thì app hỏi trước khi xóa, cả khi Đăng xuất lẫn khi đổi tài khoản. File đã lưu trên Drive không bị đụng tới. Code: `accountHooks.ts`.
 
 ## Cài đặt Google (làm một lần)
 
@@ -79,4 +86,4 @@ Lỗi nhỏ biết rồi nhưng chưa sửa:
 ## Test
 
 - Unit: `src/modules/journal/**/*.test.ts`. Drive và Docs giả ở `api/testing/fakeGoogle.ts`, đếm vị trí như Docs thật.
-- E2E: `e2e/journal.spec.ts` dùng Google giả, không cần mạng hay Supabase. Chạy riêng: `npx playwright test journal`.
+- E2E: `e2e/journal.spec.ts` dùng Google giả, không cần mạng hay Supabase; đặt sẵn `callone:account:owner` để qua màn khóa. Chạy riêng: `npx playwright test journal`.

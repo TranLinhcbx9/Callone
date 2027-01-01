@@ -6,10 +6,10 @@ Callone là super app cá nhân gồm nhiều module độc lập. Frontend là 
 
 | Module | Trạng thái |
 |---|---|
-| `bill-split` (Chia tiền) | Đang chạy: `public`, `ready`, đã đăng ký trong `registry.ts` |
-| `journal` (Nhật ký) | `public`, `ready`, đã đăng ký. Không server, không database: ghi thẳng vào Google Drive của người đăng nhập. Xem [journal.md](journal.md) |
-| `english` (Học tiếng Anh) | `public`, `ready`, đã đăng ký. Không server, không database: kho từ nằm trong bản build, tiến độ nằm trong localStorage. Xem [english.md](english.md) |
-| `places` (Quán ăn) | `public`, `ready`, đã đăng ký. Danh sách quán của chủ, có link sửa và link xem bí mật, dữ liệu ở Supabase. Xem [places-api.md](contracts/places-api.md) |
+| `bill-split` (Chia tiền) | Đang chạy: `link`, `ready`, đã đăng ký trong `registry.ts` |
+| `journal` (Nhật ký) | `private`, `ready`, đã đăng ký. Không server, không database: ghi thẳng vào Google Drive của người đăng nhập. Xem [journal.md](journal.md) |
+| `english` (Học tiếng Anh) | `personal`, `ready`, đã đăng ký. Kho từ nằm trong bản build; tiến độ chỉ được lưu khi đăng nhập, ở localStorage và đồng bộ lên Supabase. Xem [english.md](english.md) |
+| `places` (Quán ăn) | `open`, `ready`, đã đăng ký. Hồ sơ công khai theo người, danh sách quán của chủ, có link sửa và link xem bí mật, dữ liệu ở Supabase. Xem [places-api.md](contracts/places-api.md) |
 
 ## Cấu trúc thư mục
 
@@ -20,6 +20,7 @@ src/
     registry.ts             # danh sách module: thêm module = thêm 1 dòng
     router.tsx              # sinh routes từ registry, lazy-load từng trang
     ModuleGate.tsx          # chặn module 'soon' và module 'private' khi chưa đăng nhập
+    account/                # đồng bộ theo tài khoản, nút tài khoản
     providers.tsx           # React Query, Toaster
     pwa.ts                  # đăng ký service worker, nhắc cập nhật khi có bản mới
     preloadError.ts         # tải lại một lần khi chunk cũ bị xóa sau deploy
@@ -78,12 +79,33 @@ Mỗi module export một `AppModule` từ `index.ts`, kiểu ở `src/shared/ty
 | `id` | kebab-case, dùng làm tiền tố cho query key và key localStorage |
 | `title`, `description`, `icon` | Hiển thị trên Home |
 | `basePath` | Ví dụ `/bill-split` |
-| `access` | `public` ai cũng dùng được. `private` phải đăng nhập và được cấp quyền module, làm ở bước sau |
+| `access` | `open`, `link`, `personal` hoặc `private`, xem [Tài khoản](#tài-khoản) |
 | `status` | `ready` hoặc `soon` |
 | `routes` | Route con, đường dẫn tương đối, mọi trang lazy-load |
 | `loadHomeWidget` | Tùy chọn, widget nhỏ trên Home |
+| `loadAccountHooks` | Tùy chọn, việc module làm khi đăng nhập và đăng xuất |
 
 Mỗi module có error boundary riêng trong router, lỗi một module không làm sập cả app.
+
+## Tài khoản
+
+Đăng nhập Google qua Supabase Auth (PKCE, `shared/lib/auth.ts`). Google chuyển về `/auth/callback`, trang này đổi code lấy phiên rồi quay về trang cũ.
+
+| `access` | Chưa đăng nhập | Đăng nhập | Module |
+|---|---|---|---|
+| `open` | Xem được dữ liệu công khai | Thêm và sửa phần của mình | `places` |
+| `link` | Cần link bí mật | Như cũ | `bill-split` |
+| `personal` | Dùng được, không lưu | Lưu và đồng bộ | `english` |
+| `private` | Màn khóa | Dùng được | `journal` |
+
+`access` không bảo vệ dữ liệu: quyền thật nằm ở hàm database (Nhật ký: ở Google). Khung app chỉ tự xử lý `private`; lời mời đăng nhập của `open` và `personal` do module vẽ.
+
+**Chủ máy** (`shared/lib/accountOwner.ts`) là tài khoản mà dữ liệu trên máy thuộc về. Đọc được ngay khi offline, phiên hết hạn cũng không mất; chỉ nút Đăng xuất bỏ nó. Vì vậy `ModuleGate` không khóa module `private` khi máy còn chủ. Luật ở `app/account/session.ts`:
+
+- Đăng nhập: nếu chủ máy là người khác thì hỏi trước khi có `unsavedWarning` (không đồng ý thì giữ nguyên và bỏ phiên mới), rồi gọi `onSignOut` của mọi module (lỗi thì dừng, không đổi chủ), rồi ghi chủ mới, phát sự kiện `storage` cho các store đọc lại, gọi `onSignedIn`.
+- Đăng xuất: cần có mạng. Hỏi nếu module nào trả `unsavedWarning`, gọi `onSignOut` mọi module, bỏ chủ máy, bỏ phiên, phát sự kiện `storage`, đặt lại cache React Query. Bỏ phiên lỗi thì trả lại chủ máy và gọi `onSignedIn` để kéo dữ liệu về.
+
+Lúc `onSignOut` chạy vì đổi tài khoản, phiên đăng nhập đã là của người mới: module không được đẩy dữ liệu cũ lên server khi phiên không phải của chủ máy.
 
 ## Khởi động và điều hướng
 
@@ -142,7 +164,7 @@ Phản hồi có thể mất sau khi Google đã ghi. Đoạn đang gửi đư�
 
 ## Luồng dữ liệu của Học tiếng Anh
 
-Không có server. Kho từ (`domain/bank.ts`) đi cùng bản build và được precache; tiến độ, từ tự thêm và cài đặt ở localStorage.
+Kho từ (`domain/bank.ts`) đi cùng bản build và được precache; tiến độ, từ tự thêm và cài đặt ở localStorage khi đã đăng nhập và được đồng bộ lên Supabase (xem [english.md](english.md)).
 
 ```
 trang → hooks/useEnglishStore.ts → storage.ts (useSyncExternalStore)
@@ -178,7 +200,7 @@ Nút "Đã trả" giữ một id cho cùng món nợ tới khi biết chắc k�
 
 - Mỗi module có schema Postgres riêng chứa bảng, ví dụ `bill_split`. Schema này không lộ ra API.
 - API công khai của module là các hàm `public.<tiền tố>_*`, ví dụ `bs_*` cho Chia tiền.
-- Module cần đăng nhập ở bước sau sẽ dùng RLS theo người dùng và bảng phân quyền module.
+- Dữ liệu theo tài khoản cũng đi qua hàm, lọc theo `auth.uid()`, chỉ `grant execute` cho `authenticated` (trừ hàm đọc dữ liệu công khai).
 
 ## Quy ước chung
 
@@ -193,7 +215,7 @@ Nút "Đã trả" giữ một id cho cùng món nợ tới khi biết chắc k�
 
 Ví dụ dưới đây thêm module Nhật ký với id `journal` và tiền tố hàm database `jn`. Mỗi bước có một chỗ tham chiếu thật trong module `bill-split`.
 
-Đây chỉ là ví dụ minh họa các bước. [Thiết kế thật của Nhật ký](superpowers/specs/2026-12-26-journal-design.md) khác ở hai điểm: `access: 'public'` và không dùng database, nên bước 6 không áp dụng cho nó.
+Đây chỉ là ví dụ minh họa các bước. [Thiết kế thật của Nhật ký](superpowers/specs/2026-12-26-journal-design.md) khác ở hai điểm: không dùng database, nên bước 6 không áp dụng cho nó.
 
 ### 1. Thư mục và cửa chính
 
@@ -289,7 +311,7 @@ Làm theo [supabase.md](supabase.md):
 4. `npm run db:reset`, `npm run db:test`, `npm run db:lint`, rồi `npm run db:types` và commit file kiểu cùng migration.
 5. Hàm security definer mà `anon` gọi được sẽ bị security advisor cảnh báo. Nếu đó là chủ đích thì ghi lý do vào `supabase.md` như đã làm cho `bs_*`.
 
-Mô hình "ai giữ token thì dùng được" của Chia tiền chỉ hợp với module không cần đăng nhập. Module `private` dùng RLS theo người dùng, xem phần cuối.
+Mô hình "ai giữ token thì dùng được" của Chia tiền chỉ hợp với module `link`. Dữ liệu theo tài khoản lọc theo `auth.uid()`, xem [Tài khoản](#tài-khoản).
 
 ### 7. Hợp đồng API
 
@@ -303,11 +325,9 @@ Kiểu JSON trên đường truyền đặt ở `src/modules/journal/api/contrac
 - E2E thêm spec vào `e2e/`, chạy bằng `npm run e2e` trên bản build.
 - Xong thì `npm run check` và `npm run build` phải sạch.
 
-### `access: 'private'` nghĩa là gì
+### Chọn `access`
 
-Hiện tại chưa có đăng nhập. `ModuleGate` không render trang của module `private`, chỉ hiện "Cần đăng nhập để dùng module này.". Module `status: 'soon'` hiện dạng "Sắp có" trên Home và `ModuleGate` hiện "Module này sắp ra mắt.".
-
-Ở bước đăng nhập và phân quyền, `private` sẽ có nghĩa là: người dùng phải đăng nhập (Supabase Auth) và được cấp quyền đúng module đó (bảng phân quyền theo module, trang admin để cấp). `ModuleGate` chỉ cho vào khi đủ hai điều kiện, và phía database dùng RLS theo người dùng thay cho mô hình token. Vì vậy module cần đăng nhập cứ đặt `access: 'private'` từ đầu, và chưa nên viết hàm database mở cho `anon`.
+Chọn một trong bốn loại ở [Tài khoản](#tài-khoản). Module giữ dữ liệu trên máy theo tài khoản thì cài `loadAccountHooks` để đăng xuất và đổi tài khoản xóa sạch. Module `private` được `ModuleGate` khóa sẵn, nhưng hàm database của nó vẫn phải tự chặn: không mở cho `anon`. Chưa có phân quyền theo từng module.
 
 ## PWA, offline và cập nhật
 
@@ -340,7 +360,7 @@ Hai cơ chế bù nhau và không giẫm nhau. Do đó `vercel.json` phải tr�
 | `Referrer-Policy: no-referrer` | Link nhóm và link danh sách quán chứa token bí mật trong đường dẫn, không được lộ qua header Referer. Quan trọng nhất |
 | `X-Content-Type-Options: nosniff` | Không cho trình duyệt đoán kiểu file |
 | `Permissions-Policy` | Tắt camera, thanh toán, USB, Bluetooth, cảm biến... vì app không dùng. Vị trí chỉ mở cho chính app (`geolocation=(self)`, nút "Mình đang ở đây" của Quán ăn), micro cũng vậy (`microphone=(self)`, Luyện nói của Học tiếng Anh). Giữ nguyên clipboard (nút Dán, Sao chép link) và Web Share |
-| `Content-Security-Policy` | Script chỉ từ chính app, không inline, không eval. Kết nối chỉ tới chính app, đúng project Supabase đang dùng, Google Drive và Docs API (module Nhật ký). Khung nhúng chỉ nhận `frame-src https://www.google.com/maps/embed` (thẻ Google Maps của Quán ăn). Không cho trang khác nhúng app (`frame-ancestors 'none'`) |
+| `Content-Security-Policy` | Script chỉ từ chính app, không inline, không eval. Ảnh ngoài chỉ từ `https://lh3.googleusercontent.com` (ảnh đại diện Google). Kết nối chỉ tới chính app, đúng project Supabase đang dùng, Google Drive và Docs API (module Nhật ký). Khung nhúng chỉ nhận `frame-src https://www.google.com/maps/embed` (thẻ Google Maps của Quán ăn). Không cho trang khác nhúng app (`frame-ancestors 'none'`) |
 
 `geolocation=(self)` và `frame-src` cho Google Maps là hai ngoại lệ chủ repo đã duyệt cho Quán ăn. `microphone=(self)` là ngoại lệ đã duyệt cho Luyện nói: bản ghi âm chỉ nằm trong bộ nhớ của trang. Khung bản đồ không đặt `referrerpolicy` riêng, để `no-referrer` chung được áp.
 

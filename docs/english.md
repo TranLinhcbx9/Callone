@@ -1,6 +1,6 @@
 # Module Học tiếng Anh
 
-Luyện tiếng Anh giao tiếp và ôn từ vựng ở `/english`. Phần từ vựng mỗi ngày một bài khoảng 5 đến 10 phút: ôn từ sắp quên rồi học vài từ mới. Không đăng nhập, không server, không database: mọi thứ nằm trên máy.
+Luyện tiếng Anh giao tiếp và ôn từ vựng ở `/english`. Phần từ vựng mỗi ngày một bài khoảng 5 đến 10 phút: ôn từ sắp quên rồi học vài từ mới. Học được khi chưa đăng nhập nhưng không lưu; đăng nhập Google thì tiến độ lưu trên máy và đồng bộ với tài khoản.
 
 Thiết kế và lý do chọn: [bản 1, từ vựng](superpowers/specs/2026-12-27-english-design.md), [bản 2, giao tiếp](superpowers/specs/2026-12-27-english-conversation-design.md), [bản 3, Luyện nói và Nghe chép](superpowers/specs/2026-12-27-english-speaking-design.md).
 
@@ -37,7 +37,7 @@ Sai ở mức nào cũng về mức 1, hỏi lại ngày mai. "Ôn lại từ đ
 
 ## Dữ liệu trên máy
 
-localStorage, tiền tố `callone:english:`, đọc ghi qua `storage.ts`.
+localStorage, tiền tố `callone:english:`, đọc ghi qua `storage.ts` và `data/slice.ts`, cả hai đi qua `data/accountStorage.ts`: máy chưa thuộc tài khoản nào (`getOwnerId()` là null) thì ghi vào bộ nhớ, tải lại là mất, và dữ liệu cũ trên máy được giữ nguyên chờ lần đăng nhập đầu. Trang chính hiện lời mời đăng nhập.
 
 | Khóa | Gì |
 |---|---|
@@ -53,6 +53,16 @@ localStorage, tiền tố `callone:english:`, đọc ghi qua `storage.ts`.
 | `quick` | `{ timer, best, missed }`: có tính giờ không, kỷ lục 0 đến 10, tối đa 60 câu sai |
 
 Đổi hình dạng một khóa thì `storage.ts` phải đọc được cả dạng cũ: dữ liệu đang nằm trên máy người dùng, không có migration nào chạy giúp.
+
+## Đồng bộ tài khoản
+
+Thiết kế: [tài khoản](superpowers/specs/2027-01-01-accounts-design.md), API: [english-api.md](contracts/english-api.md).
+
+- Đồng bộ đủ 10 khóa ở bảng trên. Khóa `sync` giữ bản gốc của lần đồng bộ trước (`{ owner, keys: { [khóa]: { data, rev } } }`); phần chờ đẩy là phần trên máy khác bản gốc.
+- Gộp 3 bên ở `domain/merge.ts`, làm trên JSON thô. Thêm khóa mới thì thêm vào `SYNC_KEYS`, chọn đơn vị gộp, và thêm vào danh sách khóa của `en_save_state`.
+- `data/sync.ts`: đẩy 3 giây sau lần ghi cuối, khi ẩn app; kéo khi mở app, khi quay lại app và khi có mạng lại. Trước mỗi lần gọi server đều so phiên đăng nhập với chủ máy.
+- Đăng xuất hay đổi tài khoản: đẩy nốt (chờ tối đa 5 giây, chỉ khi phiên còn là của chủ máy) rồi xóa mọi khóa `callone:english:*`.
+- `data/accountHooks.ts` kéo theo supabase-js nên chỉ được nạp lười qua `englishModule.loadAccountHooks`.
 
 ## Sửa kho từ
 
@@ -81,7 +91,8 @@ Phần này chưa thử được trên máy thật.
 
 ## Giới hạn
 
-- Tiến độ chỉ ở một máy. Xóa dữ liệu trình duyệt là mất, chưa có sao lưu.
+- Chưa đăng nhập thì tiến độ không được lưu.
+- Tiến độ chưa đẩy được mà máy đổi sang tài khoản khác thì mất.
 - Safari trên iPhone (chưa cài ra màn hình chính) xóa dữ liệu sau 7 ngày không mở trang.
 - Trình duyệt từ chối ghi localStorage thì tiến độ mất khi tải lại, app không báo.
 - Kho từ và hội thoại do người làm soạn, chưa có người bản ngữ soát. Chưa có phiên âm.
@@ -89,5 +100,5 @@ Phần này chưa thử được trên máy thật.
 
 ## Test
 
-- Unit: `src/modules/english/**/*.test.ts`.
+- Unit: `src/modules/english/**/*.test.ts`. E2E đặt sẵn `callone:account:owner` để tiến độ được lưu; đồng bộ chỉ có unit test với server giả.
 - E2E: `e2e/english.spec.ts` (từ vựng) và `e2e/english-<phần>.spec.ts`, không cần mạng hay Supabase. Chạy riêng: `npx playwright test e2e/english`.

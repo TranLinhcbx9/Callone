@@ -77,6 +77,8 @@ describe('resumePendingCreate', () => {
     api.getLists.mockResolvedValueOnce([summary(NEW)])
     expect(await resumePendingCreate(deps)).toBe('list-a')
     expect(store.getSavedList('list-a')).toMatchObject({ role: 'edit', token: NEW, editLinkSaved: false })
+    // Lần tạo dở có thể từ bản chưa có đăng nhập: chỉ pl_my_lists mới biết danh sách có thuộc tài khoản không.
+    expect(store.getOwned()).toEqual([])
     expect(store.getPendingCreate()).toBeNull()
   })
 

@@ -34,3 +34,18 @@ test.describe('route của module Chia tiền', () => {
     await expect(page.getByRole('heading', { name: 'Không tìm thấy trang' })).toBeVisible()
   })
 })
+
+test.describe('tài khoản', () => {
+  test('Nhật ký khóa khi máy chưa đăng nhập lần nào', async ({ page }) => {
+    await page.goto('/journal')
+    await expect(page.getByRole('button', { name: 'Đăng nhập với Google' })).toBeVisible()
+    await expect(page.getByRole('textbox', { name: 'Viết nhật ký' })).toBeHidden()
+  })
+
+  test('Google chuyển về kèm lỗi thì báo và cho về trang chủ', async ({ page }) => {
+    await page.goto('/auth/callback?error=access_denied')
+    await expect(page.getByText('Chưa đăng nhập được')).toBeVisible()
+    await page.getByRole('link', { name: 'Về trang chủ' }).click()
+    await expect(page).toHaveURL(/\/$/)
+  })
+})

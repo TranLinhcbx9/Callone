@@ -2,6 +2,7 @@ import { BookOpenIcon, CheckIcon, PlayIcon, PlusIcon, SettingsIcon } from 'lucid
 import { useState, type CSSProperties } from 'react'
 import '@/modules/english/motion.css'
 import { SettingsDialog } from '@/modules/english/components/SettingsDialog'
+import { SignInInvite } from '@/modules/english/components/SignInInvite'
 import { WeekStrip } from '@/modules/english/components/WeekStrip'
 import { BANK, TOPICS } from '@/modules/english/domain/bank'
 import { EXTRA_NEW } from '@/modules/english/domain/session'
@@ -16,6 +17,7 @@ import { QuickHomeRow } from '@/modules/english/features/quick/HomeEntry'
 import { SpeakHomeRow } from '@/modules/english/features/speak/HomeEntry'
 import { TalkHomeCard } from '@/modules/english/features/talk/HomeEntry'
 import { useAllWords, useEnglishState } from '@/modules/english/hooks/useEnglishStore'
+import { useOwned } from '@/modules/english/hooks/useOwned'
 import { useToday } from '@/modules/english/hooks/useToday'
 import { englishPaths } from '@/modules/english/paths'
 import { englishStore } from '@/modules/english/storage'
@@ -36,6 +38,7 @@ export function EnglishHomePage() {
   const { progress, words: own, settings, days } = useEnglishState()
   const words = useAllWords(own)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const owned = useOwned()
 
   const summary = overview(words, progress, settings, today)
   const streak = currentStreak(days, today)
@@ -58,6 +61,8 @@ export function EnglishHomePage() {
       <PageBody className="flex flex-col gap-6">
         {/* Ngoài thẻ từ vựng, vì dải tuần tính mọi loại bài. */}
         <WeekStrip week={weekOf(today, days)} />
+
+        {!owned && <SignInInvite />}
 
         <TalkHomeCard>
           <ListGroup>
@@ -130,6 +135,7 @@ export function EnglishHomePage() {
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
         settings={settings}
+        owned={owned}
         onChange={englishStore.updateSettings}
       />
     </>

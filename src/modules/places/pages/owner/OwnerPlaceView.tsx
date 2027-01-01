@@ -6,6 +6,7 @@ import { getPlacesErrorMessage, isPlacesError } from '@/modules/places/api/error
 import { PlaceDetails } from '@/modules/places/components/PlaceDetails'
 import { canShareNatively, shareNatively } from '@/modules/places/components/share'
 import type { Place, PlaceList } from '@/modules/places/domain/types'
+import { useProfile } from '@/modules/places/hooks/useAccount'
 import { useRememberList } from '@/modules/places/hooks/useLocalState'
 import { useSetMapCard } from '@/modules/places/hooks/useMutations'
 import { placesPaths, shareLink } from '@/modules/places/paths'
@@ -36,10 +37,19 @@ export function OwnerPlaceView({ listId, token, list, place, onDelete }: OwnerPl
   /** Link phải để người dùng tự chép khi trình duyệt không cho chép. */
   const [manualLink, setManualLink] = useState<string | null>(null)
   const { viewToken } = list
+  const profile = useProfile()
+  // Không có link xem (mở bằng tài khoản) thì gửi link hồ sơ, chỉ khi hồ sơ công khai.
+  const sharerId = profile.data?.visibility === 'public' ? profile.data.userId : null
+
+  const placeUrl =
+    viewToken !== null
+      ? shareLink(window.location.origin, viewToken, place.id)
+      : sharerId !== null
+        ? `${window.location.origin}${placesPaths.profilePlace(sharerId, place.id)}`
+        : null
 
   /** Gửi link XEM mở thẳng quán này, không bao giờ là link sửa. */
-  async function sendPlace(view: string) {
-    const url = shareLink(window.location.origin, view, place.id)
+  async function sendPlace(url: string) {
     if (canShareNatively()) {
       const result = await shareNatively({ title: place.name, text: `${place.name} · ${place.city}`, url })
       if (result !== 'failed') return
@@ -83,7 +93,7 @@ export function OwnerPlaceView({ listId, token, list, place, onDelete }: OwnerPl
         <PlaceDetails
           place={place}
           role="edit"
-          onSend={viewToken === null ? undefined : () => void sendPlace(viewToken)}
+          onSend={placeUrl === null ? undefined : () => void sendPlace(placeUrl)}
           onConfirmCard={() => setCard(true)}
           onHideCard={() => setCard(false)}
           isSavingCard={setMapCard.isPending}

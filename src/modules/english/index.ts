@@ -4,7 +4,7 @@ import type { AppModule } from '@/shared/types/module'
 
 /**
  * Cửa chính của module Học tiếng Anh. app/ chỉ được import file này.
- * access 'public': tiến độ học chỉ nằm trên máy của người dùng, app không giữ dữ liệu của ai.
+ * access 'personal': chưa đăng nhập vẫn học được nhưng không lưu; đăng nhập thì tiến độ được lưu và đồng bộ.
  */
 export const englishModule: AppModule = {
   id: 'english',
@@ -12,7 +12,8 @@ export const englishModule: AppModule = {
   description: 'Luyện hội thoại và ôn từ mỗi ngày.',
   icon: LanguagesIcon,
   basePath: '/english',
-  access: 'public',
+  access: 'personal',
   status: 'ready',
   routes: englishRoutes,
+  loadAccountHooks: () => import('@/modules/english/data/accountHooks').then((m) => m.accountHooks),
 }

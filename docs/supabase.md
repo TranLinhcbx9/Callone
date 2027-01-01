@@ -12,6 +12,8 @@ supabase/
 
 Module Chia tiền (`bill-split`) dùng schema riêng `bill_split` chứa bảng và hàm nội bộ, không lộ ra API. Client chỉ gọi 12 hàm `public.bs_*`. Hợp đồng đầy đủ (hiện là phiên bản 1.1) ở [docs/contracts/bill-split-api.md](contracts/bill-split-api.md).
 
+Quán ăn (schema `places`, 16 hàm `public.pl_*`, [hợp đồng](contracts/places-api.md)) và Học tiếng Anh (schema `english`, 2 hàm `public.en_*`, [hợp đồng](contracts/english-api.md)) dùng thêm Supabase Auth với Google.
+
 ## Chạy ở máy
 
 Cần Docker Desktop đang chạy. Lần đầu `db:start` tải vài GB image nên cần chỗ trống ở ổ chứa dữ liệu Docker.
@@ -92,16 +94,17 @@ Quy tắc khi đụng tới module Chia tiền:
    ```
    Vite nhúng biến này lúc build nên phải deploy lại sau khi đổi.
 6. Chạy `npx supabase db advisors --linked --type security` để xem cảnh báo bảo mật của project cloud.
+7. Đăng nhập: trong Dashboard > Authentication, bật Google và **tắt** đăng ký bằng Email (mặc định đang bật) cùng Anonymous sign-ins. Hàm dành cho `authenticated` tin mọi tài khoản Supabase, không riêng tài khoản Google.
 
 ## Security advisor: cảnh báo có chủ đích
 
-Supabase security advisor sẽ cảnh báo 12 hàm `public.bs_*` (Chia tiền) và 10 hàm `public.pl_*` (Quán ăn) vì chúng là `SECURITY DEFINER` và `anon` gọi được (lint `anon_security_definer_function_executable`, kèm bản `authenticated_security_definer_function_executable` cho người đã đăng nhập). Đây là **chủ đích** của thiết kế:
+Supabase security advisor sẽ cảnh báo 12 hàm `public.bs_*` (Chia tiền), 16 hàm `public.pl_*` (Quán ăn) và 2 hàm `public.en_*` (Học tiếng Anh) vì chúng là `SECURITY DEFINER` và `anon` (11 hàm `pl_*`) hoặc `authenticated` gọi được (lint `anon_security_definer_function_executable`, kèm bản `authenticated_security_definer_function_executable` cho người đã đăng nhập). Đây là **chủ đích** của thiết kế:
 
-- Không có đăng nhập, ai giữ token nhóm thì đọc và ghi được nhóm đó. Các hàm này là cửa duy nhất vào dữ liệu.
+- Chia tiền không có đăng nhập, ai giữ token nhóm thì đọc và ghi được nhóm đó. Các hàm này là cửa duy nhất vào dữ liệu.
 - Bảng nằm trong schema `bill_split`, `anon` và `authenticated` không có USAGE trên schema, không có quyền nào trên bảng, RLS bật và không có policy. Đi đường bảng (ví dụ `GET /rest/v1/groups`) là không thể.
 - Mỗi hàm kiểm token (24 ký tự base64url, chỉ lưu sha256), giới hạn mọi truy vấn theo nhóm của token và trả cùng một lỗi `BS_GROUP_NOT_FOUND` cho mọi token không hợp lệ.
-- Quán ăn cùng mô hình: `pl_create_list`, `pl_get_list`, `pl_get_lists`, `pl_save_place`, `pl_delete_place`, `pl_set_map_card`, `pl_rename_list`, `pl_rotate_view`, `pl_rotate_edit`, `pl_delete_list`. Bảng ở schema `places`, `anon` và `authenticated` cũng không có quyền gì trên đó. Token sửa đọc và ghi, token xem chỉ đọc và bị lọc; token không dùng được, kể cả token xem gọi hàm ghi, đều trả `PL_LIST_NOT_FOUND` ([hợp đồng](contracts/places-api.md)).
-- Test `01_bill_split_security` khẳng định tập hàm `anon` gọi được là đúng 12 hàm `bs_*` và 10 hàm `pl_*`; `12_places_security` kiểm quyền của Quán ăn. Lộ thêm hàm nào thì test đỏ.
+- Quán ăn cùng mô hình với link: `pl_get_list`, `pl_get_lists`, `pl_save_place`, `pl_delete_place`, `pl_set_map_card`, `pl_rename_list`, `pl_rotate_view`, `pl_rotate_edit`, `pl_delete_list`. Bảng ở schema `places`, `anon` và `authenticated` cũng không có quyền gì trên đó. Token sửa đọc và ghi, token xem chỉ đọc và bị lọc; token không dùng được, kể cả token xem gọi hàm ghi, đều trả `PL_LIST_NOT_FOUND` ([hợp đồng](contracts/places-api.md)). Chủ đã đăng nhập dùng được id danh sách thay token. `pl_public_profiles` và `pl_public_profile` cố ý công khai. `pl_create_list`, `pl_upsert_profile`, `pl_set_visibility`, `pl_claim_list`, `pl_my_lists`, `en_get_state`, `en_save_state` chỉ cho `authenticated` và dựa vào `auth.uid()`.
+- Test `01_bill_split_security` khẳng định tập hàm `anon` gọi được là đúng 12 hàm `bs_*` và 11 hàm `pl_*`; `12_places_security` kiểm quyền của Quán ăn, `17_places_accounts` và `18_english_state` kiểm phần tài khoản. Lộ thêm hàm nào thì test đỏ.
 
 Không cần "sửa" các cảnh báo này. Nếu thấy cảnh báo về hàm khác, bảng khác hay `function_search_path_mutable` thì đó mới là vấn đề thật.
 

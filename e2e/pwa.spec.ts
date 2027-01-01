@@ -193,6 +193,8 @@ test('header bảo mật đúng và không có vi phạm CSP ở trang chủ và
 
     const csp = parseCsp(headers['content-security-policy'] ?? '')
     expect(csp.get('default-src')).toEqual(["'self'"])
+    // Ảnh ngoài duy nhất: ảnh đại diện Google.
+    expect(csp.get('img-src')).toEqual(["'self'", 'data:', 'blob:', 'https://lh3.googleusercontent.com'])
     expect(csp.get('script-src'), 'script chỉ được từ chính app, không inline, không eval').toEqual(["'self'"])
     expect(csp.get('object-src')).toEqual(["'none'"])
     expect(csp.get('frame-ancestors')).toEqual(["'none'"])

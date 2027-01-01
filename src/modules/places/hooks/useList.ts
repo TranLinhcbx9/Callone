@@ -1,5 +1,5 @@
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
-import { TOKEN_PATTERN } from '@/modules/places/api/contract'
+import { LIST_ID_PATTERN, TOKEN_PATTERN } from '@/modules/places/api/contract'
 import { placesKeys } from '@/modules/places/api/keys'
 import { getList, getLists } from '@/modules/places/api/rpc'
 import type { ListSummary, PlaceList } from '@/modules/places/domain/types'
@@ -13,7 +13,8 @@ export function listQueryOptions(token: string) {
   return queryOptions<PlaceList, AppError>({
     queryKey: placesKeys.list(token),
     queryFn: async () => {
-      if (!TOKEN_PATTERN.test(token)) {
+      // Chủ đăng nhập mở danh sách bằng id thay cho token.
+      if (!TOKEN_PATTERN.test(token) && !LIST_ID_PATTERN.test(token)) {
         throw new AppError({ kind: 'app', code: 'PL_LIST_NOT_FOUND', status: 404, message: 'Token sai định dạng' })
       }
       return getList(token)

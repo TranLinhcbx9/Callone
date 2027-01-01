@@ -166,7 +166,7 @@ delete from places.settings;
 delete from places.create_log;
 insert into places.settings (key, value) values ('create_limit_client', 1000000), ('create_limit_global', 1000000);
 
-set local role anon;
+set local role authenticated;
 
 -- ===========================================================================
 -- pl_create_list
@@ -489,7 +489,7 @@ select isnt(
   null,
   'xóa danh sách là xóa mềm'
 );
-set local role anon;
+set local role authenticated;
 
 do $$
 begin
@@ -519,7 +519,7 @@ select lives_ok(
   'xóa cứng danh sách được'
 );
 select is(pg_temp.entry(pg_temp.t(40)), 'edit đã nghỉ', 'xóa cứng: hash vẫn ở lại sổ');
-set local role anon;
+set local role authenticated;
 select pg_temp.invalid(
   $$select public.pl_create_list('Sau khi xóa cứng', pg_temp.t(40))$$,
   'token', 'id_taken',

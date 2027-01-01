@@ -47,6 +47,7 @@ Test thuộc tính trong `domain/split.test.ts` có thể quá hạn 5 giây khi
 - Chiều phụ thuộc: `app/` → `modules/<id>/` → `shared/`. Module không import module khác; `app/` chỉ import `@/modules/<id>` (trừ `app/dev/`).
 - Luôn dùng alias `@/`, không dùng `../`.
 - Thêm module phải thêm khối `no-restricted-imports` riêng cho nó trong `.oxlintrc.json`, nếu không lint vẫn xanh dù import chéo.
+- `access` của module là một trong `open`, `link`, `personal`, `private` (xem [kiến trúc](docs/architecture.md#tài-khoản)). Module giữ dữ liệu theo tài khoản phải cài `loadAccountHooks`.
 - Trong module: `domain/` thuần (không React, không I/O) và có test cạnh file; `components/` chỉ nhận props; `pages/` nối hooks với components.
 - URL dựng qua `paths.ts`. localStorage đi qua `createModuleStorage`, gom trong `storage.ts` của module.
 
@@ -64,16 +65,17 @@ Test thuộc tính trong `domain/split.test.ts` có thể quá hạn 5 giây khi
 
 - Nhật ký: chỉ nối thêm vào file Docs, không ghi đè. Đoạn đang gửi phải được nhớ trước khi gửi (`onSending`) để gửi lại không ghi trùng.
 - Quán ăn: trang của chủ (`/places/m/<id>`) không mang token trên URL, token chỉ nằm trong `storage.ts`. Link sửa và link xem cũng là chìa khóa như token nhóm.
-- Học tiếng Anh: tiến độ chỉ nằm trên máy người dùng. Không đổi chữ tiếng Anh hay xóa từ đã có trong `domain/bank.ts` (chữ đó là id của tiến độ). Id nội dung giao tiếp đã ghi trong các file `released.ts` cũng vậy: chỉ thêm, không đổi, không xóa. Dữ liệu mới nằm ở khóa riêng qua `createSlice`, không thêm trường vào khóa cũ; đổi hình dạng dữ liệu thì vẫn đọc được dạng cũ. Các thư mục trong `features/` không import chéo nhau, trừ `paths.ts` để dẫn link.
+- Tài khoản: máy đổi chủ thì xóa dữ liệu chủ cũ trước khi đồng bộ (`app/account/session.ts`). Phiên hết hạn hay offline không xóa gì, chỉ Đăng xuất mới xóa.
+- Học tiếng Anh: tiến độ chỉ được lưu khi đăng nhập, đồng bộ theo tài khoản. Không đổi chữ tiếng Anh hay xóa từ đã có trong `domain/bank.ts` (chữ đó là id của tiến độ). Id nội dung giao tiếp đã ghi trong các file `released.ts` cũng vậy: chỉ thêm, không đổi, không xóa. Dữ liệu mới nằm ở khóa riêng qua `createSlice`, không thêm trường vào khóa cũ; đổi hình dạng dữ liệu thì vẫn đọc được dạng cũ. Các thư mục trong `features/` không import chéo nhau, trừ `paths.ts` để dẫn link.
 
 ### Bảo mật
 - Token nhóm là chìa khóa duy nhất vào nhóm. Không log, không gửi cho dịch vụ ngoài, không để nằm trong URL của request tới API (RPC luôn gọi bằng POST). Database chỉ lưu sha256.
-- Không nới `Referrer-Policy` và CSP trong `vercel.json`. Cần dịch vụ ngoài thì chỉ thêm đúng origin vào `connect-src`.
+- Không nới `Referrer-Policy` và CSP trong `vercel.json`. Cần dịch vụ ngoài thì chỉ thêm đúng origin vào `connect-src`. `img-src` chỉ thêm `https://lh3.googleusercontent.com` (ảnh đại diện Google).
 - Đúng ba ngoại lệ đã được duyệt. Học tiếng Anh: `microphone=(self)` trong `Permissions-Policy` (Luyện nói; bản ghi âm không rời máy và không được lưu; nhận giọng của trình duyệt phải tắt sẵn và chỉ bật khi người dùng đồng ý). Quán ăn: `frame-src https://www.google.com/maps/embed` (thẻ Google Maps, iframe không đặt `referrerpolicy`) và `geolocation=(self)` trong `Permissions-Policy` (nút "Mình đang ở đây").
 - Frontend chỉ dùng publishable key, không bao giờ secret key hay `service_role`.
 
 ### Database
-- Bảng nằm trong schema riêng của module (`bill_split`), client chỉ gọi `public.bs_*` (Chia tiền) và `public.pl_*` (Quán ăn).
+- Bảng nằm trong schema riêng của module (`bill_split`), client chỉ gọi `public.bs_*` (Chia tiền), `public.pl_*` (Quán ăn) và `public.en_*` (Học tiếng Anh).
 - Hàm mới: `security definer`, `set search_path = ''`, gọi tên đầy đủ schema, `revoke all` rồi mới `grant execute`, không overload.
 - Mọi truy vấn dữ liệu của nhóm lọc theo `group_id` của token.
 - Migration thêm đối tượng vào schema riêng thì lặp lại khối `revoke all on all tables/sequences/functions` ở cuối.

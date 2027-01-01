@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { ScrollRestoration, useLocation } from 'react-router'
+import { AccountSync } from '@/app/account/AccountSync'
 import { AppShell } from '@/app/layout/AppShell'
 
 /**
@@ -34,6 +35,7 @@ export function RootLayout() {
   useMoveFocusOnNavigate()
   return (
     <>
+      <AccountSync />
       <AppShell />
       <ScrollRestoration />
     </>
